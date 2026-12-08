@@ -1,0 +1,19 @@
+field: operations
+name: Operations, logistics and administration
+detect: [operations, logistics, supply chain, procurement, warehouse, administrator, office manager, coordinator, planner, inventory, customer service, executive assistant]
+industries: [logistics, consumer, enterprise, other]
+setup_questions:
+  - id: skills.operations_systems
+    ask: Which systems have you used (ERP, warehouse, CRM, scheduling, spreadsheets) and at what level? Any licences (forklift, driving) or certifications (Lean, Six Sigma)?
+    why: Operations roles screen on systems and licences.
+    save: facts
+    type: text
+    required: true
+    batch: skills.review
+documents:
+  - "Show volume and improvement (orders, sites, cost, time) only with real numbers."
+job_boards:
+  - {name: Logistics Job Site, url: "https://www.logisticsjobsite.com", fields: [operations], countries: [GB], access: browser, notes: "Not verified."}
+scout_briefs:
+  - "Find large employers with operations, logistics and administration roles in the target cities and their careers sites."
+  - "Find public-sector and university administrative vacancy pages in the target cities."

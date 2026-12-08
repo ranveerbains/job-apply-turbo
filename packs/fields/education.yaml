@@ -1,0 +1,40 @@
+field: education
+name: Teaching and education
+detect: [teacher, teaching, lecturer, tutor, early years, school, curriculum, education, classroom, pgce, qts, special educational needs]
+industries: [education]
+setup_questions:
+  - id: documents.teaching_registration
+    ask: Which teaching registration or qualified status do you hold, where, and does it transfer to your target countries?
+    why: Schools screen on registration first.
+    save: facts
+    type: text
+    required: true
+    batch: documents.facts
+  - id: targets.teaching_phase
+    ask: Which age groups, subjects and kinds of school (state, independent, international, higher education)?
+    why: Education boards search by phase and subject.
+    save: config:targets.dealbreakers
+    type: text
+    required: true
+    batch: targets.filters
+  - id: forms.teaching_checks
+    ask: Do you hold a current safeguarding or working-with-children check for your target countries?
+    why: Required before most school roles start.
+    save: facts
+    type: text
+    required: false
+    batch: forms.declarations
+documents:
+  - "Lead with registration, subjects and phases, then results and responsibilities."
+  - "Many school applications use their own long forms and personal statements rather than a CV."
+job_boards:
+  - {name: Tes, url: "https://www.tes.com/jobs", fields: [education], countries: [GB, any], access: browser, notes: "Also international schools."}
+  - {name: jobs.ac.uk, url: "https://www.jobs.ac.uk", fields: [education, research], countries: [GB], access: rss, adapter: rss, notes: "Feeds by subject and location: https://www.jobs.ac.uk/feeds"}
+  - {name: EducationPosts.ie, url: "https://www.educationposts.ie", fields: [education], countries: [IE], access: browser, notes: ""}
+  - {name: SchoolSpring, url: "https://www.schoolspring.com", fields: [education], countries: [US], access: browser, notes: ""}
+  - {name: K12JobSpot, url: "https://www.k12jobspot.com", fields: [education], countries: [US], access: browser, notes: ""}
+  - {name: HigherEdJobs, url: "https://www.higheredjobs.com", fields: [education, research], countries: [US], access: browser, notes: ""}
+  - {name: Education Gazette vacancies, url: "https://gazette.education.govt.nz/vacancies", fields: [education], countries: [NZ], access: browser, notes: ""}
+  - {name: MOE Singapore careers, url: "https://www.moe.gov.sg/careers", fields: [education], countries: [SG], access: browser, notes: "Applications through Careers@Gov."}
+scout_briefs:
+  - "Find the official vacancy channel for schools in each target country or state, and the main independent and international school boards."

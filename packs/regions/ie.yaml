@@ -1,0 +1,40 @@
+country: "IE"
+name: Ireland
+match: [ireland, dublin, cork, galway, limerick, waterford, kilkenny]
+remote_regions: [emea, europe, eu, eea, uk and ireland, uki]   # wider regions a remote job may name that include this country
+currency: EUR
+salary_period: year
+paper: A4
+spelling: en-IE
+cv_conventions:
+  - "Called a CV. Two pages; no photo, date of birth or marital status."
+  - "Irish and EU work status is often stated near the top when relevant (for example Stamp 4)."
+work_rights_question: "Do you have the right to work in Ireland? Do you require an employment permit?"
+eligibility_phrases:
+  - "must be eligible to work in ireland"
+  - "must have the right to work in ireland"
+  - "must have a valid stamp 4"
+  - "eu/eea citizens only"
+  - "we are unable to sponsor"
+  - "we are unable to offer sponsorship"
+  - "no visa sponsorship"
+  - "unable to provide an employment permit"
+linkedin_geo_id: "104738515"
+setup_questions:
+  - id: eligibility.ie_permit
+    ask: Which immigration stamp or permit do you hold for Ireland, if any, and until when?
+    why: Irish forms often ask for the stamp, and permit routes depend on salary and role.
+    save: config:work_rights
+    type: text
+    required: false
+    batch: eligibility.availability
+    ask_if: {key: derived.non_citizen_countries, contains: IE}
+job_boards:
+  - {name: publicjobs.ie, url: "https://www.publicjobs.ie/en/", fields: [public-sector-nonprofit, any], access: browser, notes: "Government."}
+  - {name: HSE jobs, url: "https://about.hse.ie/jobs", fields: [healthcare], access: browser, notes: "Government."}
+  - {name: gradireland, url: "https://gradireland.com", fields: [any], access: browser, notes: "Graduate jobs; listings load in the browser."}
+  - {name: EducationPosts.ie, url: "https://www.educationposts.ie", fields: [education], access: browser, notes: ""}
+  - {name: IrishJobs, url: "https://www.irishjobs.ie", fields: [any], access: manual, notes: "StepStone; terms not checked; browse by hand."}
+  - {name: Jobs.ie, url: "https://www.jobs.ie", fields: [any], access: manual, notes: "StepStone; terms not checked; browse by hand."}
+  - {name: Indeed Ireland, url: "https://ie.indeed.com", search_url: "https://ie.indeed.com/jobs?q={title}&l={place}", fields: [any], access: manual, notes: "Terms bar automated access."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

@@ -1,0 +1,46 @@
+field: software
+name: Software development
+detect: [software engineer, developer, programmer, backend, frontend, full stack, devops, site reliability, mobile developer, python, java, javascript, typescript, golang, kubernetes]
+industries: [saas, ai, fintech, enterprise, security, data, gaming, consumer]
+setup_questions:
+  - id: skills.software_stack
+    ask: For each language, framework and platform you list, which have you used in production, and which only in study or side projects?
+    why: Technical screens probe the first item on your resume hardest.
+    save: facts
+    type: text
+    required: true
+    batch: skills.review
+    propose: Group the CV's technologies into production use and side or study use.
+  - id: targets.software_tests
+    ask: Are take-home tests, live coding and online assessments fine, and is there a time limit you would refuse?
+    why: Many software applications send a test straight after submitting.
+    save: rules
+    type: text
+    required: false
+    batch: targets.filters
+  - id: documents.software_code
+    ask: Which public repositories or projects should employers look at first? Are any private or abandoned?
+    why: Reviewers open the first repository linked and judge from it.
+    save: facts
+    type: text
+    required: false
+    batch: documents.facts
+    ask_if: {key: person.links.github, truthy: true}
+documents:
+  - "One or two pages; skills grouped by kind (languages, frameworks, platforms), not a long keyword list."
+  - "Each bullet names what was built and what it changed (latency, cost, users, incidents), only with real numbers."
+  - "Link GitHub or a portfolio only when what it shows is current and representative."
+job_boards:
+  - {name: "Hacker News Who is hiring", url: "https://news.ycombinator.com/submitted?id=whoishiring", fields: [software, data, product], countries: [any], access: rss, adapter: rss, notes: "Monthly thread. Feed: https://hnrss.org/whoishiring/jobs (third-party). Algolia API also works: hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring"}
+  - {name: Wellfound, url: "https://wellfound.com/jobs", fields: [software, data, product, design], countries: [US, any], access: browser, notes: "Startup jobs, formerly AngelList Talent. Filters need sign-in."}
+  - {name: Work at a Startup, url: "https://www.workatastartup.com", fields: [software, data, product, design], countries: [US], access: browser, notes: "Y Combinator companies; account needed to apply."}
+  - {name: Welcome to the Jungle, url: "https://www.welcometothejungle.com", fields: [software, data, product, design, marketing], countries: [GB, US, any], access: browser, notes: "Took over Otta in 2024."}
+  - {name: Remote OK, url: "https://remoteok.com", fields: [software, data, design, marketing], countries: [any], access: browser, notes: "Its JSON API (remoteok.com/api) asks for credit and a link back, and jobkit has no adapter; its RSS feed is gone (410). Researcher agents search the site."}
+  - {name: We Work Remotely, url: "https://weworkremotely.com", fields: [software, design, marketing, product], countries: [any], access: rss, adapter: rss, notes: "Feed: https://weworkremotely.com/remote-jobs.rss. Category feeds not verified."}
+  - {name: Remotive, url: "https://remotive.com/remote-jobs/feed", fields: [software, data, product, marketing], countries: [any], access: rss, adapter: rss, notes: "Keyless RSS (checked 2026-12-08). Terms: about 4 calls a day at most, 24 hours delayed, credit and link back, no reposting. Add it to sources.rss; one sweep a day is one call."}
+  - {name: Built In, url: "https://builtin.com/jobs", fields: [software, data, product, design, marketing, sales], countries: [US], access: browser, notes: "US tech jobs by city. Terms not checked."}
+  - {name: Dice, url: "https://www.dice.com", fields: [software, data], countries: [US], access: manual, notes: "Terms not checked; browse by hand."}
+scout_briefs:
+  - "Find company job boards (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Recruitee, Teamtailor, Workday) of software employers in the target cities with open roles that match the track titles; use ./jk probe."
+  - "Find developer-focused boards and community job threads for the target countries, including remote boards that state which countries they hire in."
+  - "Check language and framework specific boards only if the user's stack is specialised (for example a functional language or an embedded platform)."

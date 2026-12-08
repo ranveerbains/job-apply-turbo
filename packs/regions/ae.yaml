@@ -1,0 +1,37 @@
+country: "AE"
+name: United Arab Emirates
+match: [united arab emirates, uae, dubai, abu dhabi, sharjah, ajman, ras al khaimah]
+remote_regions: [emea, mena, middle east, gcc]   # wider regions a remote job may name that include this country
+currency: AED
+salary_period: month
+paper: A4
+spelling: en-GB
+cv_conventions:
+  - "Two pages. A photo, nationality and visa status are often included; none is required."
+  - "Pay is quoted per month and tax-free; packages may add housing and transport allowances."
+  - "Employers usually sponsor the residence visa, but some roles want candidates already in the UAE or on their own visa."
+work_rights_question: "What is your current visa status in the UAE? Do you require visa sponsorship?"
+eligibility_phrases:
+  - "uae nationals only"
+  - "emirati nationals only"
+  - "open to uae nationals only"
+  - "must be on own visa"
+  - "candidates must hold a valid uae residence visa"
+  - "must be currently residing in the uae"
+linkedin_geo_id: "104305776"
+setup_questions:
+  - id: eligibility.ae_visa
+    ask: Are you in the UAE now, and on what visa (residence, visit, none)? Do you need the employer to sponsor one?
+    why: UAE forms ask for current visa status and location.
+    save: config:work_rights
+    type: text
+    required: false
+    batch: eligibility.availability
+    ask_if: {key: derived.non_citizen_countries, contains: AE}
+job_boards:
+  - {name: Dubai Careers, url: "https://dubaicareers.ae", fields: [public-sector-nonprofit, any], access: browser, notes: "Dubai government; Arabic by default."}
+  - {name: GulfTalent, url: "https://www.gulftalent.com", fields: [any], access: browser, notes: "Terms not checked."}
+  - {name: Bayt, url: "https://www.bayt.com", fields: [any], access: manual, notes: "Blocks automated requests."}
+  - {name: Naukrigulf, url: "https://www.naukrigulf.com", fields: [any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: Indeed UAE, url: "https://ae.indeed.com", search_url: "https://ae.indeed.com/jobs?q={title}&l={place}", fields: [any], access: manual, notes: "Terms bar automated access."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

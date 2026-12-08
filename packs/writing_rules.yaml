@@ -1,0 +1,138 @@
+# Machine-checkable signs of AI-generated writing, used by `./jk check-writing`.
+# Patterns are case-insensitive Python regular expressions.
+#
+# hard: any single hit fails the text. Kept to tells that are near-certain or
+#       that a careful human writer would also remove.
+# soft: each hit counts; more than soft_limit hits fails the text.
+#
+# Judgement checks that a regex cannot make (uniform sentence length, synonym
+# cycling, a closing line that repeats the paragraph, the swap test) are in
+# docs/standards/ai-writing-patterns.md.
+#
+# Adapted from the "Signs of AI writing" page on Wikipedia (CC BY-SA 4.0) and
+# blader/humanizer (MIT). The descriptions are rewritten in our own words. See
+# THIRD_PARTY_NOTICES.md.
+
+version: 1
+soft_limit: 3
+hidden_characters: true   # zero-width, bidirectional, soft hyphen, BOM and tag characters fail the text
+
+hard:
+  - id: em_dash
+    pattern: '—'
+    message: "Em dash. Use a comma, colon, full stop or parentheses."
+    kinds: [letter, answers, resume]
+  - id: chatbot_residue
+    pattern: '\b(i hope this helps|certainly!|of course!|great question|as an ai( language model)?|let me know if you(''d| would) like|here(''s| is) (a|the|your) (revised|updated|polished|improved|draft|rewritten)\b)'
+    message: "Chatbot reply text left in the document."
+    kinds: [letter, answers, resume]
+  - id: placeholder
+    pattern: '\[(company( name)?|your name|role|job title|position|hiring manager|name|date|insert[^\]]*)\]|\{\{[^}]*\}\}|\bxx-xx\b|<(company|role|your name)>'
+    message: "Unfilled placeholder."
+    kinds: [letter, answers, resume]
+  - id: knowledge_limit
+    pattern: '\b(as of my (last|latest) (update|training)|up to my (last )?training|i (do not|don''t) have access to real-time|based on (the )?available information)\b'
+    message: "Model knowledge-limit disclaimer."
+    kinds: [letter, answers, resume]
+  - id: negative_parallelism
+    pattern: '\bnot (only|just|merely|simply)\b[^.!?]{0,80}\bbut( also)?\b|\bit''?s not (just |only )?[^.!?]{1,60}, it''?s\b|\bisn''?t (just |only )?[^.!?]{1,50}, it''?s\b|\bthis (does not|doesn''t) mean [^.!?]{1,100}[.!?]\s+it means\b'
+    message: "Not-X-but-Y contrast. State the point directly."
+    kinds: [letter, answers, resume]
+  - id: staged_run_up
+    pattern: '\b(let''s (dive|delve|explore|break (it|this) down|unpack)|here''s the thing|without further ado|buckle up|real talk)\b'
+    message: "Staged run-up before the point. Start with the point."
+    kinds: [letter, answers, resume]
+  - id: dramatic_closer
+    pattern: '\b(let that sink in|read that again|and that''s the (real )?(win|point)|the message was clear)\b'
+    message: "Dramatic closing line. End on the last concrete fact."
+    kinds: [letter, answers, resume]
+  - id: deep_saying
+    pattern: '\b(the real question is|what truly matters|what really matters is)\b'
+    message: "A saying that sounds deep but says nothing. Replace it with the specific claim."
+    kinds: [letter, answers, resume]
+  - id: emoji
+    pattern: '[\U0001F300-\U0001FAFF☀-➿]'
+    message: "Emoji or dingbat."
+    kinds: [letter, answers, resume]
+
+soft:
+  - id: ai_vocabulary
+    pattern: '\b(delve[sd]?|delving|tapestry|testament|underscor(e|es|ed|ing)|pivotal|intricate|intricacies|interplay|meticulous(ly)?|multifaceted|ever-evolving|realm|synergy|game-changer|unwavering|seamless(ly)?|bolster(s|ed)?|garner(s|ed)?|showcas(e|es|ed|ing)|vibrant|transformative|holistic|cutting-edge|spearhead(s|ed)?)\b'
+    message: "Word that models overuse. Use a plain word or the specific fact."
+    kinds: [letter, answers, resume]
+  - id: ai_vocabulary_common
+    pattern: '\b(additionally|furthermore|moreover|crucial|robust|leverag(e|es|ed|ing)|foster(s|ed|ing)?|enhanc(e|es|ed|ing)|landscape|navigat(e|ing) the|elevate[sd]?|empower(s|ed|ing)?)\b'
+    message: "Common word that reads as machine-written in clusters."
+    kinds: [letter, answers]
+  - id: inflated_significance
+    pattern: '\b(stands as|serves as a|is a testament|plays? a (key|pivotal|crucial|vital|significant) role|reflects broader|setting the stage|marks a (shift|turning point)|indelible|deeply rooted|focal point|in today''s [a-z -]{0,20}world)\b'
+    message: "Inflated significance. Say what happened."
+    kinds: [letter, answers, resume]
+  - id: ing_tail
+    pattern: ',\s(highlighting|underscoring|emphasi[sz]ing|reflecting|symboli[sz]ing|showcasing|demonstrating|fostering|cultivating|contributing to|ensuring) '
+    message: "Trailing -ing phrase that adds claimed significance. Keep the fact only."
+    kinds: [letter, answers, resume]
+  - id: promotional
+    pattern: '\b(renowned|groundbreaking|world-class|best-in-class|unparalleled|diverse array|exemplif(y|ies)|commitment to excellence|nestled|breathtaking|in the heart of)\b'
+    message: "Promotional language."
+    kinds: [letter, answers, resume]
+  - id: vague_attribution
+    pattern: '\b(experts (say|argue|believe)|observers (say|note|have)|industry reports|many believe|some critics|studies show)\b'
+    message: "Vague attribution. Name the source or cut it."
+    kinds: [letter, answers]
+  - id: copula_avoidance
+    pattern: '\b(functions as|operates as|boasts|represents a)\b'
+    message: "Avoids plain is or has."
+    kinds: [letter, answers, resume]
+  - id: stacked_qualifiers
+    pattern: '\b(could potentially|might arguably|may possibly|it''?s important to note|it is worth noting|it''?s worth noting)\b'
+    message: "Stacked qualifiers or throat-clearing."
+    kinds: [letter, answers]
+  - id: vague_connection
+    pattern: '\b(in connection with|in association with)\b'
+    message: "Vague connection. Name the relationship."
+    kinds: [letter, answers]
+  - id: adjective_triad
+    pattern: '\b\w+(ive|ous|ful|ent|ant|ic|al), \w+(ive|ous|ful|ent|ant|ic|al),? and \w+(ive|ous|ful|ent|ant|ic|al)\b'
+    message: "Three adjectives in a row for rhythm. Keep the one that is true and specific."
+    kinds: [letter, answers, resume]
+  - id: formula_conclusion
+    pattern: '\b(in conclusion|in summary|to summari[sz]e|overall,|despite these challenges|future outlook)\b'
+    message: "Formula conclusion."
+    kinds: [letter, answers]
+  - id: stock_opener
+    pattern: '\b(i am writing to (express|apply)|i am excited to apply|i was thrilled to (see|discover))\b'
+    message: "Stock cover letter opener. Open with the role and your strongest fact."
+    kinds: [letter, answers]
+  - id: stock_claim
+    pattern: '\b(results-driven|proven track record|passionate about|i am confident (that )?my (skills|experience)|unique blend of|valuable asset|aligns? (perfectly )?with my|resonates? (deeply )?with me)\b'
+    message: "Stock self-description. Replace it with evidence."
+    kinds: [letter, answers, resume]
+  - id: soft_deep_saying
+    pattern: '\b(at its core|the heart of the matter|the deeper issue)\b'
+    message: "A phrase that signals depth without content."
+    kinds: [letter, answers]
+  - id: arguing_with_no_one
+    pattern: '\b(i''?m not saying|don''?t get me wrong|this is not to say|one might be tempted|you might think)\b'
+    message: "Defends against an objection nobody raised."
+    kinds: [letter, answers]
+  - id: spaced_en_dash
+    pattern: '\s–\s(?!(\d|(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d|present\b|now\b|current\b|today\b))'
+    message: "En dash used as a sentence dash. Date ranges are fine."
+    kinds: [letter, answers, resume]
+  - id: double_hyphen
+    pattern: '\s--\s'
+    message: "Double hyphen used as a dash."
+    kinds: [letter, answers, resume]
+  - id: curly_quotes
+    pattern: '[“”]'
+    message: "Curly double quotes. Use straight quotes consistently."
+    kinds: [answers]
+  - id: arrow_decoration
+    pattern: '[→⇒➔➡]'
+    message: "Arrow used as decoration."
+    kinds: [letter, answers, resume]
+  - id: bold_decoration
+    pattern: '\*\*[^*\n]{1,60}\*\*'
+    message: "Markdown bold in plain text."
+    kinds: [letter, answers]

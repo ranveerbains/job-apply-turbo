@@ -1,0 +1,31 @@
+field: design
+name: Design (UX, UI, product, visual)
+detect: [designer, ux, ui, user experience, product design, interaction design, visual design, figma, user research, graphic design]
+industries: [saas, consumer, ai, media, gaming, enterprise]
+setup_questions:
+  - id: documents.design_portfolio
+    ask: Which portfolio link should go on applications, and which two or three case studies lead? Is it public?
+    why: Design applications are judged on the portfolio first; Claude never types passwords, so protected case studies need a public or unlisted link.
+    save: config:person.links.portfolio
+    type: text
+    required: true
+    batch: documents.facts
+  - id: documents.design_ownership
+    ask: For each case study, what exactly was your part, and who else worked on it?
+    why: Interviewers ask, and claims must match the portfolio.
+    save: facts
+    type: text
+    required: false
+    batch: documents.facts
+documents:
+  - "Resume is short (one page is common); the portfolio carries the work."
+  - "Say your role on each project and the outcome; credit the team."
+  - "Do not show client work under NDA; list such clients in guard.confidential."
+job_boards:
+  - {name: Dribbble Jobs, url: "https://dribbble.com/jobs", fields: [design], countries: [US, any], access: browser, notes: "Terms not checked."}
+  - {name: Behance Joblist, url: "https://www.behance.net/joblist", fields: [design], countries: [any], access: browser, notes: ""}
+  - {name: AIGA Design Jobs, url: "https://designjobs.aiga.org", fields: [design], countries: [US], access: browser, notes: "Some details only for members."}
+  - {name: Coroflot, url: "https://www.coroflot.com/design-jobs", fields: [design], countries: [US], access: browser, notes: "Not verified."}
+scout_briefs:
+  - "Find design-led employers and agencies in the target cities with open design roles on public ATS boards."
+  - "Find design community boards for the target countries and state whether each needs an account."

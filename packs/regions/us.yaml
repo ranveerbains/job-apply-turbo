@@ -1,0 +1,49 @@
+country: "US"
+name: United States
+match: [united states, usa, u.s., us, new york, nyc, san francisco, bay area, seattle, boston, austin, chicago, los angeles, denver, washington, atlanta, miami, remote us]
+remote_regions: [americas, amer, amers, north america, noram]   # wider regions a remote job may name that include this country
+currency: USD
+salary_period: year
+paper: Letter
+spelling: en-US
+cv_conventions:
+  - "Called a resume. One page early in a career, two at most later."
+  - "No photo, age, date of birth, marital status or full street address."
+  - "Many states require posted pay ranges; some bar employers from asking about current pay."
+work_rights_question: "Are you legally authorized to work in the United States? Will you now or in the future require sponsorship for employment visa status (e.g. H-1B)?"
+eligibility_phrases:
+  - "must be authorized to work in the united states"
+  - "must be legally authorized to work in the us without sponsorship"
+  - "without the need for sponsorship"
+  - "we are unable to sponsor"
+  - "we do not sponsor"
+  - "will not sponsor"
+  - "not able to sponsor"
+  - "unable to provide visa sponsorship"
+  - "no visa sponsorship"
+  - "u.s. citizenship is required"
+  - "must be a u.s. citizen"
+  - "us citizens only"
+  - "must be able to obtain a security clearance"
+linkedin_geo_id: "103644278"
+setup_questions:
+  - id: forms.us_self_id
+    ask: US forms include voluntary veteran and disability self-identification on fixed federal wording. Use "I do not wish to answer" or give answers?
+    why: These pages appear on most US applications and use set wording.
+    save: config:forms.demographic_answers
+    type: choice
+    options: [do not wish to answer, give answers]
+    required: false
+job_boards:
+  - {name: USAJOBS, url: "https://www.usajobs.gov", fields: [public-sector-nonprofit, any], access: browser, notes: "Federal government. A free-key API exists (developer.usajobs.gov) but jobkit has no adapter: researcher agents search the site."}
+  - {name: Adzuna, url: "https://www.adzuna.com", fields: [any], access: api, adapter: adzuna, notes: "Free key at https://developer.adzuna.com."}
+  - {name: GovernmentJobs, url: "https://www.governmentjobs.com", fields: [public-sector-nonprofit], access: browser, notes: "State and local government jobs (run by NEOGOV)."}
+  - {name: Handshake, url: "https://joinhandshake.com", fields: [any], access: manual, notes: "Students and recent graduates; account through a school."}
+  - {name: Y Combinator jobs, url: "https://www.ycombinator.com/jobs", fields: [software, product, design, data], access: browser, notes: ""}
+  - {name: Built In, url: "https://builtin.com/jobs", fields: [software, data, product, design, marketing, sales], access: browser, notes: ""}
+  - {name: Idealist, url: "https://www.idealist.org", fields: [public-sector-nonprofit], access: browser, notes: ""}
+  - {name: HigherEdJobs, url: "https://www.higheredjobs.com", fields: [education, research], access: browser, notes: ""}
+  - {name: ZipRecruiter, url: "https://www.ziprecruiter.com", fields: [any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: Indeed, url: "https://www.indeed.com", search_url: "https://www.indeed.com/jobs?q={title}&l={place}", fields: [any], access: manual, notes: "Terms bar automated access."}
+  - {name: Glassdoor, url: "https://www.glassdoor.com/Job", fields: [any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

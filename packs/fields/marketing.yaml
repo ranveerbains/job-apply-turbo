@@ -1,0 +1,29 @@
+field: marketing
+name: Marketing and communications
+detect: [marketing, brand, content, seo, social media, communications, pr, growth, campaign, copywriter, digital marketing, crm]
+industries: [consumer, saas, media, fintech, gaming, other]
+setup_questions:
+  - id: stories.marketing_results
+    ask: Which campaigns or channels did you run, and what changed (reach, sign-ups, revenue, cost)? Where do the numbers come from?
+    why: Marketing roles screen on results, and every number must be one you can explain.
+    save: stories
+    type: text
+    required: false
+    batch: stories.bank
+  - id: documents.marketing_samples
+    ask: Do you have public work samples (published pieces, campaigns, a portfolio) to link?
+    why: Many marketing forms ask for samples or a portfolio link.
+    save: config:person.links.portfolio
+    type: text
+    required: false
+    batch: documents.facts
+documents:
+  - "Lead with channels owned and measured results; say which results were team results."
+  - "List platforms and tools in one line; certifications only when the role mentions them."
+job_boards:
+  - {name: Marketing Week Jobs, url: "https://jobs.marketingweek.com", fields: [marketing], countries: [GB], access: browser, notes: "Current listings not confirmed."}
+  - {name: Welcome to the Jungle, url: "https://www.welcometothejungle.com", fields: [marketing], countries: [GB, US, any], access: browser, notes: ""}
+  - {name: Built In, url: "https://builtin.com/jobs", fields: [marketing], countries: [US], access: browser, notes: ""}
+scout_briefs:
+  - "Find brands, agencies and tech companies in the target cities with open marketing roles at the user's level on public ATS boards."
+  - "Find marketing trade-press or professional-body job boards in the target countries; report any that only allow manual use."

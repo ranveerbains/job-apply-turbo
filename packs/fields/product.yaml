@@ -1,0 +1,36 @@
+field: product
+name: Product and project management
+detect: [product manager, product owner, associate product manager, technical program manager, project manager, scrum master, roadmap, product discovery, delivery manager]
+industries: [saas, ai, fintech, consumer, enterprise, payments, gaming, healthcare]
+setup_questions:
+  - id: stories.product_launch
+    ask: Walk me through something you took from idea to launch. How did you find the problem, decide scope, work with engineering and design, and measure the result?
+    why: How to launch a feature is the most common product essay and interview question.
+    save: stories
+    type: text
+    required: false
+    batch: stories.bank
+  - id: essays.product_process
+    ask: Draft their product or project process and how they handle conflicting stakeholders, in their own words; they edit and approve.
+    why: Product forms often ask these as free-text questions.
+    save: answers:essays.product_process
+    type: text
+    required: false
+  - id: skills.product_certs
+    ask: Do you hold project or agile certifications (for example PMP, CAPM, PRINCE2, Scrum), and should they show only on project roles?
+    why: Certifications help on project roles and add little elsewhere.
+    save: facts
+    type: text
+    required: false
+    batch: skills.review
+documents:
+  - "Lead with outcomes for users or the business; name scope and who you worked with."
+  - "Do not claim ownership of a product you contributed to; say what you owned."
+  - "Technical product roles: list technical background briefly and honestly."
+job_boards:
+  - {name: Mind the Product jobs, url: "https://www.mindtheproduct.com/jobs", fields: [product], countries: [GB, US, any], access: browser, notes: "Terms not checked."}
+  - {name: Lenny's Jobs, url: "https://lenny.trueup.io", fields: [product], countries: [US], access: browser, notes: "Run with TrueUp."}
+  - {name: Wellfound, url: "https://wellfound.com/jobs", fields: [product], countries: [US, any], access: browser, notes: ""}
+scout_briefs:
+  - "Find employers in the target cities with open product, product owner or program roles on public ATS boards, including graduate and associate programmes; check with ./jk probe."
+  - "Find VC portfolio job boards that list product roles in the target countries, and say how each can be read (public JSON, page data, or browser only)."

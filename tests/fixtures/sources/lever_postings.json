@@ -1,0 +1,51 @@
+[
+ {
+  "id": "11111111-2222-3333-4444-555555555555",
+  "text": "Clinic Coordinator",
+  "categories": {
+   "commitment": "Part-time",
+   "department": "Operations",
+   "location": "Bristol",
+   "team": "Clinics",
+   "allLocations": [
+    "Bristol"
+   ]
+  },
+  "country": "GB",
+  "workplaceType": "onsite",
+  "createdAt": 1763452800000,
+  "description": "<div>Fernhill Health runs community clinics.</div>",
+  "descriptionPlain": "Fernhill Health runs community clinics.",
+  "lists": [
+   {
+    "text": "What you bring",
+    "content": "<li>Calm under pressure</li><li>Scheduling experience</li>"
+   }
+  ],
+  "additional": "<p>We offer flexible hours.</p>",
+  "additionalPlain": "We offer flexible hours.",
+  "salaryRange": {
+   "min": 24000,
+   "max": 27000,
+   "currency": "GBP",
+   "interval": "per-year-salary"
+  },
+  "hostedUrl": "https://jobs.lever.co/fernhill/11111111-2222-3333-4444-555555555555",
+  "applyUrl": "https://jobs.lever.co/fernhill/11111111-2222-3333-4444-555555555555/apply"
+ },
+ {
+  "id": "66666666-7777-8888-9999-000000000000",
+  "text": "Remote Support Specialist",
+  "categories": {
+   "commitment": "Full time",
+   "location": "Remote"
+  },
+  "country": "",
+  "workplaceType": "remote",
+  "createdAt": 1759000000000,
+  "description": "<p>Help patients online.</p>",
+  "lists": [],
+  "hostedUrl": "https://jobs.lever.co/fernhill/66666666-7777-8888-9999-000000000000",
+  "applyUrl": "https://jobs.lever.co/fernhill/66666666-7777-8888-9999-000000000000/apply"
+ }
+]

@@ -1,0 +1,48 @@
+country: "DE"
+name: Germany
+match: [germany, deutschland, berlin, munich, münchen, hamburg, frankfurt, cologne, köln, stuttgart, düsseldorf, leipzig, dresden, remote germany]
+remote_regions: [emea, europe, eu, eea, dach]   # wider regions a remote job may name that include this country
+currency: EUR
+salary_period: year
+paper: A4
+spelling: en-GB
+cv_conventions:
+  - "Lebenslauf: tabular, two pages, reverse chronological. A photo is common but optional; leaving it out is legal and normal in international firms."
+  - "German-language employers expect a cover letter (Anschreiben) and often references from past employers (Arbeitszeugnisse)."
+  - "Pay is quoted as gross per year; state German level on the CEFR scale (A1 to C2)."
+work_rights_question: "Do you hold EU citizenship or a residence permit that allows employment in Germany?"
+eligibility_phrases:
+  - "eu citizenship or a valid work permit is required"
+  - "a valid work permit for germany is required"
+  - "must have a valid work permit for germany"
+  - "we cannot offer visa sponsorship"
+  - "we are unable to sponsor"
+  - "no visa sponsorship"
+  - "eu citizens only"
+linkedin_geo_id: "101282230"
+setup_questions:
+  - id: forms.de_german
+    ask: What is your German level on the CEFR scale (A1 to C2), and is there a certificate?
+    why: German employers ask, and many roles require B2 or C1.
+    save: answers:questions.german
+    type: text
+    required: false
+  - id: documents.de_photo
+    ask: German employers often see a CV photo. Include one for German-language applications, or leave it out?
+    why: Optional; leaving it out is normal and legal.
+    save: rules
+    type: choice
+    options: [leave out, include]
+    default: leave out
+    required: false
+job_boards:
+  - {name: Bundesagentur für Arbeit Jobsuche, url: "https://www.arbeitsagentur.de/jobsuche", fields: [any], access: browser, notes: "Government. A community-documented API exists (jobsuche.api.bund.dev) but is unofficial; no jobkit adapter."}
+  - {name: Adzuna, url: "https://www.adzuna.de", fields: [any], access: api, adapter: adzuna, notes: "Free key at https://developer.adzuna.com."}
+  - {name: Arbeitnow, url: "https://www.arbeitnow.com", fields: [software, data, product, any], access: browser, notes: "A keyless JSON feed exists (arbeitnow.com/api/job-board-api) but jobkit has no adapter: researcher agents search the site."}
+  - {name: service.bund.de, url: "https://www.service.bund.de", fields: [public-sector-nonprofit], access: browser, notes: "Federal government vacancies."}
+  - {name: Interamt, url: "https://www.interamt.de", fields: [public-sector-nonprofit], access: browser, notes: "Public sector."}
+  - {name: Berlin Startup Jobs, url: "https://berlinstartupjobs.com", fields: [software, product, design, marketing], access: browser, notes: ""}
+  - {name: academics, url: "https://www.academics.de", fields: [research, education], access: browser, notes: ""}
+  - {name: StepStone, url: "https://www.stepstone.de", fields: [any], access: manual, notes: "Blocks automated requests."}
+  - {name: XING Jobs, url: "https://www.xing.com/jobs", fields: [any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

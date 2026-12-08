@@ -1,0 +1,119 @@
+# Lanes: what each agent gets and returns
+
+Each agent starts fresh and knows only its prompt and its own instructions in
+`.claude/agents/`. Keep prompts short: give the job id, the folder path and
+anything the agent cannot read from files. Never paste documents into a prompt.
+
+Every report ends with one status line. The main session reads that line and
+any `NEEDS-ANSWER`, `NEEDS-TEXT`, `ASK-BOX`, `PORTAL` or `FLAG` lines above it,
+nothing else.
+
+## researcher (step 3)
+
+Prompt:
+
+```
+Job ID: J0042
+Folder: workspace/applications/J0042_Acme_Analyst
+Task: live check. Score it too if score.json is missing.
+```
+
+Report: `J0042 | live|closed|unknown | score 72 apply|caveats|skip | note`
+
+- `closed`: `./jk record J0042 closed --reason "<what the page said>"`.
+- `unknown` (the page needs a browser): carry on; the form-filler will see.
+- verdict `skip`: `./jk record J0042 skipped --code <reason_code> --reason "<why>"`.
+
+## doc-writer (step 5)
+
+Prompt:
+
+```
+Job ID: J0042
+Folder: workspace/applications/J0042_Acme_Analyst
+Task: full documents. Follow the tailor skill.
+Free-text questions: see form_questions.json (or: none known yet).
+```
+
+For a later `NEEDS-TEXT`, send to the same doc-writer if it is still
+available, otherwise start a new one:
+
+```
+Job ID: J0042  Folder: ...
+Task: answers only. Add these questions to answers_draft.md:
+## Q: <exact question>  Limit: <n> characters
+```
+
+For a rewrite after a failed review:
+
+```
+Task: rewrite. Fix everything in the latest failing entries of reviews.json. Rebuild and re-check.
+```
+
+Report: `J0042 | DOCS ok|FAIL | verdict apply|caveats|skip | resume Np letter Np | answers N (K need input) | note`
+
+- `verdict skip`: `./jk record J0042 skipped --code <code> --reason "<why>"`.
+- `DOCS FAIL` (page limit or check still failing after its own rounds): flag with the note.
+
+## doc-reviewer (step 6)
+
+Always a new agent, never the doc-writer, never a reviewer from an earlier round.
+
+```
+Job ID: J0042
+Folder: workspace/applications/J0042_Acme_Analyst
+Task: review documents and answers. Round 1 of 2.
+```
+
+Report: `J0042 | DOCS PASS|FIX (a b c d e) | ANSWERS STRONG|WEAK|none | claims clean|N unsourced`
+
+- Both pass: go to the form step.
+- FIX or WEAK in round 1: send the doc-writer the rewrite prompt, then a new reviewer for round 2.
+- Still failing in round 2: `./jk record J0042 flagged --code other --reason "review: <short>"`.
+  Unsourced claims the user could confirm become `NEEDS-ANSWER` questions at the desk.
+
+## form-filler (step 7)
+
+```
+Job ID: J0042
+Folder: workspace/applications/J0042_Acme_Analyst
+Apply URL: <from jd.md front matter>
+Desk: desk|away
+Playbook: docs/playbooks/<name>.md (from workspace/portals.yaml or packs/portals.yaml; generic if none)
+```
+
+Report: zero or more question lines, then
+`J0042 | FILLED|FLAG|BLOCKED | tab <id> | fields N, required empty N | precheck pass|fail | note`
+
+- `FILLED`, no question lines: start the vetter.
+- `FILLED` with `NEEDS-ANSWER`, `NEEDS-TEXT` or `ASK-BOX` lines: handle them as in
+  SKILL.md section 3, send answers to the same form-filler with SendMessage,
+  then start the vetter.
+- `FLAG` or `BLOCKED`: record the flag with its code, add a `PORTAL` entry if
+  given, close the tab unless the user is at the desk and can help now.
+
+## form-vetter (step 8)
+
+A new agent every round.
+
+```
+Job ID: J0042
+Folder: workspace/applications/J0042_Acme_Analyst
+Tab: <id from the form-filler>
+Task: vet the filled form. Round 1 of 2.
+```
+
+Report: `J0042 | FORM PASS|FIX | issues N | note`
+
+- `PASS`: run `./jk gate J0042` (submit mode `never`: `./jk record J0042 ready` instead).
+- `FIX`: send the form-filler `Fix the issues in the latest form review in reviews.json, update form_dump.json, run precheck.`
+  Then a new vetter.
+
+## Status lines from the main session's own steps
+
+- `./jk screen` exit 4: the reason names the question. At the desk ask it, save
+  the answer, run `screen` again. Away: flag.
+- `./jk questions` exit 4: nothing to do; the form-filler writes
+  `form_questions.json` when it reads the form.
+- `./jk build` exit 2: a config or spec problem. Read the message once; if the
+  fix is in config, ask the user; otherwise send it to the doc-writer.

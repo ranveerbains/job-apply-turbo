@@ -1,0 +1,42 @@
+{
+ "id": "700000000000001",
+ "name": "Store Manager",
+ "company": {
+  "identifier": "brightwater",
+  "name": "Brightwater Foods"
+ },
+ "releasedDate": "2026-12-01T09:00:00.000Z",
+ "active": true,
+ "location": {
+  "city": "Cork",
+  "country": "ie",
+  "remote": false,
+  "fullLocation": "Cork, Munster, Ireland"
+ },
+ "typeOfEmployment": {
+  "id": "permanent",
+  "label": "Full-time"
+ },
+ "postingUrl": "https://jobs.smartrecruiters.com/brightwater/700000000000001-store-manager",
+ "applyUrl": "https://jobs.smartrecruiters.com/brightwater/700000000000001-store-manager?oga=true",
+ "jobAd": {
+  "sections": {
+   "companyDescription": {
+    "title": "Company Description",
+    "text": "<p>Brightwater Foods sells local produce.</p>"
+   },
+   "jobDescription": {
+    "title": "Job Description",
+    "text": "<ul><li>Lead a team of twelve</li></ul>"
+   },
+   "qualifications": {
+    "title": "Qualifications",
+    "text": "<p>Three years of retail experience.</p>"
+   },
+   "additionalInformation": {
+    "title": "Additional Information",
+    "text": ""
+   }
+  }
+ }
+}

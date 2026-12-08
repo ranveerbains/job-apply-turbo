@@ -1,0 +1,33 @@
+country: "HK"
+name: Hong Kong
+match: [hong kong, hk, kowloon, hong kong sar]
+remote_regions: [apac, asia pacific, asia, greater china]   # wider regions a remote job may name that include this country
+currency: HKD
+salary_period: month
+paper: A4
+spelling: en-GB
+cv_conventions:
+  - "One to two pages. Language ability (English, Cantonese, Mandarin) is usually stated."
+  - "Forms often ask for current and expected monthly salary; many employers pay a 13th month."
+work_rights_question: "Do you have the right to work in Hong Kong (permanent resident or valid visa)?"
+eligibility_phrases:
+  - "hong kong permanent residents only"
+  - "must have the right to work in hong kong"
+  - "must be a hong kong permanent resident"
+  - "we are unable to sponsor"
+  - "no visa sponsorship"
+linkedin_geo_id: "103291313"
+setup_questions:
+  - id: forms.hk_chinese
+    ask: What is your level of spoken Cantonese and Mandarin, and written Chinese?
+    why: Hong Kong forms and postings ask for each separately.
+    save: answers:questions.languages
+    type: text
+    required: false
+job_boards:
+  - {name: Civil Service Bureau vacancies, url: "https://www.csb.gov.hk", fields: [public-sector-nonprofit], access: browser, notes: "Government."}
+  - {name: Labour Department iES, url: "https://www2.jobs.gov.hk", fields: [any], access: browser, notes: "Government."}
+  - {name: CTgoodjobs, url: "https://www.ctgoodjobs.hk", fields: [any], access: browser, notes: "Terms not checked."}
+  - {name: eFinancialCareers Hong Kong, url: "https://www.efinancialcareers.hk", fields: [finance, software, data], access: browser, notes: "Terms not checked."}
+  - {name: Jobsdb, url: "https://hk.jobsdb.com", fields: [any], access: manual, notes: "SEEK-owned; browse by hand."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

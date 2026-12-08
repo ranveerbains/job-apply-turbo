@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:tt="https://teamtailor.com/locations">
+  <channel>
+    <title>Copperline Studio</title>
+    <description>Join us</description>
+    <link>https://careers.copperline.example/jobs</link>
+    <item>
+      <title>Junior Designer</title>
+      <description>&lt;p&gt;Copperline designs signs.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Draw things&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Tue, 01 Dec 2026 11:23:25 +1100</pubDate>
+      <link>https://careers.copperline.example/jobs/5550001-junior-designer</link>
+      <remoteStatus>hybrid</remoteStatus>
+      <guid>00000000-aaaa-bbbb-cccc-000000000001</guid>
+      <tt:locations>
+        <tt:location>
+          <tt:name>Hobart (AU)</tt:name>
+          <tt:city>Hobart</tt:city>
+          <tt:country>Australia</tt:country>
+        </tt:location>
+      </tt:locations>
+    </item>
+    <item>
+      <title>Remote Illustrator</title>
+      <description>&lt;p&gt;Draw from anywhere.&lt;/p&gt;</description>
+      <pubDate>Mon, 02 Nov 2026 09:00:00 +0000</pubDate>
+      <link>https://careers.copperline.example/jobs/5550002-remote-illustrator</link>
+      <remoteStatus>fully</remoteStatus>
+      <guid>00000000-aaaa-bbbb-cccc-000000000002</guid>
+    </item>
+  </channel>
+</rss>

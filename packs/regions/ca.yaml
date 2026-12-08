@@ -1,0 +1,37 @@
+country: "CA"
+name: Canada
+match: [canada, toronto, vancouver, montreal, ottawa, calgary, edmonton, waterloo, winnipeg, halifax, quebec, ontario, british columbia, alberta]
+remote_regions: [americas, amer, amers, north america, noram]   # wider regions a remote job may name that include this country
+currency: CAD
+salary_period: year
+paper: Letter
+spelling: en-CA
+cv_conventions:
+  - "Called a resume. One to two pages; no photo, age or marital status."
+  - "French matters for Quebec and federal roles; state the level honestly."
+work_rights_question: "Are you legally entitled to work in Canada? Will you require sponsorship (an LMIA or work permit)?"
+eligibility_phrases:
+  - "must be legally entitled to work in canada"
+  - "must be eligible to work in canada"
+  - "canadian citizens and permanent residents only"
+  - "we are unable to sponsor"
+  - "we are unable to provide sponsorship"
+  - "no visa sponsorship"
+  - "unable to support work permits"
+linkedin_geo_id: ""   # not verified
+setup_questions:
+  - id: forms.ca_french
+    ask: What is your level of French, in the terms forms use (none, basic, intermediate, fluent, or a federal second-language rating if you have one)?
+    why: Bilingual roles screen on it.
+    save: answers:questions.french
+    type: text
+    required: false
+job_boards:
+  - {name: Job Bank, url: "https://www.jobbank.gc.ca", fields: [any], access: browser, notes: "Government. Monthly open data CSV exists on open.canada.ca."}
+  - {name: GC Jobs, url: "https://psjobs-emploisfp.psc-cfp.gc.ca", fields: [public-sector-nonprofit], access: browser, notes: "Federal public service."}
+  - {name: Adzuna, url: "https://www.adzuna.ca", fields: [any], access: api, adapter: adzuna, notes: "Free key at https://developer.adzuna.com."}
+  - {name: Eluta, url: "https://www.eluta.ca", fields: [any], access: manual, notes: "Blocks automated requests."}
+  - {name: CharityVillage, url: "https://charityvillage.com", fields: [public-sector-nonprofit], access: browser, notes: ""}
+  - {name: Talent.com, url: "https://ca.talent.com", fields: [any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: Indeed Canada, url: "https://ca.indeed.com", search_url: "https://ca.indeed.com/jobs?q={title}&l={place}", fields: [any], access: manual, notes: "Terms bar automated access."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

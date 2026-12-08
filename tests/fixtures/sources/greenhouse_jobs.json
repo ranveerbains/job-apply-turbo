@@ -1,0 +1,58 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/northwind/jobs/4001",
+   "id": 4001,
+   "internal_job_id": 9,
+   "title": "Product Analyst",
+   "updated_at": "2026-11-20T10:00:00-05:00",
+   "first_published": "2026-11-18T09:00:00-05:00",
+   "company_name": "Northwind Analytics",
+   "location": {
+    "name": "Leeds, United Kingdom"
+   },
+   "offices": [
+    {
+     "id": 1,
+     "name": "United Kingdom",
+     "location": null
+    }
+   ],
+   "metadata": [
+    {
+     "id": 5,
+     "name": "Employment Type",
+     "value": "Full-time",
+     "value_type": "single_select"
+    }
+   ],
+   "content": "&lt;p&gt;Northwind Analytics builds forecasting tools for small farms.&lt;/p&gt;&lt;h3&gt;What you will do&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Plan quarterly releases&lt;/li&gt;&lt;li&gt;Talk to growers every week&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;You have 2+ years of experience in a similar role.&amp;nbsp;&lt;/p&gt;",
+   "departments": [],
+   "requisition_id": "R-1",
+   "language": "en"
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/northwind/jobs/4002",
+   "id": 4002,
+   "title": "Data Engineer",
+   "updated_at": "2026-10-02T10:00:00Z",
+   "first_published": null,
+   "company_name": "Northwind Analytics",
+   "location": {
+    "name": "Remote, Canada; Remote, United States"
+   },
+   "offices": [
+    {
+     "id": 2,
+     "name": "United States of America",
+     "location": null
+    }
+   ],
+   "metadata": [],
+   "content": "&lt;p&gt;Remote data role.&lt;/p&gt;"
+  }
+ ],
+ "meta": {
+  "total": 2
+ }
+}

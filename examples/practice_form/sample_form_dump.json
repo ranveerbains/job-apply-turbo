@@ -1,0 +1,37 @@
+{
+  "job_id": "J0001",
+  "url": "http://127.0.0.1:8765/apply/1",
+  "tab_id": 0,
+  "company_shown": "Bramblewood Analytics",
+  "role_shown": "Management Accountant",
+  "fields": [
+    {"label": "First name", "type": "text", "required": true, "value": "Tom"},
+    {"label": "Last name", "type": "text", "required": true, "value": "Whitfield"},
+    {"label": "Email", "type": "text", "required": true, "value": "tom.whitfield@example.com"},
+    {"label": "Phone", "type": "text", "required": true, "value": "+44 7700 900418"},
+    {"label": "LinkedIn profile", "type": "text", "required": false, "value": ""},
+    {"label": "Resume / CV", "type": "file", "required": true, "value": "TomWhitfield_Resume.pdf"},
+    {"label": "Cover letter", "type": "file", "required": false, "value": "TomWhitfield_CoverLetter_BramblewoodAnalytics.pdf"},
+    {"label": "Are you legally authorised to work in the United Kingdom?", "type": "select", "required": true, "value": "Yes"},
+    {"label": "Will you now or in the future require visa sponsorship to work in the United Kingdom?", "type": "select", "required": true, "value": "No"},
+    {"label": "Expected annual salary (GBP)", "type": "text", "required": true, "value": "46000"},
+    {"label": "Why do you want to work at Bramblewood Analytics?", "type": "textarea", "required": true,
+     "value": "I rebuilt our monthly cost pack in Excel so budget holders get it two days earlier, and that is the kind of work this role describes."},
+    {"label": "How did you hear about this job?", "type": "select", "required": false, "value": "Company website"},
+    {"label": "Gender", "type": "select", "required": false, "value": "I don't wish to answer"},
+    {"label": "Ethnicity", "type": "select", "required": false, "value": "I don't wish to answer"},
+    {"label": "Do you have a disability?", "type": "select", "required": false, "value": "I don't wish to answer"},
+    {"label": "Veteran status", "type": "select", "required": false, "value": "I don't wish to answer"}
+  ],
+  "checkboxes": [
+    {"text": "I have read the Bramblewood Analytics privacy notice and agree to my personal data being processed for this application.",
+     "required": true, "checked": true, "kind": "privacy", "approved_by_user": true},
+    {"text": "Send me news about future roles and events at Bramblewood Analytics.",
+     "required": false, "checked": false, "kind": "marketing", "approved_by_user": false}
+  ],
+  "uploads": [
+    {"label": "Resume / CV", "filename": "TomWhitfield_Resume.pdf"},
+    {"label": "Cover letter", "filename": "TomWhitfield_CoverLetter_BramblewoodAnalytics.pdf"}
+  ],
+  "notes": ["The accountant persona has legal_boxes: ask, so the privacy box was ticked after the user said yes."]
+}

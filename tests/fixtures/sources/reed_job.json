@@ -1,0 +1,18 @@
+{
+ "jobId": 5001,
+ "employerName": "Brightwater Foods",
+ "jobTitle": "Bakery Supervisor",
+ "locationName": "York",
+ "minimumSalary": 26000,
+ "maximumSalary": 28000,
+ "currency": "GBP",
+ "salaryType": "per annum",
+ "datePosted": "01/12/2026",
+ "expirationDate": "31/12/2099",
+ "contractType": "Permanent",
+ "fullTime": false,
+ "partTime": true,
+ "jobDescription": "<p>Lead the early shift at our bakery.</p><p>Food hygiene level 2 needed.</p>",
+ "jobUrl": "https://www.reed.co.uk/jobs/bakery-supervisor/5001",
+ "externalUrl": null
+}

@@ -1,0 +1,47 @@
+country: "GB"
+name: United Kingdom
+match: [united kingdom, uk, england, scotland, wales, northern ireland, london, manchester, birmingham, leeds, glasgow, edinburgh, bristol, cardiff, belfast, cambridge, oxford]
+remote_regions: [emea, europe, uk and ireland, uki]   # wider regions a remote job may name that include this country
+currency: GBP
+salary_period: year
+paper: A4
+spelling: en-GB
+cv_conventions:
+  - "Called a CV. Two pages is normal; one for school leavers and new graduates is fine."
+  - "No photo, date of birth, marital status or nationality."
+  - "A short personal statement at the top is common. References are given later, not on the CV."
+work_rights_question: "Do you have the right to work in the UK? Will you now or in the future require visa sponsorship?"
+eligibility_phrases:
+  - "must have the right to work in the uk"
+  - "must already have the right to work in the uk"
+  - "we are unable to offer visa sponsorship"
+  - "we are unable to sponsor"
+  - "we cannot offer sponsorship"
+  - "we do not offer sponsorship"
+  - "this role is not eligible for sponsorship"
+  - "unable to provide sponsorship"
+  - "no visa sponsorship"
+linkedin_geo_id: "101165590"
+setup_questions:
+  - id: eligibility.gb_share_code
+    ask: UK employers check right to work with a share code or documents. Do you know how you will prove it? You enter any share code yourself.
+    why: Asked at offer stage and sometimes on the form; it is an identity code Claude never types.
+    save: facts
+    type: text
+    required: false
+    batch: eligibility.availability
+    ask_if: {key: derived.non_citizen_countries, contains: GB}
+job_boards:
+  - {name: Reed, url: "https://www.reed.co.uk", fields: [any], access: api, adapter: reed, notes: "Free key at https://www.reed.co.uk/developers/jobseeker; add REED_API_KEY to secrets.env."}
+  - {name: Adzuna, url: "https://www.adzuna.co.uk", fields: [any], access: api, adapter: adzuna, notes: "Free app id and key at https://developer.adzuna.com."}
+  - {name: Civil Service Jobs, url: "https://www.civilservicejobs.service.gov.uk", fields: [public-sector-nonprofit, any], access: browser, notes: "Government. Answers are scored against behaviours."}
+  - {name: Find a job, url: "https://findajob.dwp.gov.uk", fields: [any], access: browser, notes: "Government (DWP). Reported in December 2026 as closed and replaced by GOV.UK Work Hub (www.jobs.service.gov.uk); not confirmed, check before relying on it."}
+  - {name: NHS Jobs, url: "https://www.jobs.nhs.uk", fields: [healthcare], access: api, adapter: nhsjobs, notes: "Government. Keyless XML search: set sources.apis.nhsjobs: true."}
+  - {name: jobs.ac.uk, url: "https://www.jobs.ac.uk", fields: [research, education], access: rss, adapter: rss, notes: "Feeds: https://www.jobs.ac.uk/feeds"}
+  - {name: Prospects, url: "https://www.prospects.ac.uk", fields: [any], access: browser, notes: "Graduate jobs."}
+  - {name: CharityJob, url: "https://www.charityjob.co.uk", fields: [public-sector-nonprofit], access: browser, notes: ""}
+  - {name: Tes, url: "https://www.tes.com/jobs", fields: [education], access: browser, notes: ""}
+  - {name: Totaljobs, url: "https://www.totaljobs.com", fields: [any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: CV-Library, url: "https://www.cv-library.co.uk", fields: [any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: Indeed UK, url: "https://uk.indeed.com", search_url: "https://uk.indeed.com/jobs?q={title}&l={place}", fields: [any], access: manual, notes: "Terms bar automated access."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation; see sources.linkedin."}

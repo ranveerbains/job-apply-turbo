@@ -1,0 +1,30 @@
+{
+ "jobPostingInfo": {
+  "id": "abc",
+  "title": "Payroll Analyst",
+  "jobDescription": "<p>Harbourview Care pays four thousand carers.</p><p><b>Requirements</b></p><ul><li>One year of payroll work</li></ul>",
+  "location": "Toronto, Canada",
+  "postedOn": "Posted Today",
+  "startDate": "2026-12-08",
+  "timeType": "Full time",
+  "jobReqId": "R100",
+  "country": {
+   "descriptor": "Canada",
+   "id": "x"
+  },
+  "posted": true,
+  "canApply": true,
+  "jobRequisitionLocation": {
+   "descriptor": "Toronto",
+   "country": {
+    "descriptor": "Canada",
+    "alpha2Code": "CA"
+   }
+  },
+  "externalUrl": "https://harbourview.wd3.myworkdayjobs.com/Careers/job/Toronto/Payroll-Analyst_R100"
+ },
+ "hiringOrganization": {
+  "name": "HV01 Harbourview Care Ltd"
+ },
+ "userAuthenticated": false
+}

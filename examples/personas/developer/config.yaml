@@ -1,0 +1,33 @@
+version: 1
+person:
+  first_name: Sam
+  last_name: Rivera
+  email: sam.rivera@example.com
+  phone: "+1 416 555 0142"
+  address: {line1: "", city: Toronto, region: "ON", postcode: "", country: "CA"}
+  links: {linkedin: "https://www.linkedin.com/in/sam-rivera-example", github: "https://github.com/sam-rivera-example"}
+tracks:
+  - {id: backend, name: Backend, titles: [Backend Developer, Backend Engineer, Software Engineer]}
+  - {id: platform, name: Platform, titles: [Platform Engineer, DevOps Engineer, Site Reliability Engineer]}
+targets:
+  fields: [software]
+  seniority_exclude: [Senior, Staff, Principal, Lead, Head, Director, Manager]
+  max_years_required: 4
+  employment_types: [full_time]
+  locations:
+    - {country: "CA", places: [Toronto, Waterloo], remote: true}
+  remote: {accept: true, countries: ["CA"]}
+  exclude_companies: [Maplestack Software]
+work_rights:
+  "CA": {authorised: true, needs_sponsorship: false, status: Canadian citizen}
+availability: {notice_weeks: 2, earliest_start: null, office_days_ok: 3, travel_ok: true, shifts_ok: true}
+sources:
+  industries: [saas, fintech, ai]
+documents: {paper: Letter, spelling: en-CA, max_pages: {resume: 2, letter: 1, statement: 3}}
+forms: {legal_boxes: tick_required_standard}
+salary:
+  below_band: ask
+  markets:
+    "CA": {currency: CAD, period: year, expected: 115000, floor: 100000}
+run: {submit: auto, default_count: 5, parallel: 3}
+guard: {never_claim: [Kubernetes administration certification], confidential: []}

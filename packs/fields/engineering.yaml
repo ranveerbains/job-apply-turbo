@@ -1,0 +1,32 @@
+field: engineering
+name: Engineering (civil, mechanical, electrical, manufacturing)
+detect: [civil engineer, mechanical engineer, electrical engineer, structural, manufacturing, chemical engineer, cad, autocad, solidworks, site engineer, process engineer, chartered engineer]
+industries: [enterprise]
+setup_questions:
+  - id: skills.engineering_status
+    ask: What is your professional registration status (for example chartered, incorporated, licensed or graduate member) and with which body?
+    why: Engineering forms ask for exact status.
+    save: facts
+    type: text
+    required: true
+    batch: skills.review
+  - id: eligibility.site_work
+    ask: Is site work fine, and do you hold safety cards, a driving licence or other site tickets?
+    why: Site roles screen on these.
+    save: facts
+    type: text
+    required: false
+    batch: eligibility.availability
+documents:
+  - "Name projects by type, value and your part; keep client names out if confidential."
+  - "Software tools and codes of practice in a short line."
+job_boards:
+  - {name: ICE Recruit, url: "https://www.icerecruit.com", fields: [engineering], countries: [GB], access: browser, notes: "Institution of Civil Engineers."}
+  - {name: IET E&T Jobs, url: "https://engineering-jobs.theiet.org", fields: [engineering], countries: [GB], access: browser, notes: ""}
+  - {name: EngineerJobs, url: "https://www.engineerjobs.com", fields: [engineering], countries: [US], access: browser, notes: ""}
+  - {name: engineering.com jobs, url: "https://www.engineering.com/jobs", fields: [engineering], countries: [US, CA], access: browser, notes: ""}
+  - {name: EngineeringCareers.ca, url: "https://engineeringcareers.ca", fields: [engineering], countries: [CA], access: browser, notes: "Engineering Institute of Canada."}
+  - {name: Gradcracker, url: "https://www.gradcracker.com", fields: [engineering, software], countries: [GB], access: browser, notes: "STEM graduate roles. Not verified."}
+scout_briefs:
+  - "Find engineering employers (consultancies, contractors, manufacturers, utilities) in the target cities and how they post roles."
+  - "Find the professional institution job boards for the user's discipline in each target country."

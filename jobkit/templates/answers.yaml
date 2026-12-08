@@ -1,0 +1,14 @@
+# Approved answers to application questions.
+# questions: short factual answers matched by wording.
+# essays: longer answers you approved, adapted per company, never invented.
+questions: []
+#  - id: non_compete
+#    patterns: ["non-compete", "restrictive covenant"]
+#    answer: "No"
+#    approved: 2026-01-31
+essays: []
+#  - id: why_this_role
+#    type: why_role        # why_company why_role why_you experience project ai_use behavioural career_goals other
+#    answer: |
+#      ...
+#    approved: 2026-01-31

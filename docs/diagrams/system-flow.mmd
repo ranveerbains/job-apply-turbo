@@ -1,0 +1,25 @@
+flowchart TD
+    setup["/setup<br/>interview and documents"] --> scouts["Scout agents<br/>find and check job sources"]
+    setup --> ws[("workspace/<br/>facts, resume, answers,<br/>settings")]
+    scouts --> ws
+    ws --> find["/find-jobs"]
+    find --> sweep["Sweep company boards,<br/>job APIs and feeds"]
+    sweep --> score["Researcher agents<br/>score each job"]
+    score --> tracker[("tracker.xlsx<br/>the backlog")]
+    tracker --> apply["/apply<br/>start a run"]
+    apply --> lanes
+
+    subgraph lanes["Lanes in parallel, one job each"]
+        direction TB
+        check["Screen and<br/>live check"] --> tailor["/tailor and<br/>/writing-check"]
+        tailor --> review["Review by a<br/>separate agent"]
+        review --> fill["Fill the form<br/>in its own tab"]
+        fill --> vet["Vet every field,<br/>separate agent"]
+        vet --> gate{"./jk gate"}
+    end
+
+    gate -->|"allow"| submit["Submit once<br/>and record"]
+    gate -->|"ask or block"| held["Waits for you<br/>or flagged"]
+    submit --> track["/track<br/>replies, interviews,<br/>dashboard"]
+    held --> track
+    track -->|"outcomes and corrections"| find

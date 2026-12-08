@@ -1,0 +1,29 @@
+field: legal
+name: Legal
+detect: [solicitor, lawyer, attorney, paralegal, legal counsel, legal assistant, barrister, compliance, contracts, legal operations, trainee solicitor, law graduate]
+industries: [finance, fintech, enterprise, other]
+setup_questions:
+  - id: documents.legal_admission
+    ask: Are you admitted or qualified to practise, where and since when? If not, roles that require it are excluded.
+    why: Many legal roles require admission; claiming it falsely is serious.
+    save: facts
+    type: text
+    required: true
+    batch: documents.facts
+  - id: targets.legal_areas
+    ask: Which areas of law or legal work (contracts, disputes, compliance, legal operations, legal technology), and which roles that require a practising certificate should be skipped?
+    why: Separates roles you qualify for from ones that need admission.
+    save: config:targets.dealbreakers
+    type: text
+    required: true
+    batch: targets.filters
+documents:
+  - "State admission, jurisdiction and post-qualification experience exactly."
+  - "Client and matter names are usually confidential; describe matters by type and size."
+job_boards:
+  - {name: Law Gazette Jobs, url: "https://jobs.lawgazette.co.uk", fields: [legal], countries: [GB], access: browser, notes: ""}
+  - {name: TotallyLegal, url: "https://www.totallylegal.com", fields: [legal], countries: [GB], access: browser, notes: ""}
+  - {name: Lawyers Weekly Legal Jobs, url: "https://jobs.lawyersweekly.com.au", fields: [legal], countries: [AU], access: browser, notes: ""}
+  - {name: Legal Cheek hub, url: "https://hub.legalcheek.com", fields: [legal], countries: [GB], access: browser, notes: "Training contracts and student opportunities."}
+scout_briefs:
+  - "Find law firm and in-house legal careers pages in the target cities, and the law society or bar job boards for each target country."

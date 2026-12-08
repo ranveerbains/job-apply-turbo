@@ -1,0 +1,860 @@
+company,ats,slug,industries,countries
+0x,ashby,0x,crypto,US
+1inch,lever,1inch,crypto,
+1Password,ashby,1password,security,CA;US
+1X Technologies,ashby,1x,ai,NO
+6sense,greenhouse,6sense,saas;ai,US
+a16z crypto,ashby,a16z-crypto,crypto;finance,US
+Abacum,ashby,abacum,fintech;saas,
+Abridge,ashby,abridge,ai;healthcare,US
+AccorCorpo,smartrecruiters,AccorCorpo,other,FR;GB;IN;AU
+AccorHotel,smartrecruiters,AccorHotel,other,AE;SG
+Achievers,lever,achievers,saas;enterprise,CA
+Acorns,ashby,acorns,fintech,US
+Actively AI,greenhouse,activelyai,ai;saas,US
+Addepar,greenhouse,addepar1,fintech;saas,US
+Adyen,greenhouse,adyen,payments;fintech,NL
+Aevo,lever,ribbon,crypto;trading,
+Affirm,greenhouse,affirm,fintech;payments,US;CA
+Aftershoot,recruitee,aftershoot,ai;media,
+Agicap,lever,agicap,fintech;saas,FR
+Agility Robotics,greenhouse,agilityrobotics,ai,US
+Agoda,greenhouse,agoda,consumer,SG
+Airbnb,greenhouse,airbnb,consumer,US
+Airbyte,ashby,airbyte,data;ai,US
+AirOps,ashby,airops,ai;saas,US
+Airtable,greenhouse,airtable,saas,US
+Airwallex,ashby,airwallex,payments;fintech,AU
+Akuna Capital,greenhouse,akunacapital,trading,US
+Alan,ashby,alan,healthcare;fintech,FR
+Alchemy,ashby,alchemy,crypto,US
+Aleo (Provable),ashby,provable,crypto,
+Algolia,greenhouse,algolia,saas;data,
+Allica Bank,ashby,allica-bank,fintech,GB
+Allium,ashby,allium,crypto;data,US
+Alloy,greenhouse,alloy,fintech;security,US
+Alpaca,greenhouse,alpaca,fintech;trading,US
+AlphaSense,greenhouse,alphasense,ai;data;finance,US
+Alta,ashby,alta,other,
+Altruist,greenhouse,altruist,fintech,US
+Amber Group,lever,ambergroup,crypto;trading,SG
+Ambience Healthcare,ashby,ambiencehealthcare,ai;healthcare,US
+Amplitude,ashby,amplitude,data;saas,US
+Anchorage Digital,lever,anchorage,crypto;finance,US
+Anduril,greenhouse,andurilindustries,security;ai,US
+AngelList,lever,angellist,fintech;finance,US
+Animoca Brands,lever,animocabrands,crypto;gaming,HK
+Anthropic,greenhouse,anthropic,ai,US
+Antimetal,ashby,antimetal,ai;saas,US
+Anyscale,ashby,anyscale,ai,US
+Apollo.io,ashby,apollo,saas;data,US
+Appen,lever,appen,ai;data,AU
+Applied Intuition,ashby,applied,ai,US
+Apptronik,greenhouse,apptronik,ai,US
+April (tax),ashby,april,fintech;ai,US
+Aptos Labs,greenhouse,aptoslabs,crypto,US
+AQR,greenhouse,aqr,trading;finance,US
+Arcade.dev,ashby,arcade,ai,US
+Arize,greenhouse,arizeai,ai,US
+Artemis,ashby,artemis,crypto;data,US
+Arthur Cox,pinpoint,arthurcox,other,IE
+Artisan,ashby,artisan,ai;saas,US
+Asana,greenhouse,asana,saas,US
+Ashby,ashby,ashby,saas,US
+ASOS,smartrecruiters,asos,consumer;finance,GB
+AssemblyAI,greenhouse,assemblyai,ai,US
+Assort Health,ashby,assorthealth,ai;healthcare,US
+Astronomer,ashby,astronomer,data,US
+Attentive,greenhouse,attentive,saas,US
+Attio,ashby,attio,saas,GB
+Auros,greenhouse,aurosglobal,crypto;trading,
+Australian Payments Plus,workable,auspayplus,payments,AU
+Ava Labs,ashby,ava-labs,crypto,US
+Aven,ashby,aven,fintech,US
+B2C2,greenhouse,b2c2,crypto;trading,GB
+Baseten,ashby,baseten,ai,US
+Basis,lever,basis,other,
+Basis (accounting AI),ashby,basis-ai,ai;fintech,US
+BDO Ireland,pinpoint,bdoireland,finance,IE
+Bedrock Robotics,ashby,bedrock-robotics,ai,US
+Behavox,greenhouse,behavox,ai;finance,
+Belvedere Trading,lever,belvederetrading,trading,US
+Benchling,ashby,benchling,saas;biotech,US
+Benevity,ashby,benevity,saas;enterprise,CA
+Bertelsmann,smartrecruiters,Bertelsmann-Jobs,media,DE;US
+Betterment,greenhouse,betterment,fintech;finance,US
+Bill.com,greenhouse,billcom,fintech;payments,US
+Binance,greenhouse,binance,crypto,
+Binance,lever,binance,crypto,
+Bitfinex,recruitee,bitfinex,crypto,
+BitGo,greenhouse,bitgo,crypto,US
+BitMEX,greenhouse,bitmex,crypto;trading,
+Bitpanda,greenhouse,bitpanda,crypto;fintech,AT
+Bitvavo,ashby,bitvavo,crypto,NL
+Bitwarden,greenhouse,bitwarden,security,US
+Black Forest Labs,ashby,black-forest-labs,ai;media,DE
+Bland AI,ashby,bland,ai,US
+Block,greenhouse,block,payments;fintech,US
+Blockchain.com,greenhouse,blockchain,crypto,
+Blockdaemon,ashby,blockdaemon,crypto,US
+Blockstream,ashby,blockstream,crypto,
+Blockworks,ashby,blockworks,crypto;media,US
+Bolton Clarke,workday,https://boltonclarke.wd105.myworkdayjobs.com/Careers,healthcare,AU
+Box,greenhouse,boxinc,saas,US
+Braintrust,ashby,braintrust,ai,US
+Brale,ashby,brale,crypto;payments,US
+Branch,greenhouse,branch,other,
+Braze,greenhouse,braze,saas,US
+Bretton AI,ashby,brettonai,ai;fintech,US
+Brex,greenhouse,brex,fintech,US
+Buildkite,greenhouse,buildkite,saas,AU
+Bunq,recruitee,bunq,fintech,NL
+Bupa UK,workday,https://bupa.wd3.myworkdayjobs.com/EXT_CAREER,healthcare,GB
+BVNK,greenhouse,bvnk,crypto;payments,GB
+Bybit,greenhouse,bybit,crypto,AE
+C3 AI,greenhouse,c3iot,ai;enterprise,US
+Caladan,greenhouse,caladan,crypto;trading,
+Calendly,greenhouse,calendly,saas,US
+Campfire,ashby,campfire,fintech;ai,US
+Cantina,ashby,cantina,crypto;security,
+Canva,smartrecruiters,canva,saas;media,AU
+Capchase,ashby,capchase,fintech,
+Capital Fund Management,greenhouse,cfm,trading;finance,FR
+Captions,ashby,mirage,ai;media,US
+Careem,greenhouse,careem,consumer;logistics,AE
+Carta,greenhouse,carta,fintech;saas,US
+Cartesia,ashby,cartesia,ai,US
+Catena Labs,ashby,catena,crypto;payments;ai,US
+Celonis,greenhouse,celonis,saas;data,DE
+Centrifuge,lever,centrifuge,crypto,
+Cerebras,ashby,cerebras,ai,US
+CertiK,lever,certik,crypto;security,
+CFC Underwriting,pinpoint,cfc,finance,GB;US
+Chainalysis,ashby,chainalysis-careers,crypto;data,US
+Chainguard,greenhouse,chainguard,security,US
+Character.AI,ashby,character,ai;consumer,US
+Charles Hurst Dublin,greenhouse,charleshurstdublin,consumer,IE
+Checkout.com,ashby,checkout.com,payments,GB
+Chicago Trading Company,greenhouse,chicagotrading,trading,US
+Chime,greenhouse,chime,fintech,US
+Chronograph,greenhouse,chronograph,fintech;saas,US
+CircleCI,greenhouse,circleci,saas,US
+Clara,greenhouse,clara,fintech,MX
+Clay,ashby,claylabs,saas;data,US
+Clear Street,greenhouse,clearstreet,fintech;trading,US
+ClearBank,ashby,clearbank,fintech,GB
+Clerk,ashby,clerk,saas;security,US
+ClickHouse,ashby,clickhouse,data,US
+ClickUp,ashby,clickup,saas,US
+Cloudflare,greenhouse,cloudflare,security;saas,US
+CloudZero,ashby,cloudzero,saas,US
+Coalition,greenhouse,coalition,security;finance,US
+Cockroach Labs,greenhouse,cockroachlabs,data,US
+CodeRabbit,ashby,coderabbit,ai,US
+Cognition,ashby,cognition,ai,US
+Cohere,ashby,cohere,ai,CA
+Cohere Health,greenhouse,coherehealth,healthcare;ai,US
+Coinbase,greenhouse,coinbase,crypto;fintech,US;CA
+CoinGecko,lever,coingecko,crypto;data,
+Coins.ph,lever,coins,crypto;payments,PH
+CoinTracker,ashby,cointracker,crypto;fintech,US
+Cold Culture,teamtailor,https://coldculture.teamtailor.com,consumer,ES;IT;NL;DE
+Column,ashby,column,fintech,US
+Commure,ashby,commure,healthcare;ai,US
+ComplyAdvantage,greenhouse,complyadvantage,fintech;ai,GB
+Composio,ashby,composio,ai,
+Consensys,greenhouse,consensys,crypto,US
+Contentful,greenhouse,contentful,saas,DE
+Contentsquare,lever,contentsquare,saas;data,FR
+Copper,greenhouse,copperco,crypto,GB
+CoreWeave,greenhouse,coreweave,ai,US
+Coupang,greenhouse,coupang,consumer;logistics,KR
+Coursera,greenhouse,coursera,education,US
+CRED,lever,cred,fintech,IN
+Credal,ashby,credal,ai;security,US
+Cresta,greenhouse,cresta,ai;saas,US
+Crosby,ashby,crosby,ai,US
+Cross River,greenhouse,crossriverbank,fintech,US
+Crusoe,ashby,crusoe,ai,US
+Crypto.com,lever,crypto,crypto,SG
+CSIT,lever,csit,security,SG
+Cube (FP&A),ashby,cubesoftware,fintech;saas,US
+Cube (regtech),ashby,cube,fintech;ai,
+Culligan Ireland,workable,culligan-water-ireland,consumer,IE
+Culture Amp,greenhouse,cultureamp,saas,AU
+Customer.io,greenhouse,customerio,saas,US
+D2L,greenhouse,d2l,saas,CA
+Da Vinci Trading,greenhouse,davinciderivatives,trading,NL
+Databento,greenhouse,databento,data;trading,US
+Databricks,greenhouse,databricks,data;ai,US
+Datadog,greenhouse,datadog,saas;data,US
+Dataiku,greenhouse,dataiku,ai;data,
+Dave,ashby,dave,fintech,US
+Davies Group,pinpoint,davies,finance,GB;US;IN
+DCK Group,recruitee,dckgroup,consumer,GB
+Decagon,ashby,decagon,ai,US
+Deepgram,ashby,deepgram,ai,US
+DeepL,ashby,deepl,ai,DE
+Deepnote,ashby,deepnote,data;ai,
+Deliveroo,greenhouse,deliveroo,consumer;logistics;finance,GB
+Delivery Hero (foodpanda),smartrecruiters,deliveryhero,consumer;logistics,DE
+Descope,greenhouse,descope,security,US
+Descript,greenhouse,descript,ai;media,US
+Dialpad,greenhouse,dialpad,saas;ai,US
+Discord,greenhouse,discord,consumer;gaming,US
+Distilled,recruitee,distilled,media,IE;GB
+Distyl AI,ashby,distyl,ai,US
+DMC Healthcare,pinpoint,dmchealthcare,healthcare,GB
+Docker,ashby,docker,saas,US
+Domino Data Lab,greenhouse,dominodatalab,ai;data,US
+DoorDash,greenhouse,doordashusa,consumer;logistics,US
+Dovetail,ashby,dovetail,saas;ai,AU
+Dr Reddy's Laboratories,smartrecruiters,DrReddysLaboratoriesLimited,healthcare,IN
+Drata,ashby,drata,security;saas,US
+DriveWealth,greenhouse,drivewealth,fintech;trading,US
+Dropbox,greenhouse,dropbox,saas,US;CA
+Dropzone AI,greenhouse,dropzoneai,security;ai,US
+DRW,greenhouse,drweng,trading,US
+Dune,ashby,dune,crypto;data,NO
+Duolingo,greenhouse,duolingo,education;consumer,US
+Dust,ashby,dust,ai,FR
+DV Trading,greenhouse,dvtrading,trading,US
+E2B,ashby,e2b,ai,
+EBANX,greenhouse,ebanx,payments,BR
+Ebury,greenhouse,ebury,payments;fintech,GB
+Eclipse Trading,greenhouse,eclipsetrading,trading,HK
+EigenLayer,ashby,eigen-labs,crypto,US
+Elastic,greenhouse,elastic,data;saas,
+ElevenLabs,ashby,elevenlabs,ai;media,
+Elliptic,ashby,elliptic,crypto;security,GB
+Elwood Technologies,greenhouse,elwoodtechnologies,crypto;trading,GB
+Encord,ashby,encord,ai;data,GB
+Endor Labs,greenhouse,endorlabs,security,US
+Engelhart,greenhouse,engelhart,trading;finance,
+Engineers Gate,greenhouse,engineersgate,trading,US
+Epic Games,greenhouse,epicgames,gaming,US
+Episode Six,greenhouse,episodesix,payments;fintech,
+EQ Bank,lever,eqbank,fintech,CA
+EquityZen,greenhouse,equityzen,fintech,US
+Estia Health,workday,https://estiahealth.wd105.myworkdayjobs.com/Estia_Health_Careers,healthcare,AU
+ESW,greenhouse,esw,consumer,IE;US
+Etched,ashby,etched,ai,US
+Ethena Labs,lever,ethena,crypto,
+Ethos,greenhouse,ethos,fintech,US
+Eudia,greenhouse,eudia,ai,US
+Eve (legal AI),greenhouse,eve,ai,US
+Everlaw,greenhouse,everlaw,saas,US
+Evervault,ashby,evervault,security;payments,IE
+Exa,ashby,exa,ai,US
+ExodusPoint,greenhouse,exoduspoint,trading;finance,US
+Extend,greenhouse,extend,fintech;payments,US
+Factory,ashby,factory,ai,US
+Faire,greenhouse,faire,consumer;saas,US;CA
+FalconX,greenhouse,falconx,crypto;trading,US
+Farfetch,lever,farfetch,consumer,GB;PT
+Fastly,greenhouse,fastly,saas,US
+Feedzai,greenhouse,feedzai,security;fintech;ai,
+Figma,greenhouse,figma,saas,US
+Figure AI,greenhouse,figureai,ai,US
+Figure Technologies,greenhouse,figure,fintech;crypto,US
+Filevine,lever,filevine,saas;ai,US
+Finch,lever,finch,saas;fintech,US
+Finix,lever,finix,payments,US
+Fireblocks,greenhouse,fireblocks,crypto;security,
+Firecrawl,ashby,firecrawl,ai,
+Fireworks AI,ashby,fireworks,ai,US
+Five Rings,greenhouse,fiveringsllc,trading,US
+Fivetran,greenhouse,fivetran,data,US
+Flex (business banking),ashby,flex,fintech,US
+Flex (rent payments),greenhouse,flex,fintech,US
+Flexport,greenhouse,flexport,logistics,US
+Flipdish,greenhouse,flipdish,saas,IE
+FloQast,lever,floqast,fintech;saas,US
+Flow Traders,greenhouse,flowtraders,trading,NL
+Flowdesk,greenhouse,flowdesk,crypto;trading,FR
+Fluidstack,ashby,fluidstack,ai,GB
+Fly.io,lever,fly,saas,US
+Foodstuffs North Island,lever,foodstuffs,consumer,NZ
+Footprint,ashby,footprint,security;fintech,US
+Form3,greenhouse,form3,payments,GB
+Fractile,ashby,fractile,ai,GB
+Frec,ashby,frec,fintech,US
+Freed,ashby,freed,ai;healthcare,US
+Freetrade,ashby,freetrade,fintech;trading,GB
+FullStory,ashby,fullstory,saas;data,US
+Funding Societies,workable,fundingsocieties,fintech,SG
+Gainsight,ashby,gainsight,saas,US
+Galaxy Digital,greenhouse,galaxydigitalservices,crypto;finance,US
+Galileo,greenhouse,galileo,other,
+Gamma,ashby,gamma,ai;saas,US
+Gate.io,lever,gate,crypto,
+Gauntlet,lever,gauntlet,crypto;finance,US
+Gemini,greenhouse,gemini,crypto,US
+Genesis Therapeutics,ashby,genesis-molecular-ai,biotech;ai,US
+Geneva Trading,greenhouse,genevatrading,trading,US
+Genspark,ashby,genspark,ai,US
+Gensyn,greenhouse,gensyn,crypto;ai,GB
+Geotab,greenhouse,geotab,data;saas,CA
+Giga,ashby,gigaml,ai,US
+GitLab,greenhouse,gitlab,saas,US
+Glean,greenhouse,gleanwork,ai;enterprise,US
+Global Relay,greenhouse,globalrelay,saas;finance,CA
+GoCardless,greenhouse,gocardless,payments,GB
+Gong,greenhouse,gongio,saas;ai,US
+Gorgias,ashby,gorgias,saas;ai,
+GovTech Singapore,greenhouse,govtech,other,SG
+Grab,smartrecruiters,grab,consumer;logistics;payments,SG
+Grafana Labs,greenhouse,grafanalabs,saas;data,
+Granola,ashby,granola,ai,GB
+Graviton Research Capital,greenhouse,gravitonresearchcapital,trading,IN
+Grayscale,greenhouse,grayscaleinvestments,crypto;finance,US
+Greenlight,lever,greenlight,fintech,US
+Greptile,ashby,greptile,ai,US
+Group GTI,pinpoint,groupgti,media,GB;DE
+Groww,greenhouse,groww,fintech;trading,IN
+GSR,greenhouse,gsrmarkets,crypto;trading,
+Guidde,greenhouse,guidde,ai;saas,
+Gumloop,ashby,gumloop,ai,US
+Gusto,greenhouse,gusto,saas;fintech,US
+Handshake,ashby,handshake,ai;education,US
+Harness,greenhouse,harnessinc,saas,US
+Harvey,ashby,harvey,ai;enterprise,US
+Hashed,smartrecruiters,hashed,crypto;finance,KR
+Hawk AI,ashby,hawk,fintech;ai,DE
+HCA Healthcare UK,workday,https://hcahealthcare.wd3.myworkdayjobs.com/hcacareers,healthcare,GB
+Headlands Technologies,greenhouse,headlandstechnologiesllc,trading,US
+Hebbia,ashby,hebbia-ai,ai;finance,US
+Hedra,ashby,hedra,ai;media,US
+Helius,ashby,helius,crypto,US
+Hex,ashby,hex,data;ai,US
+Hex Trust,workable,hextrust,crypto,HK
+HeyGen,greenhouse,heygen,ai;media,US
+HiddenLayer,greenhouse,hiddenlayer,security;ai,US
+Higgsfield,ashby,higgsfieldai,ai;media,US
+Highnote,greenhouse,highnote,payments,US
+Hightouch,ashby,hightouch,data;saas,US
+Hippo,greenhouse,hippo70,fintech,US
+Honeycomb,greenhouse,honeycomb,saas,US
+Hopper,ashby,hopper,consumer;ai,CA
+HoYoverse,ashby,hoyoverse,gaming,
+Hub Australia,smartrecruiters,HubAustralia,other,AU
+Hudson River Trading,greenhouse,wehrtyou,trading,US
+Hugging Face,workable,huggingface,ai,
+Hume AI,ashby,hume-ai,ai,US
+Hume AI,greenhouse,humeai,ai,US
+Huntress,greenhouse,huntress,security,US
+Hyperbolic,ashby,hyperbolic,ai,US
+Hyperbound,ashby,hyperbound,ai;saas,US
+Hyperproof,greenhouse,hyperproof,security;saas,US
+Hyperscience,ashby,hyperscience,ai;enterprise,US
+Ideogram,ashby,ideogram,ai;media,
+IEX,greenhouse,iex,trading;finance,US
+Imbue,greenhouse,imbue,ai,US
+IMC Trading,greenhouse,imc,trading,NL
+Immutable,lever,immutable,crypto;gaming,AU
+Imply,greenhouse,imply,data,US
+Imprint,ashby,imprint,fintech;payments,US
+incident.io,ashby,incident,saas,GB
+Incode,greenhouse,incode,security;ai,US
+Infinitus,ashby,infinitus,ai;healthcare,US
+Inflection AI,greenhouse,inflectionai,ai,US
+Informa,smartrecruiters,InformaGroupPlc,media,US;CA;GB
+Injective,ashby,injective,crypto,
+InMobi,greenhouse,inmobi,media,IN
+Inscribe,ashby,inscribeai,fintech;ai,US
+Insitro,ashby,insitro,biotech;ai,US
+Instacart,greenhouse,instacart,consumer;logistics,US;CA
+Interac,workday,https://interac.wd3.myworkdayjobs.com/Interac,payments;fintech,CA
+Interchain (Cosmos),greenhouse,cosmoslabs,crypto,
+Intercom,greenhouse,intercom,saas;ai,
+Invisible Technologies,greenhouse,invisible,ai;data,US
+Invisible Technologies,greenhouse,invisibletech,ai;data,US
+Inworld AI,ashby,inworld-ai,ai;gaming,US
+ION Group,lever,ion,fintech;trading,
+Ironclad,ashby,ironcladhq,saas;ai,US
+Island,greenhouse,island,security,US
+Isomorphic Labs,greenhouse,isomorphiclabs,biotech;ai,GB
+Iterable,ashby,iterable,saas,US
+iwoca,ashby,iwoca.co.uk,fintech,GB
+Jane Street,greenhouse,janestreet,trading,US
+Jasper,ashby,Jasper%20AI,ai;media,US
+JFrog,greenhouse,jfrog,saas,
+Jito Labs,ashby,jito-labs,crypto,US
+Jobber,ashby,jobber,saas,CA
+Juicebox,ashby,juicebox,ai;saas,US
+Jumio,greenhouse,jumio,security;fintech,US
+Jump (AI for financial advisers),ashby,jump,ai;finance,US
+Jump Crypto,greenhouse,jumpcrypto,crypto;trading,US
+Jump Trading,greenhouse,jumptrading,trading,US
+Juniper Square,ashby,junipersquare,fintech;saas,US
+Juro,ashby,juro,saas;ai,GB
+Justworks,greenhouse,justworks,saas,US
+Kalshi,greenhouse,kalshi,trading;fintech,US
+Ketch,greenhouse,ketch,security;saas,US
+Keyrock,ashby,keyrock,crypto;trading,BE
+Kikoff,greenhouse,kikoff,fintech,US
+Kogan.com,lever,kogan,consumer,AU
+Kong,ashby,kong,saas,US
+Konrad Group,greenhouse,konradgroup,enterprise;consumer,CA
+Koyfin,ashby,koyfin,fintech;data,US
+KPMG New Zealand,lever,kpmgnz,finance,NZ
+Kraken,ashby,kraken.com,crypto;trading,US
+Krea,ashby,krea,ai;media,US
+Kroo,workable,kroo,fintech,GB
+Kueski,ashby,kueski,fintech,MX
+Labelbox,greenhouse,labelbox,ai;data,US
+Lalamove,lever,lalamove,logistics,HK
+Lambda,ashby,lambda,ai,US
+LangChain,ashby,langchain,ai,US
+Lattice,greenhouse,lattice,saas,US
+LaunchDarkly,greenhouse,launchdarkly,saas,US
+Lawhive,ashby,lawhive,ai,GB
+LayerZero Labs,greenhouse,layerzerolabs,crypto,
+Lead Bank,ashby,leadbank,fintech,US
+Lean Technologies,ashby,leantech,fintech,
+Ledger,ashby,ledger,crypto;security,FR
+Ledgy,greenhouse,ledgy,fintech;saas,CH
+Legal & General,smartrecruiters,legalandgeneral,finance,GB
+Legora,ashby,legora,ai,SE
+Lemonade,ashby,lemonade,fintech,US
+Letta,ashby,letta,ai,US
+Level AI,lever,levelai,ai;saas,US
+Lightmatter,greenhouse,lightmatter,ai,US
+Lightning AI,greenhouse,lightningai,ai,US
+Lightspark,ashby,lightspark,crypto;payments,US
+Lightspeed,ashby,lightspeedhq,saas;payments,CA
+Linear,ashby,linear,saas,
+Liquid AI,ashby,liquid-ai,ai,US
+Lithic,greenhouse,lithic,payments,US
+Litify,greenhouse,litify,saas,US
+LlamaIndex,ashby,llamaindex,ai,US
+LMAX Group,workable,lmax,trading;crypto,GB
+LogRocket,lever,logrocket,saas,US
+Londis Ireland,recruitee,londiscareers,consumer,IE
+Loopio,ashby,loopio,saas;ai,CA
+Lovable,ashby,lovable,ai,SE
+Lucid,greenhouse,lucidsoftware,saas,US
+Luma AI,ashby,lumaai,ai;media,US
+Luno,greenhouse,luno,crypto,
+LVMH Asia Pacific,smartrecruiters,LVMH2,consumer,SG
+Lyft,greenhouse,lyft,consumer;logistics,US;CA
+Macroscope,ashby,macroscope,ai,US
+Magic Eden,ashby,magiceden,crypto;consumer,
+Magic Labs,ashby,magic,crypto,US
+Magnet Forensics,lever,magnetforensics,security,CA
+Make,greenhouse,make,saas,CZ
+Mako Trading,greenhouse,mako,trading,GB
+Man Group,greenhouse,mangroup,trading;finance,GB
+Mapbox,ashby,mapbox,data;saas,US
+Marketnode,workable,marketnode,fintech;finance,SG
+Marqeta,ashby,marqeta-inc,payments,US
+Marshmallow,ashby,marshmallow,fintech,GB
+Material Security,ashby,materialsecurity,security,US
+Materialize,ashby,materialize,data,US
+Matter Labs (zkSync),ashby,matter-labs,crypto,
+Meesho,lever,meesho,consumer,IN
+MEMX,greenhouse,memx,trading;finance,US
+Meow,ashby,meow,fintech,US
+Mercor,ashby,mercor,ai,US
+Mercury,greenhouse,mercury,fintech,US
+Merkle Science,lever,merklescience,crypto;security,SG
+Mesh,greenhouse,mesh,crypto;payments,US
+MHP Group,teamtailor,https://mhpgroup.teamtailor.com,media,GB
+Middesk,ashby,middesk,fintech;data,US
+Midjourney,ashby,midjourney,ai;media,US
+Mind Robotics,ashby,mindrobotics,ai,
+Mintlify,ashby,mintlify,ai;saas,US
+Mirendil,ashby,mirendil,other,
+Miro,ashby,miro,saas,
+Mission Lane,greenhouse,missionlane,fintech,US
+Mixpanel,greenhouse,mixpanel,data;saas,US
+Modal,ashby,modal,ai,US
+Modern Treasury,ashby,moderntreasury,payments;saas,US
+Mollie,ashby,mollie,payments,NL
+Moneybox,ashby,moneybox,fintech,GB
+MoneyMe,teamtailor,https://jobs.moneyme.com.au,fintech,AU
+MongoDB,greenhouse,mongodb,data,US
+Moniepoint,greenhouse,moniepoint,fintech;payments,NG
+Monzo,greenhouse,monzo,fintech,GB
+MoonPay,lever,moonpay,crypto;payments,US
+Moss,ashby,moss,fintech,DE
+MotherDuck,ashby,motherduck,data,US
+Motive,greenhouse,gomotive,saas;logistics,US
+Mountfitchet Group,smartrecruiters,MountfitchetGroup,other,GB;SG;US
+MYOB,lever,myob-2,saas;fintech,AU
+Mysten Labs (Sui),ashby,mystenlabs,crypto,US
+N26,greenhouse,n26,fintech,DE
+n8n,ashby,n8n,saas;ai,DE
+Nabla,ashby,nabla,ai;healthcare,FR
+Nasdaq,greenhouse,nasdaq,trading;finance,US
+Navan,greenhouse,tripactions,saas;fintech,US
+Nearmap,greenhouse,nearmap,data;saas,AU
+Nebius,greenhouse,nebius,ai,NL
+Netlify,greenhouse,netlify,saas,US
+New Relic,greenhouse,newrelic,saas,US
+Nextdoor,greenhouse,nextdoor,consumer;media,US
+Ninja Van,lever,ninjavan,logistics,SG
+Nium,lever,nium,payments,SG
+Norm AI,ashby,norm,ai;finance,US
+Notabene,ashby,notabene,crypto;fintech,
+Notion,ashby,notion,saas;ai,US
+Nous Research,ashby,nousresearch,ai,US
+Novig,ashby,novig,trading;consumer,US
+Novo,ashby,novo,fintech,US
+Nubank,ashby,nubank,fintech,BR
+Nuffield Health,workday,https://nuffieldhealth.wd3.myworkdayjobs.com/NH_Careers,healthcare,GB
+Nuix,teamtailor,https://careers.nuix.com,data;security,AU
+Numeric,ashby,numeric,fintech;ai,US
+Numerix,greenhouse,numerix,fintech;trading,US
+Nuro,greenhouse,nuro,ai;logistics,US
+OakNorth,ashby,oaknorth,fintech,GB
+Observe.AI,greenhouse,observeai,ai,US
+Ocado Group,greenhouse,ocadogroup,consumer;finance,GB
+Ocrolus,ashby,ocrolus,fintech;ai,US
+Octopus Deploy,greenhouse,octopusdeploy,saas,AU
+Octopus Energy,lever,octoenergy,other;finance,GB
+Offchain Labs (Arbitrum),lever,offchainlabs,crypto,US
+Okta,greenhouse,okta,security;enterprise,US;CA
+OKX,greenhouse,okx,crypto,
+Old Mission,ashby,old-mission-capital,trading,US
+Olo,lever,olo,saas,US
+Omni Analytics,ashby,omni,data,US
+Ondo Finance,greenhouse,ondofinance,crypto;finance,US
+Oneleet,ashby,oneleet,security,US
+OneTrust,greenhouse,onetrust,security;saas,US
+OP Labs (Optimism),ashby,oplabs,crypto,US
+OpenAI,ashby,openai,ai,US
+OpenEvidence,ashby,openevidence,ai;healthcare,US
+OpenRouter,ashby,openrouter,ai,US
+OpenSea,ashby,opensea,crypto;consumer,US
+OpenZeppelin,greenhouse,openzeppelin,crypto;security,
+Optimizely,smartrecruiters,optimizely,saas,US
+Optiver,greenhouse,optiver,trading,NL
+Optiver (US),greenhouse,optiverus,trading,US
+Opus Clip,ashby,opusclip,ai;media,US
+Orb,greenhouse,withorb,saas;payments,US
+Orderly Network,greenhouse,orderly,crypto;trading,
+Orum,ashby,orum,fintech;payments,US
+Oscilar,ashby,oscilar,fintech;ai,US
+Otter.ai,greenhouse,otter,ai,US
+Oura,greenhouse,oura,healthcare;consumer,FI
+Outreach,lever,outreach,saas,US
+Oyster HR,ashby,oyster,saas,
+Paddle,ashby,paddle,payments;saas,GB
+Pagaya,greenhouse,pagaya,fintech;ai,
+PagerDuty,greenhouse,pagerduty,saas,US
+Palantir,lever,palantir,data;ai;enterprise,US
+Paradigm,ashby,paradigm,crypto;finance,US
+Paraform,ashby,paraform,saas;ai,US
+Parloa,ashby,parloa,ai,DE
+Patreon,ashby,patreon,media;consumer,US
+Paxos,ashby,paxos,crypto;payments,US
+Payabli,ashby,payabli,payments,US
+Payhawk,greenhouse,payhawkio,fintech,
+Payoneer,greenhouse,payoneer,payments,US
+PayPay,greenhouse,paypay,payments,JP
+Paystand,greenhouse,paystand,payments,US
+PDT Partners,greenhouse,pdtpartners,trading,US
+Pendo,greenhouse,pendo,saas,US
+Penn Interactive (theScore),greenhouse,penninteractive,gaming;media,CA;US
+Pennylane,ashby,pennylane,fintech;saas,FR
+People.ai,lever,people-ai,ai;saas,US
+Periodic Labs,ashby,periodic-labs,ai,US
+Perplexity,ashby,perplexity,ai;consumer,US
+Persona,ashby,persona,security;saas,US
+Phantom,ashby,phantom,crypto;consumer,US
+Photoroom,ashby,photoroom,ai;media,FR
+Physical Intelligence,ashby,physicalintelligence,ai,US
+Pigment,lever,pigment,saas;finance,FR
+Pika,ashby,pika,ai;media,US
+Pilot.com,greenhouse,pilothq,fintech,US
+Pinecone,ashby,pinecone,ai;data,US
+Pinterest,greenhouse,pinterest,consumer;media,US;CA
+Plaid,ashby,plaid,fintech;data,US
+Plain,ashby,plain,saas,GB
+PlanetScale,greenhouse,planetscale,data,US
+Plasma,ashby,plasma,crypto;payments,
+Plaud,ashby,plaud,ai;consumer,
+Pleo,ashby,pleo,fintech,DK
+Point72,greenhouse,point72,trading;finance,US
+PointClickCare,lever,pointclickcare,healthcare;saas,CA
+Polar,ashby,polar,other,
+PolyAI,greenhouse,polyai,ai,GB
+Polygon Labs,ashby,polygon-labs,crypto,
+Poolside,ashby,poolside,ai,
+PostHog,ashby,posthog,saas;data,
+Prefect,ashby,prefect,data,US
+Presto Labs,lever,prestolabs,crypto;trading,SG
+Prezzee,greenhouse,prezzee,consumer;payments,AU
+Primark,smartrecruiters,primark,consumer,IE;GB;ES
+Prime Intellect,ashby,primeintellect,ai,US
+PrizePicks,greenhouse,prizepicks,gaming;consumer,US
+Profound,ashby,profound,ai;saas,US
+Project Eleven,ashby,projecteleven,crypto;security,US
+project44,greenhouse,project44,logistics;saas,US
+Prolific,greenhouse,prolific,ai;data,GB
+Prophet Security,ashby,prophet-security,security;ai,US
+ProShares,greenhouse,proshares,finance,US
+Proton,greenhouse,proton,security;consumer,CH
+Prove,greenhouse,prove,security;fintech,US
+Public.com,greenhouse,public,fintech;trading,US
+Pylon (mortgage infrastructure),ashby,pylon,fintech,US
+Qonto,ashby,qonto,fintech,FR
+Quadrature Capital,greenhouse,quadraturecapital,trading,GB
+Qualtrics,greenhouse,qualtrics,saas;data,US
+Quantexa,ashby,quantexa,data;ai,GB
+Quantium,greenhouse,quantium,data;ai,AU
+Qube Research & Technologies,greenhouse,quberesearchandtechnologies,trading,GB
+Questrade,greenhouse,questrade,fintech,CA
+QuickNode,ashby,quicknode,crypto,US
+Quora (Poe),ashby,quora,ai;consumer,US
+Radisson Hotel Group,smartrecruiters,RHG,other,AE
+Radix Trading,greenhouse,radixexperienced,trading,US
+Radix Trading,greenhouse,radixuniversity,trading,US
+Railway,ashby,railway,saas,US
+Rain,ashby,rain,crypto;payments,US
+Ramp,ashby,ramp,fintech,US
+Ramsay Health Care Australia,smartrecruiters,RamsayHealthCare1,healthcare,AU
+Ramsay Health Care UK,workday,https://ramsayhealthcare.wd3.myworkdayjobs.com/Ramsay_Careers,healthcare,GB
+Range (wealth),ashby,range,fintech,US
+Raven,workable,raven,other,
+Razorpay,greenhouse,razorpaysoftwareprivatelimited,payments,IN
+Read AI,ashby,read-ai,ai,US
+Reap,ashby,reap,crypto;payments,HK
+Recursion,greenhouse,recursionpharmaceuticals,biotech;ai,US
+Red Oak,ashby,red-oak,fintech;saas,US
+Reddit,greenhouse,reddit,consumer;media,US;CA
+Redis,ashby,redis,data,US
+Reducto,ashby,reducto,ai,US
+Reflection AI,ashby,reflectionai,ai,US
+Reka,ashby,reka,ai,US
+Relay Financial,ashby,relayfi,fintech,CA
+Relevance AI,ashby,relevanceai,ai,AU
+Render,ashby,render,saas,US
+Replit,ashby,replit,ai,US
+Resolve AI,ashby,resolveai,ai,US
+Retell AI,ashby,retell-ai,ai,US
+Rev,ashby,rev,ai,US
+Rho,ashby,rho,fintech,US
+Rilla,ashby,rilla,ai;saas,US
+Rillet,ashby,rillet,fintech;ai,US
+Riot Games,greenhouse,riotgames,gaming,US
+Ripple,greenhouse,ripple,crypto;payments,US
+Ritual,greenhouse,ritual,crypto;ai,US
+River,ashby,river,crypto;fintech,US
+Ro,lever,ro,healthcare;consumer,US
+Robinhood,greenhouse,robinhood,fintech;trading;crypto,US;CA
+Roblox,greenhouse,roblox,gaming,US
+Roboflow,ashby,roboflow,ai,US
+Rocket Lawyer,greenhouse,rocketlawyer,saas;consumer,US
+Rogo,ashby,rogo,ai;finance,US
+Rubrik,greenhouse,rubrik,security;data,US
+RunPod,ashby,runpod,ai,US
+Runway,ashby,runway,ai;media,US
+Salesloft,greenhouse,salesloft,saas,US
+SambaNova,greenhouse,sambanovasystems,ai,US
+Samsara,greenhouse,samsara,saas;logistics,US
+Sanity,ashby,sanity,saas,
+Sapien,ashby,sapien,ai;data,
+Sardine,ashby,sardine,fintech;security,US
+Satispay,ashby,satispay,payments,IT
+Savvy Wealth,ashby,savvy,fintech,US
+Scalable Capital,smartrecruiters,ScalableGmbH,fintech;trading,DE
+Scale AI,greenhouse,scaleai,ai;data,US
+Schonfeld,greenhouse,schonfeld,trading;finance,US
+Scribe,ashby,scribe,ai;saas,US
+Securitize,greenhouse,securitize,crypto;finance,US
+Sei Labs,ashby,sei-labs,crypto,
+Semgrep,ashby,semgrep,security,US
+Sentry,ashby,sentry,saas,US
+Sesame,ashby,sesame,ai;consumer,US
+Sezzle,greenhouse,sezzle,fintech;payments,US
+Sierra,ashby,sierra,ai,US
+Sigma Computing,greenhouse,sigmacomputing,data,US
+Simplex Trading,greenhouse,simplextrading,trading,US
+SingleStore,greenhouse,singlestore,data,US
+Sky Mavis,ashby,skymavis,crypto;gaming,
+Skydio,ashby,skydio,ai;security,US
+Sleeper,ashby,sleeper,gaming;consumer,US
+Smarkets,ashby,smarkets,trading;gaming,GB
+Smarsh,lever,smarsh,saas;finance,US
+SmartestEnergy,teamtailor,https://smartestenergy.teamtailor.com,other,GB;US
+Smartsheet,greenhouse,smartsheet,saas,US
+Snorkel AI,greenhouse,snorkelai,ai;data,US
+Snowflake,ashby,snowflake,data;ai,US;CA
+Snyk,ashby,snyk,security,
+Socket,ashby,socket,security,US
+Socure,ashby,socure,security;fintech,US
+SoFi,greenhouse,sofi,fintech,US
+Sola Security,ashby,sola,security,
+Sonar,lever,sonarsource,saas,CH
+Sourcegraph,greenhouse,sourcegraph91,ai;saas,US
+SPAR Ireland,recruitee,sparcareers,consumer,IE
+Speak,ashby,speak,education;ai,US
+Speechify,greenhouse,speechify,ai;consumer,US
+Speechmatics,greenhouse,speechmatics,ai,GB
+Spellbook,ashby,spellbook.com,ai,CA
+Sphere,ashby,sphere,crypto;payments,
+SpotDraft,ashby,spotdraft,ai;saas,IN
+Spotify,lever,spotify,media;consumer,SE
+Sprig,ashby,sprig,saas;ai,US
+Sprout Social,greenhouse,sproutsocial,saas,US
+Squads,ashby,squads,crypto,
+Squarepoint Capital,greenhouse,squarepointcapital,trading;finance,
+Squarespace,greenhouse,squarespace,saas,US
+St Vincent's Health Australia,workday,https://svha.wd3.myworkdayjobs.com/SVHA_SVHA,healthcare,AU
+Stability AI,greenhouse,stabilityai,ai;media,GB
+StackAdapt,greenhouse,stackadapt,saas;data,CA
+StackBlitz,greenhouse,stackblitz,ai,US
+Starburst,greenhouse,starburst,data,US
+Starling Bank,workable,starling-bank,fintech,GB
+StarTree,greenhouse,startree,data,US
+SteelEye,smartrecruiters,steeleye,fintech;data,GB
+Stellar Development Foundation,ashby,stellar,crypto;payments,US
+Stockbit,smartrecruiters,stockbit,fintech;trading,ID
+StraitsX,greenhouse,straitsx,crypto;payments,SG
+Strava,ashby,strava,consumer,US
+Strike,greenhouse,strike,crypto;payments,US
+Stripe,greenhouse,stripe,payments;fintech,US
+Substack,ashby,substack,media,US
+Suki,greenhouse,suki,ai;healthcare,US
+Sumup,greenhouse,sumup,payments,GB
+Suno,ashby,suno,ai;media,US
+Supabase,ashby,supabase,saas;data,
+SuperAnnotate,lever,superannotate,ai;data,
+Superstate,lever,superstate,crypto;finance,US
+Surge AI,ashby,surge-ai,ai;data,US
+SurveyMonkey,ashby,surveymonkey,saas,US
+SW Group,smartrecruiters,SWGroup,finance,GB;IE
+Sweet Security,greenhouse,sweetsecurity,security,
+SwiftConnect,lever,swiftconnect,security;saas,US
+Swiggy,smartrecruiters,swiggy,consumer;logistics,IN
+Symbiotic,ashby,symbiotic,crypto,
+Synctera,ashby,synctera,fintech,US
+Synthesia,ashby,synthesia,ai;media,GB
+Tabs,ashby,tabs,fintech;ai,US
+Tailscale,greenhouse,tailscale,security;saas,CA
+Taktile,ashby,taktile,fintech;ai,DE
+Tala,lever,tala,fintech,US
+Talos,ashby,talos-trading,crypto;trading,US
+Tamara,greenhouse,tamara,fintech;payments,SA
+tastytrade,greenhouse,tastytrade,fintech;trading,US
+Tavily,greenhouse,tavily,ai,
+Tavus,ashby,tavus,ai;media,US
+Taxbit,greenhouse,taxbit,crypto;fintech,US
+TEAM LEWIS,teamtailor,https://teamlewis.teamtailor.com,media,GB;SG
+Teleport,ashby,goteleport,security,US
+Teller,lever,teller,fintech,
+TELUS Digital,ashby,telus-digital,ai;enterprise,CA
+Temporal,ashby,temporal,saas,US
+Tenderly,ashby,tenderly,crypto,
+Tennr,ashby,tennr,ai;healthcare,US
+TensorWave,ashby,tensorwave,ai,US
+Tenstorrent,greenhouse,tenstorrent,ai,CA
+Terra Solis Dubai,smartrecruiters,TerraSolisDubai,other,AE
+Tether,recruitee,tether,crypto;payments,
+The Salvation Army Australia,workday,https://salvationarmy.wd3.myworkdayjobs.com/Salvos,healthcare,AU
+Thinking Machines,ashby,thinkingmachines,ai,US
+Thoropass,greenhouse,thoropass,security;saas,US
+Thought Machine,ashby,thought-machine,fintech;saas,GB
+Thunes,greenhouse,thunes,payments,SG
+Tide,greenhouse,tide,fintech;finance,GB
+Tines,greenhouse,tines,security,IE
+Tipalti,greenhouse,tipaltisolutions,payments;saas,US
+Titan,ashby,titan,fintech;finance,US
+Toast,greenhouse,toast,saas;payments,US
+Together AI,greenhouse,togetherai,ai,US
+Toloka,greenhouse,toloka,ai;data,
+Torq,greenhouse,torq,security,
+Tower Research Capital,greenhouse,towerresearchcapital,trading,US
+Trade Republic,greenhouse,traderepublicbank,fintech;trading,DE
+Trading 212,ashby,trading212,fintech;trading,GB
+TransMarket Group,greenhouse,transmarketgroup,trading,US
+Traversal,ashby,traversal,ai,US
+Treasury Prime,greenhouse,treasuryprime,fintech,US
+Trexquant,workable,trexquant,trading,US
+TRM Labs,ashby,trm-labs,crypto;data;security,US
+Trulioo,ashby,trulioo,security;fintech,CA
+Trust Bank,greenhouse,trustbank,fintech,SG
+Trust Wallet,ashby,trust-wallet,crypto;consumer,
+Turing,greenhouse,turing,ai,US
+Turnkey,ashby,turnkey,crypto;security,US
+Twilio,greenhouse,twilio,saas,US
+Twingate,lever,twingate,security,US
+Twitch,greenhouse,twitch,media;gaming,US
+Typeface,greenhouse,typeface,ai,US
+Udio,greenhouse,udio,ai;media,US
+UiPath,ashby,uipath,ai;enterprise,US
+UKTV,pinpoint,uktv,media,GB
+Underdog,greenhouse,underdog,gaming;consumer,US
+Unify,ashby,unify,ai;saas,US
+Unit,ashby,unit,fintech,US
+UnitingCare Queensland,workday,https://unitingcareqld.wd105.myworkdayjobs.com/UnitingCareCareers,healthcare,AU
+University of Auckland,smartrecruiters,TheUniversityOfAuckland,education,NZ
+Unstructured,ashby,unstructured,ai;data,US
+Unusual Ventures (portfolio),lever,unusual,other,US
+Upgrade,greenhouse,upgrade,fintech,US
+Upstart,greenhouse,upstart,fintech;ai,US
+Vanta,ashby,vanta,security;saas,US
+Vantage,ashby,vantage,other,
+Vapi,ashby,vapi,ai,US
+Vast.ai,ashby,vastai,ai,US
+Vatic Labs,greenhouse,vaticlabs,trading,US
+Veeva,lever,veeva,saas;healthcare,US
+Vercel,greenhouse,vercel,saas,US
+Veriff,greenhouse,veriff,security;fintech,EE
+Verkada,greenhouse,verkada,security,US
+Very Good Security,lever,verygoodsecurity,security;payments,US
+Virtu Financial,greenhouse,virtu,trading,US
+Vise,ashby,vise,fintech,US
+Vitol,smartrecruiters,vitol,trading,
+VivCourt,greenhouse,vivcourt,trading,AU
+Voleon,ashby,voleon,trading,US
+Waabi,lever,waabi,ai,CA;US
+Warp,ashby,warp,ai;saas,US
+Wave,lever,waveapps,fintech;saas,CA
+Wayflyer,ashby,wayflyer,fintech,IE
+Waymo,greenhouse,waymo,ai;logistics,US
+Wayve,ashby,wayve,ai,GB
+Wealth.com,ashby,wealth-com,fintech,US
+Wealthfront,lever,wealthfront,fintech,US
+Wealthsimple,ashby,wealthsimple,fintech,CA
+Weaviate,ashby,weaviate,ai;data,NL
+Webflow,ashby,webflow,saas,US
+Wesley Mission Queensland,workday,https://wmq.wd105.myworkdayjobs.com/wmq-careers,healthcare,AU
+Whoop,ashby,whoop,healthcare;consumer,US
+Whop,ashby,whop,consumer;payments,US
+Wilson Hartnell,greenhouse,wilsonhartnell,media,IE
+Winton,greenhouse,winton,trading;finance,GB
+WisdomTree,lever,wisdomtree,finance,US
+Wise,smartrecruiters,wise,payments;fintech,GB
+Wiz,greenhouse,wizinc,security,US
+WOO X,greenhouse,woo,crypto;trading,
+Wordsmith,ashby,wordsmith,ai,GB
+Workato,greenhouse,workato,saas;ai,US
+Workhuman,ashby,workhuman,saas,IE
+WorkOS,ashby,workos,saas;security,US
+World Labs,ashby,worldlabs,ai,US
+WorldQuant,greenhouse,worldquant,trading;finance,US
+Wowcher,teamtailor,https://wowcher-1676895404.teamtailor.com,consumer,GB
+Wrike,greenhouse,wrike,saas,US
+Writer,ashby,writer,ai;enterprise,US
+WSH Group,smartrecruiters,WSHGroup,other,GB;IE
+Xendit,greenhouse,xendit,payments,ID
+XTX Markets,greenhouse,xtxmarketstechnologies,trading,GB
+Yapily,workable,yapily,fintech;payments,GB
+You.com,greenhouse,youcom,ai,US
+YouTrip,workable,youtrip,payments;fintech,SG
+Zapier,ashby,zapier,saas;ai,US
+Zed Industries,ashby,zed,saas,US
+Zerion,lever,zerion,crypto;consumer,
+Ziina,ashby,ziina,payments,AE
+Zilch,ashby,zilch,fintech;payments,GB
+Zilliz,ashby,zilliz,ai;data,US
+Zip,ashby,zip,other,
+Zipline,greenhouse,flyzipline,logistics,US
+Zocdoc,greenhouse,zocdoc,healthcare;consumer,US
+Zodia Custody,workable,zodia-custody,crypto;finance,GB
+ZoomInfo,greenhouse,zoominfo,data;saas,US
+Zoox,lever,zoox,ai;logistics,US
+Zopa,lever,zopa,fintech,GB

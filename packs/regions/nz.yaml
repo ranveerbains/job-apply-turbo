@@ -1,0 +1,37 @@
+country: "NZ"
+name: New Zealand
+match: [new zealand, auckland, wellington, christchurch, hamilton, dunedin, tauranga, nz]
+remote_regions: [apac, asia pacific, anz, oceania]   # wider regions a remote job may name that include this country
+currency: NZD
+salary_period: year
+paper: A4
+spelling: en-NZ
+cv_conventions:
+  - "Called a CV. Two to three pages; no photo or date of birth."
+  - "Referees are usually named at the end or given on request."
+work_rights_question: "Are you a New Zealand citizen or resident, or do you hold a valid work visa?"
+eligibility_phrases:
+  - "must have the right to work in new zealand"
+  - "new zealand citizens or residents only"
+  - "nz citizens or permanent residents"
+  - "must hold a valid nz work visa"
+  - "we are unable to sponsor"
+  - "no visa sponsorship"
+linkedin_geo_id: ""   # not verified
+setup_questions:
+  - id: eligibility.nz_visa
+    ask: Which New Zealand visa do you hold, if any, and does it tie you to one employer?
+    why: Employer-tied visas change which roles you can take.
+    save: config:work_rights
+    type: text
+    required: false
+    batch: eligibility.availability
+    ask_if: {key: derived.non_citizen_countries, contains: NZ}
+job_boards:
+  - {name: jobs.govt.nz, url: "https://jobs.govt.nz", fields: [public-sector-nonprofit, any], access: browser, notes: "Government."}
+  - {name: Kiwi Health Jobs, url: "https://www.kiwihealthjobs.com", fields: [healthcare], access: browser, notes: ""}
+  - {name: Education Gazette vacancies, url: "https://gazette.education.govt.nz/vacancies", fields: [education], access: browser, notes: "Government."}
+  - {name: Adzuna, url: "https://www.adzuna.co.nz", fields: [any], access: api, adapter: adzuna, notes: "Free key at https://developer.adzuna.com."}
+  - {name: Trade Me Jobs, url: "https://www.trademe.co.nz/a/jobs", fields: [any], access: manual, notes: "API needs approval from Trade Me; browse by hand."}
+  - {name: SEEK NZ, url: "https://www.seek.co.nz", fields: [any], access: manual, notes: "Terms bar robots and scraping."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

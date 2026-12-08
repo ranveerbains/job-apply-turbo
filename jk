@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Launcher for jobkit. `./jk install` creates .venv and installs requirements.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VENV="${JK_VENV:-$ROOT/.venv}"
+
+if [[ "${1:-}" == "install" ]]; then
+  command -v python3 >/dev/null || { echo "python3 (3.9 or newer) is required" >&2; exit 3; }
+  python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' \
+    || { echo "python3 3.9 or newer is required" >&2; exit 3; }
+  python3 -m venv "$VENV"
+  "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check -r "$ROOT/requirements.txt"
+  echo "installed into $VENV"
+  exit 0
+fi
+
+PY="$VENV/bin/python"
+[[ -x "$PY" ]] || PY="$(command -v python3 || true)"
+[[ -n "$PY" ]] || { echo "python3 not found" >&2; exit 3; }
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m jobkit "$@"

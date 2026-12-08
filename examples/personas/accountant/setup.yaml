@@ -1,0 +1,60 @@
+answered:
+  start.disclosure: '2026-01-10'
+  start.browser: '2026-01-10'
+  documents.uploads: '2026-01-10'
+  documents.identity: '2026-01-10'
+  documents.fields: '2026-01-10'
+  documents.format: '2026-01-10'
+  documents.education: '2026-01-10'
+  documents.languages: '2026-01-10'
+  documents.years_experience: '2026-01-10'
+  documents.facts: '2026-01-10'
+  tracks.list: '2026-01-10'
+  tracks.headlines: '2026-01-10'
+  stories.bank: '2026-01-10'
+  skills.list: '2026-01-10'
+  skills.guard: '2026-01-10'
+  skills.finance_qualifications: '2026-01-10'
+  targets.locations: '2026-01-10'
+  targets.employment_types: '2026-01-10'
+  targets.seniority: '2026-01-10'
+  targets.dealbreakers: '2026-01-10'
+  targets.exclude_companies: '2026-01-10'
+  eligibility.work_rights: '2026-01-10'
+  eligibility.notice: '2026-01-10'
+  eligibility.work_pattern: '2026-01-10'
+  forms.declarations: '2026-01-10'
+  forms.legal_boxes: '2026-01-10'
+  forms.demographics: '2026-01-10'
+  essays.why_company: '2026-01-10'
+  essays.why_you: '2026-01-10'
+  salary.markets: '2026-01-10'
+  salary.band_rule: '2026-01-10'
+  history.import: '2026-01-10'
+  history.inbox: '2026-01-10'
+  sources.parallel: '2026-01-10'
+  sources.scouting: '2026-01-10'
+  sources.alerts: '2026-01-10'
+  run.submit: '2026-01-10'
+  proof.sweep: '2026-01-10'
+  proof.practice: '2026-01-10'
+skipped: {}
+stages_done:
+- start
+- documents
+- tracks
+- stories
+- skills
+- targets
+- eligibility
+- forms
+- essays
+- salary
+- history
+- portals
+- sources
+- run
+- proof
+completed_at: '2026-01-10'
+values:
+  history.import: none

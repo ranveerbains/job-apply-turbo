@@ -1,0 +1,46 @@
+sections:
+  - id: experience
+    title: Experience
+    type: entries
+    entries:
+      - id: maplestack
+        title: Software Developer
+        org: Maplestack Software
+        location: Toronto
+        start: "2023-02"
+        end: present
+        bullets:
+          - {id: ms_billing, text: "Rebuilt the billing export service in Python, cutting the nightly run from 90 minutes to 12."}
+          - {id: ms_api, text: "Designed and shipped REST endpoints used by three internal teams."}
+          - {id: ms_oncall, text: "Joined the weekly on-call rota and wrote the runbooks for the two noisiest alerts."}
+          - {id: ms_ci, text: "Moved the test suite to parallel CI jobs, bringing a pull request check under 8 minutes."}
+      - id: northwind
+        title: Junior Developer
+        org: Northwind Data
+        location: Waterloo
+        start: "2021-06"
+        end: "2023-01"
+        bullets:
+          - {id: nw_etl, text: "Maintained SQL and Python data pipelines for 40 customer accounts."}
+          - {id: nw_tests, text: "Added integration tests to the import tool, which had none."}
+  - id: education
+    title: Education
+    type: entries
+    entries:
+      - {id: waterloo, title: BSc Computer Science, org: Lakeshore University, location: Ontario, start: "2017-09", end: "2021-04", bullets: []}
+  - id: skills
+    title: Skills
+    type: skills
+    groups:
+      - {label: Languages, items: [Python, Go, SQL, TypeScript]}
+      - {label: Infrastructure, items: [PostgreSQL, Docker, Terraform, GitHub Actions, AWS]}
+tracks:
+  backend:
+    headline: Backend developer
+    summary: ["Backend developer with four years building Python services and data pipelines."]
+    section_order: [experience, skills, education]
+  platform:
+    headline: Platform and DevOps developer
+    summary: ["Developer who looks after CI, infrastructure code and on-call alongside backend work."]
+    section_order: [skills, experience, education]
+    bullet_order: {maplestack: [ms_ci, ms_oncall, ms_billing, ms_api]}

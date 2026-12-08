@@ -1,0 +1,57 @@
+field: healthcare
+name: Healthcare and nursing
+detect: [nurse, nursing, midwife, clinical, physiotherapist, pharmacist, doctor, physician, paramedic, care assistant, allied health, radiographer, occupational therapist, ward, patient]
+industries: [healthcare, biotech]
+setup_questions:
+  - id: documents.health_registration
+    ask: Which registration or licence do you hold, with which body, its status and expiry, and any conditions? Put the number in facts.md tagged [form].
+    why: Almost every clinical form asks for the registration number; it is entered on forms only, never in documents.
+    save: facts
+    type: text
+    required: true
+    batch: documents.facts
+  - id: documents.health_certs
+    ask: Which mandatory certificates do you hold (life support, manual handling, safeguarding, vaccinations) and when do they expire?
+    why: Forms ask for these with dates.
+    save: facts
+    type: text
+    required: false
+    batch: documents.facts
+  - id: eligibility.health_shifts
+    ask: Which shift patterns work for you (days, nights, rotating, weekends, on-call), and which contract hours?
+    why: Health jobs are advertised by pattern and hours.
+    save: rules
+    type: text
+    required: false
+    batch: eligibility.availability
+  - id: forms.health_checks
+    ask: Do you hold a current criminal record or working-with-vulnerable-people check for your target countries?
+    why: Asked on most clinical forms; consent to a new check stays your decision.
+    save: facts
+    type: text
+    required: false
+    batch: forms.declarations
+  - id: essays.selection_criteria
+    ask: Public health services often ask for statements against selection criteria. Draft reusable answers for the common criteria from their stories; they edit and approve.
+    why: These statements decide shortlisting in many public health systems.
+    save: answers:essays.selection_criteria
+    type: text
+    required: false
+documents:
+  - "Lead with registration, then clinical settings (ward type, patient group, ratios) and skills."
+  - "Registration numbers go into forms only; resumes say the registration exists."
+  - "Referees are often required with contact details; ask before listing anyone."
+job_boards:
+  - {name: NHS Jobs, url: "https://www.jobs.nhs.uk", fields: [healthcare], countries: [GB], access: api, adapter: nhsjobs, notes: "England and Wales. Keyless XML search (checked 2026-12-08): set sources.apis.nhsjobs: true. Searches each place within 10 miles."}
+  - {name: Mater careers feed, url: "https://careers.pageuppeople.com/998/cw/en/rss", company: Mater, fields: [healthcare], countries: [AU], access: rss, adapter: rss, notes: "Mater hospitals, Brisbane and Queensland. PageUp RSS, about 130 jobs (checked 2026-12-08)."}
+  - {name: Calvary careers feed, url: "https://careers.pageuppeople.com/1106/cw/en/rss", company: Calvary, fields: [healthcare], countries: [AU], access: rss, adapter: rss, notes: "Calvary hospitals and aged care, mostly VIC and NSW. PageUp RSS (checked 2026-12-08)."}
+  - {name: Priory careers feed, url: "https://jobs.priorygroup.com/jobs.rss", company: Priory, fields: [healthcare], countries: [GB], access: rss, adapter: rss, notes: "Mental health hospitals and care. Pinpoint RSS; the place is often only in the description (checked 2026-12-08)."}
+  - {name: HSE jobs, url: "https://about.hse.ie/jobs", fields: [healthcare], countries: [IE], access: browser, notes: ""}
+  - {name: Health eCareers, url: "https://www.healthecareers.com", fields: [healthcare], countries: [US], access: browser, notes: ""}
+  - {name: Kiwi Health Jobs, url: "https://www.kiwihealthjobs.com", fields: [healthcare], countries: [NZ], access: browser, notes: "Health New Zealand recruitment."}
+  - {name: Queensland Health careers, url: "https://careers.health.qld.gov.au", fields: [healthcare], countries: [AU], access: browser, notes: "Some roles still on smartjobs.qld.gov.au."}
+  - {name: NSW Health jobs, url: "https://jobs.health.nsw.gov.au", fields: [healthcare], countries: [AU], access: browser, notes: ""}
+  - {name: SingHealth careers, url: "https://careers.singhealth.com.sg", fields: [healthcare], countries: [SG], access: browser, notes: ""}
+scout_briefs:
+  - "Find the public health service job portals for each target region and city (state or regional health services, hospital groups) and how they list roles."
+  - "Find private hospital groups, aged care and community health providers in the target cities and their careers sites."

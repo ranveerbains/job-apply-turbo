@@ -1,0 +1,50 @@
+{
+ "apiVersion": "1",
+ "jobs": [
+  {
+   "id": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+   "title": "Operations Associate",
+   "department": "Ops",
+   "team": "Ops",
+   "employmentType": "FullTime",
+   "location": "Berlin",
+   "secondaryLocations": [
+    {
+     "location": "Munich",
+     "address": {
+      "postalAddress": {
+       "addressCountry": "Germany",
+       "addressLocality": "Munich"
+      }
+     }
+    }
+   ],
+   "publishedAt": "2026-11-30T08:00:00.000+00:00",
+   "isListed": true,
+   "isRemote": false,
+   "workplaceType": "Hybrid",
+   "address": {
+    "postalAddress": {
+     "addressCountry": "Germany",
+     "addressLocality": "Berlin"
+    }
+   },
+   "jobUrl": "https://jobs.ashbyhq.com/quillon/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+   "applyUrl": "https://jobs.ashbyhq.com/quillon/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/application",
+   "descriptionHtml": "<p>Quillon Labs makes lab notebooks.</p><ul><li>Run supplier calls</li></ul>",
+   "descriptionPlain": "Quillon Labs makes lab notebooks.",
+   "compensation": {
+    "compensationTierSummary": "EUR 50K - 60K",
+    "scrapeableCompensationSalarySummary": "EUR 50K - 60K"
+   }
+  },
+  {
+   "id": "ffffffff-0000-1111-2222-333333333333",
+   "title": "Hidden Role",
+   "isListed": false,
+   "location": "Berlin",
+   "jobUrl": "https://jobs.ashbyhq.com/quillon/ffffffff-0000-1111-2222-333333333333",
+   "descriptionPlain": "x"
+  }
+ ]
+}

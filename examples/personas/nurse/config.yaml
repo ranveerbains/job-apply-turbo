@@ -1,0 +1,31 @@
+version: 1
+person:
+  first_name: Mei
+  last_name: Tanaka
+  email: mei.tanaka@example.com
+  phone: "+61 491 570 006"
+  address: {line1: "", city: Brisbane, region: QLD, postcode: "", country: "AU"}
+tracks:
+  - {id: acute, name: Acute care, titles: [Registered Nurse, Clinical Nurse]}
+targets:
+  fields: [healthcare]
+  seniority_exclude: [Manager, Director, Practitioner, Consultant]
+  max_years_required: 5
+  employment_types: [full_time, part_time]
+  locations:
+    - {country: "AU", places: [Brisbane, Logan, Ipswich], remote: false}
+  exclude_companies: [Riverbend Hospital]
+  dealbreakers: ["Permanent night shifts only"]
+work_rights:
+  "AU": {authorised: true, needs_sponsorship: false, status: Permanent resident}
+availability: {notice_weeks: 4, earliest_start: null, office_days_ok: 5, travel_ok: false, shifts_ok: true}
+sources:
+  industries: [healthcare]
+  rss: [{name: Mater careers feed, url: "https://careers.pageuppeople.com/998/cw/en/rss", company: Mater}]
+  manual: [{name: SEEK, url: "https://www.seek.com.au/registered-nurse-jobs/in-Brisbane-QLD"}]
+documents: {paper: A4, spelling: en-AU, max_pages: {resume: 3, letter: 1, statement: 3}, cover_letter: always}
+salary:
+  below_band: apply_at_top
+  markets:
+    "AU": {currency: AUD, period: year, expected: 92000, floor: 82000}
+run: {submit: ask, default_count: 3, parallel: 2}

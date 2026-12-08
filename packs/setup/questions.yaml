@@ -1,0 +1,1005 @@
+# The /setup question bank. It guarantees coverage; Claude adds follow-ups on top.
+#
+# Shape (docs/contracts.md, "packs/setup/questions.yaml"):
+#   id        "<stage>.<name>". For pack questions the stage part decides where they are asked.
+#   ask       what to ask, in plain words. Claude rephrases and fills in a proposal.
+#   why       one line Claude can show when the user asks "why do you need this?"
+#   save      where the answer goes: config:<path>[,<path>], facts, resume, stories,
+#             answers:questions.<id>[,questions.<id>] | answers:essays.<type>, rules,
+#             secrets, portals, watchlist, setup (progress only)
+#   type      text | choice | multi | number | bool | files | confirm
+#   batch     (optional) questions with the same batch are asked together, in one
+#             message or one AskUserQuestion call: one interaction for the user
+#   propose   (optional) what Claude should read and suggest before asking
+#   follow_up how to dig further once the user answers
+#   ask_if    see jobkit/commands/setup_cmds.py for keys and operators
+#
+# required: true is the core setup a random person finishes in about 40 minutes.
+# required: false is "go deeper": offered once at the end, now or later, and
+# drafted on first need (an essay the first time a form asks for it).
+#
+# Legal declarations and demographic answers never carry a default: the
+# validator refuses one, and only the user's own answer is recorded.
+#
+# A "none" or "nothing" answer is an answer: `./jk setup-answer <id> --value none`,
+# never --skip.
+
+stages:
+  - id: start
+    title: Before we begin
+    questions:
+      - id: start.disclosure
+        ask: >-
+          Show the data notice (skills/setup/start.md) and ask the user to confirm
+          they have read it and want to continue.
+        why: You should know what is stored, where, and what Claude reads before you share anything.
+        save: setup
+        type: confirm
+        required: true
+        batch: start.welcome
+        follow_up: Answer any question about storage, deletion or what is sent to Anthropic before moving on.
+      - id: start.browser
+        ask: >-
+          Do you want Claude to fill application forms in your Chrome browser? This
+          needs the Claude in Chrome extension (a paid Claude plan) and starting
+          Claude Code with `claude --chrome` or typing /chrome. Without it, Claude
+          prepares every document and you submit by hand.
+        why: Decides whether runs end with a submitted form or a ready-to-send folder.
+        save: config:run.browser
+        type: choice
+        options: [chrome, none]
+        default: chrome
+        required: true
+        batch: start.welcome
+        follow_up: If they choose chrome, ask them to run /chrome now and confirm the extension shows as connected.
+      - id: start.permissions
+        ask: >-
+          Show the copy-paste permission rules (skills/setup/start.md) and how to add
+          them, or the simpler route: answer "Yes, and don't ask again" when Claude
+          asks during setup.
+        why: Fewer approval prompts during long runs, without giving away anything risky.
+        save: setup
+        type: confirm
+        required: false
+        batch: start.welcome
+        follow_up: Never edit settings files yourself. If they decline, say runs will pause more often for approval.
+
+  - id: documents
+    title: Your documents and the facts in them
+    questions:
+      - id: documents.uploads
+        ask: >-
+          Put your CV or resume in workspace/uploads (give the full path), plus
+          anything else with facts about you: a LinkedIn profile PDF, transcripts,
+          certificates, licences. Your own writing (a cover letter you liked) goes in
+          workspace/writing_samples.
+        why: Every claim Claude makes later must trace back to one of these files or to facts you confirm.
+        save: setup
+        type: files
+        required: true
+        batch: documents.uploads
+        follow_up: Run ./jk cv-text on each file. Exit 4 means a scanned PDF; ask for a text version or a DOCX.
+      - id: documents.writing_samples
+        ask: Any writing of your own in workspace/writing_samples, so letters sound like you?
+        why: Letters and essays are written in your voice, not a generic one.
+        save: setup
+        type: files
+        required: false
+        batch: documents.uploads
+      - id: documents.identity
+        ask: >-
+          Confirm your name, email, phone, city and country, and the links forms and
+          your resume should carry (LinkedIn, portfolio; GitHub only for technical
+          fields). Only links that work today.
+        why: These go on every resume header and form; a dead or private link hurts more than none.
+        save: config:person.first_name,person.last_name,person.email,person.phone,person.address.city,person.address.country,person.links
+        type: confirm
+        required: true
+        batch: documents.profile
+        propose: Read the CV header and every URL in the uploads and propose each value. Leave pronouns blank unless they give them.
+        follow_up: >-
+          Check each link loads (WebFetch; LinkedIn often blocks it, so ask them). Leave any
+          offline or private link blank. Ask about a preferred name only if the CV suggests one.
+      - id: documents.fields
+        ask: >-
+          Which field are you in? Proposed from your CV, for example "marketing" for a
+          marketing coordinator or "healthcare" for a nurse. One or two.
+        why: >-
+          Each field adds its own few questions, job boards and document conventions.
+          Asking it here means those questions come up in the stages they belong to,
+          never after a stage is finished.
+        save: config:targets.fields
+        type: multi
+        options: [software, data, product, design, marketing, sales, finance, healthcare, education, legal, engineering, operations, research, public-sector-nonprofit]
+        required: true
+        batch: documents.profile
+        propose: Match the CV text against each field pack's detect words and propose the top one or two.
+        follow_up: >-
+          Also save the field pack's industries to sources.industries (they pick which
+          company boards are searched; the user can change them in targets).
+      - id: documents.format
+        ask: >-
+          Confirm the document settings proposed from your country and field: paper
+          size, spelling, most pages for a resume, cover letter and written statement,
+          and when to write a cover letter.
+        why: Page limits, paper and spelling differ by country, field and career stage.
+        save: config:documents.paper,documents.spelling,documents.max_pages,documents.cover_letter
+        type: confirm
+        required: true
+        batch: documents.profile
+        propose: >-
+          Paper and spelling from the region pack of the country in their address (or
+          the main target country if known); page limits from its cv_conventions and the
+          field pack's documents notes; cover letter when_accepted unless the field
+          expects one always.
+      - id: documents.education
+        ask: >-
+          Confirm your education for forms: each degree, institution, dates, grade and
+          whether it is complete.
+        why: Forms ask for grades and completion that a resume often leaves out.
+        save: facts
+        type: confirm
+        required: true
+        batch: documents.profile
+        propose: Show what was found in the CV and transcripts.
+        follow_up: >-
+          Only if a grade is shown: ask how to convert it to other scales a form may
+          use and record the conversion. Ask whether grades go on the resume or only into forms.
+      - id: documents.languages
+        ask: Confirm the languages you speak and the level of each, main language first.
+        why: Language fields are common and type-ahead lists pick the wrong one easily.
+        save: answers:questions.languages
+        type: confirm
+        required: true
+        batch: documents.profile
+        propose: Languages from the CV; if none are listed, propose the language the CV is written in as the main one and ask about others.
+        follow_up: Record the level per language in the scales forms use (native, fluent, CEFR).
+      - id: documents.years_experience
+        ask: When a form asks for your years of relevant experience as a number, what should it say?
+        why: One number used everywhere avoids contradictions.
+        save: answers:questions.years_experience
+        type: number
+        required: true
+        batch: documents.profile
+        propose: Compute from the work history and say which jobs you counted and how part-time work, internships and study were counted.
+      - id: documents.facts
+        ask: >-
+          Review the facts found in your documents: each job (title, employer, dates),
+          certifications and licences, and every number. Confirm, correct or remove each one.
+        why: facts.md is the only source of claims. Nothing unconfirmed is ever written.
+        save: facts
+        type: confirm
+        required: true
+        batch: documents.facts
+        propose: Show facts grouped by job, with the file each came from, and the questions about conflicts, gaps and numbers in the same message.
+        follow_up: >-
+          Ask about dates that differ between documents, gaps over six months (only to
+          know how to describe them), anything "in progress", and where each number comes
+          from. Tag each line [resume], [letter] or [form] and date it. Then build
+          resume.yaml from the confirmed facts and run ./jk resume-check until it exits 0.
+      - id: documents.address
+        ask: Some forms ask for a full postal address. Do you want it filled, or left blank and flagged?
+        why: Saves a stop on forms that require it.
+        save: config:person.address
+        type: text
+        required: false
+
+  - id: tracks
+    title: Resume versions
+    questions:
+      - id: tracks.list
+        ask: >-
+          Here are the kinds of role I would search for, each with its own resume
+          version (a track): a name, the job titles to search (including the names
+          other countries and employers use), and a headline. Add, remove or rename.
+        why: A nurse applying to wards and to clinical education, or a developer applying to backend and platform roles, needs a different first half page.
+        save: config:tracks
+        type: confirm
+        required: true
+        batch: tracks.plan
+        propose: >-
+          Propose one to three tracks from the CV (job titles, skill clusters) and the
+          field pack, each with an id, a name and 2 to 5 search titles. No seniority words
+          like "junior" in titles; seniority is judged from the description.
+        follow_up: Ask which titles they would never take and save them to targets.exclude_titles.
+      - id: tracks.headlines
+        ask: For each track, confirm the headline, the short summary and the order of sections and bullets.
+        why: The top third of the page decides whether the rest is read.
+        save: resume
+        type: confirm
+        required: true
+        batch: tracks.plan
+        ask_if: {key: documents.resume, equals: tailored}
+        propose: Draft each headline and summary only from facts.md and show them with the track proposal, side by side.
+      - id: tracks.mode
+        ask: >-
+          Claude tailors the resume for each job from your facts (reorders and rewords
+          true facts). Or should it always send your own PDF unchanged?
+        why: Tailored fits each posting; fixed sends exactly what you made.
+        save: config:documents.resume
+        type: choice
+        options: [tailored, fixed]
+        default: tailored
+        required: false
+        batch: tracks.plan
+      - id: tracks.fixed_file
+        ask: Which file in workspace/uploads should be sent unchanged?
+        why: Fixed mode needs the exact PDF to upload.
+        save: config:documents.fixed_resume
+        type: files
+        required: true
+        batch: tracks.plan
+        ask_if: {key: documents.resume, equals: fixed}
+      - id: tracks.trim_order
+        ask: When a resume runs over the page limit, what should be cut first?
+        why: Saves a question on every long resume.
+        save: rules
+        type: text
+        required: false
+
+  - id: stories
+    title: Story bank
+    questions:
+      - id: stories.bank
+        ask: >-
+          Tell me about three pieces of work you are proudest of, each with what you
+          did and what changed because of it. More can be added any time.
+        why: Letters, essays and interviews are built from these, so the better the stories, the better every application.
+        save: stories
+        type: text
+        required: true
+        batch: stories.bank
+        propose: >-
+          Pick the three CV lines that sound most like achievements, plus the field
+          pack's story angle (results for marketing and sales, a launch for product, a
+          measured change for data), and ask about each in one message.
+        follow_up: >-
+          For every story with no outcome ask "what changed because of this?" and "how
+          do you know?". Record numbers only when they can say where the number comes
+          from. Write each story in the stories.md block format. Three is the minimum.
+      - id: stories.leadership
+        ask: >-
+          Have you led or trained people in any setting: a team, new starters, volunteers,
+          a club, military or school roles?
+        why: Many forms and essays ask about leading people; unpaid or informal leadership still counts if described honestly.
+        save: facts
+        type: text
+        required: false
+        follow_up: Record the setting and scope as they describe it. Never invent a headcount.
+      - id: stories.more
+        ask: Two to five more stories, so letters do not reuse the same three.
+        why: Variety makes letters and interview answers stronger.
+        save: stories
+        type: text
+        required: false
+      - id: stories.private
+        ask: >-
+          Is any of this true but not for writing: a mistake or incident you would
+          only discuss in an interview, or a line you never want used in letters?
+        why: Some stories are fine to tell in person and wrong on paper.
+        save: rules
+        type: text
+        required: false
+        follow_up: Add each one to rules.md under Writing as "never in documents" and keep it out of letters and answers.
+
+  - id: skills
+    title: Skills and claims
+    questions:
+      - id: skills.list
+        ask: >-
+          Here is each skill, tool or method from your CV with a proposed level and
+          years. Correct anything that is off, and add tools you use daily that the CV
+          leaves out.
+        why: Forms ask "rate your X" and "years of Y"; the answer must be the same everywhere.
+        save: facts
+        type: confirm
+        required: true
+        batch: skills.review
+        propose: List the skills found in the uploads with a suggested level (basic, intermediate, advanced) and years from dates. Modest and consistent beats generous.
+        follow_up: For any advanced rating ask for one thing they built or did with it.
+      - id: skills.guard
+        ask: >-
+          Two lists that are blocked from every document: things you must never be
+          described as (a qualification still in progress, a tool you only watched
+          others use), and anything confidential (client names, internal project names,
+          figures under NDA). "None" is a fine answer.
+        why: The writing check blocks these words in every document and answer.
+        save: config:guard.never_claim,guard.confidential
+        type: text
+        required: true
+        batch: skills.review
+        propose: Suggest never-claim items near their CV that they do not hold, such as "qualified" when an exam is in progress.
+      - id: skills.certifications
+        ask: Should every certification appear on every application, or only where it is relevant?
+        why: An unrelated certification can make a resume look unfocused.
+        save: rules
+        type: text
+        required: false
+        ask_if: {key: derived.has_uploads, truthy: true}
+
+  - id: targets
+    title: What you are looking for
+    questions:
+      - id: targets.locations
+        ask: >-
+          Where do you want to work? Countries and cities, best first; whether remote
+          is fine; and whether you would move for the right job, and where to.
+        why: Location decides sources, work rights, salary currency and document style.
+        save: config:targets.locations,targets.remote,targets.relocate
+        type: text
+        required: true
+        batch: targets.where
+        propose: Start from the city in their address.
+        follow_up: >-
+          Use two-letter country codes. Ask about remote roles based in another country.
+          If the main target country differs from the one documents.format assumed,
+          re-propose paper and spelling.
+      - id: targets.employment_types
+        ask: Which kinds of contract? Full-time, part-time, contract, internship, temporary.
+        why: The search drops the rest.
+        save: config:targets.employment_types
+        type: multi
+        options: [full_time, part_time, contract, internship, temporary]
+        required: true
+        batch: targets.where
+        follow_up: Ask about fixed-term and renewable contracts, graduate programmes and agency roles only if their history suggests them.
+      - id: targets.seniority
+        ask: >-
+          Which seniority words rule a title out for you (for example Senior, Lead,
+          Head, Director), and what is the most years of experience a posting can ask
+          for before you skip it?
+        why: The search drops these before you spend time on them.
+        save: config:targets.seniority_exclude,targets.max_years_required
+        type: text
+        required: true
+        batch: targets.filters
+        propose: Count their years of relevant experience from facts.md, show the sum, and propose a limit a year or two above it.
+        follow_up: Explain that "3-5 years" counts as 3 and "preferred" years do not count.
+      - id: targets.dealbreakers
+        ask: >-
+          What would make you turn a job down on sight? For example permanent night
+          shifts, a required video application, commission-only pay, unpaid trial work,
+          on-call rotas, a sector you will not work in. "None" is a fine answer.
+        why: Dealbreakers are checked when each job is scored.
+        follow_up: >-
+          Also suggest as dealbreakers any common requirement of their field that they do
+          not meet, such as a driving licence, security clearance or professional
+          registration, so those jobs are dropped early.
+        save: config:targets.dealbreakers
+        type: text
+        required: true
+        batch: targets.filters
+      - id: targets.exclude_companies
+        ask: Which employers should never be applied to? Include your current employer.
+        why: An application to your own employer, or one you left badly, can cause real harm.
+        save: config:targets.exclude_companies
+        type: text
+        required: true
+        batch: targets.filters
+        propose: Propose their current employer from facts.md.
+      - id: targets.industries
+        ask: >-
+          Which kinds of employer should be searched? Already set from your field; for
+          example a marketing coordinator might pick consumer (shops, food, travel
+          brands), media (publishers, agencies) and saas (companies selling software
+          online). Add or remove any.
+        why: Picks which company job boards from packs/ats_boards.csv are searched.
+        save: config:sources.industries
+        type: multi
+        options: [ai, saas, fintech, crypto, trading, payments, finance, healthcare, education, consumer, enterprise, security, data, gaming, climate, biotech, logistics, media, other]
+        required: false
+        batch: targets.filters
+        propose: The industries of their field packs plus any from their work history, each with a plain example.
+      - id: targets.min_score
+        ask: >-
+          How strong a fit must a job be before it joins the queue? Every job gets a fit
+          score from 0 to 100: about 80 or more means you meet nearly everything it
+          asks, about 60 means you meet the main requirements with a gap or two, under
+          40 means a stretch. The default is 60.
+        why: Lower means more applications and more weak fits.
+        save: config:targets.min_score
+        type: number
+        default: 60
+        required: false
+        batch: targets.filters
+      - id: targets.unstated_years
+        ask: When a posting does not say how many years it wants, should Claude apply, mark it for your review, or skip it?
+        why: Many postings never state years.
+        save: config:targets.unstated_years
+        type: choice
+        options: [apply, review, skip]
+        default: apply
+        required: false
+        batch: targets.filters
+      - id: targets.company_cap
+        ask: >-
+          How many roles at one employer within six months? Some employers cap
+          applications or see many as unfocused. Default 2.
+        why: Applying to every opening at one place can hurt the best one.
+        save: config:targets.company_cap
+        type: number
+        default: 2
+        required: false
+        follow_up: Ask about employers they know set a lower cap, and add them to company_cap.overrides.
+      - id: targets.exclude_titles
+        ask: Which titles look similar but are not for you?
+        why: Removes noise before any scoring.
+        save: config:targets.exclude_titles
+        type: text
+        required: false
+      - id: targets.priorities
+        ask: If two jobs fit equally, what wins? Kind of role, place, pay, employer size, deadline?
+        why: Orders the apply queue.
+        save: rules
+        type: text
+        required: false
+      - id: targets.watchlist
+        ask: Are there employers you would especially like to work for?
+        why: Their boards are checked on every sweep.
+        save: watchlist
+        type: text
+        required: false
+        follow_up: Run ./jk probe NAME for each, show what it found, and add the right ones with --add.
+
+  - id: eligibility
+    title: Work rights and availability
+    questions:
+      - id: eligibility.work_rights
+        ask: >-
+          For each target country: are you a citizen, a permanent resident, or on a
+          visa (which, until when), and can you work there without sponsorship?
+        why: Forms ask this on almost every application, and postings that rule out sponsorship are skipped.
+        save: config:work_rights
+        type: text
+        required: true
+        batch: eligibility.availability
+        follow_up: >-
+          Never assume citizenship from an address or a name; ask. Write "citizen" in
+          status for citizens, which also skips permit questions that do not apply.
+          Where they are not authorised, record needs_sponsorship true without
+          researching each visa route.
+      - id: eligibility.notice
+        ask: How many weeks' notice must you give, and what is the earliest date you could start?
+        why: Asked on most forms.
+        save: config:availability.notice_weeks,availability.earliest_start
+        type: text
+        required: true
+        batch: eligibility.availability
+      - id: eligibility.work_pattern
+        ask: >-
+          How many office days a week are fine, is travel for work fine (and how much),
+          and are shifts, weekends, nights, on-call or other time zones fine?
+        why: Hybrid rules, travel and shifts are common screening questions.
+        save: config:availability.office_days_ok,availability.travel_ok,availability.shifts_ok
+        type: text
+        required: true
+        batch: eligibility.availability
+        propose: Propose from their current job.
+        follow_up: Separate what they accept from dealbreakers; write the detail (which shifts, which hours) to rules.md under Forms and submitting.
+      - id: eligibility.visa_note
+        ask: Is there a short, true note about your visa route you want used when a form gives a text box?
+        why: A clear one-liner can keep a sponsorship answer from looking like a no.
+        save: answers:questions.visa_note
+        type: text
+        required: false
+        batch: eligibility.availability
+        ask_if: {key: derived.sponsorship_countries, truthy: true}
+      - id: eligibility.relocation
+        ask: Would you need relocation support, and is in-person onboarding abroad fine?
+        why: Forms ask, and it affects which offers work.
+        save: rules
+        type: text
+        required: false
+        ask_if: {key: targets.relocate, truthy: true}
+      - id: eligibility.clearance
+        ask: Do you hold a security clearance, or could you get one?
+        why: Defence and government roles screen on clearance and citizenship.
+        save: facts
+        type: text
+        required: false
+        ask_if: {any: [{key: targets.fields, contains: public-sector-nonprofit}, {key: targets.fields, contains: engineering}]}
+
+  - id: forms
+    title: Standard form answers
+    questions:
+      - id: forms.declarations
+        ask: >-
+          Forms ask a standard set of declarations. Tick every one that applies to
+          you, or "None of these": a non-compete or other restrictive covenant;
+          relatives or a conflict of interest at employers you may apply to; being (or
+          having been, or being closely related to) a government official or employee;
+          a criminal conviction a form would require you to declare; disciplinary
+          action, legal proceedings or company directorships.
+        why: >-
+          These appear on many forms and only you can answer them. Nothing is
+          assumed: until you answer, each such form question comes back to you.
+        save: answers:questions.non_compete,questions.relatives,questions.government,questions.convictions,questions.disciplinary
+        type: multi
+        options: [non-compete or restrictive covenant, relatives or conflict of interest, government official or employee, criminal conviction to declare, disciplinary action / legal proceedings / directorships, none of these]
+        required: true
+        batch: forms.declarations
+        follow_up: >-
+          No default and no pre-ticked option. Record each of the five only after
+          the user answered: ticked means yes (ask the detail; for convictions never
+          draft details, record that each such question goes to them), unticked means
+          no only when they ticked "None of these" or confirmed the read-back ("So
+          non-compete yes, the other four no?"). Compulsory military service is usually
+          not government employment; when a form bundles them, read its wording and ask.
+          Not sure about a non-compete: record "check contract" and flag each form question.
+      - id: forms.legal_boxes
+        ask: >-
+          May Claude tick standard privacy-notice and "my information is accurate"
+          boxes when a form requires them? Arbitration, waivers, NDAs,
+          background-check consent, signatures and fees always come back to you.
+        why: >-
+          Almost every form has a required privacy box. With "ask", each one stops the
+          application until you answer, so auto-submit rarely finishes on its own. The
+          risky boxes never get ticked without you either way.
+        save: config:forms.legal_boxes
+        type: choice
+        options: [tick_required_standard, ask]
+        default: tick_required_standard
+        required: true
+        batch: forms.declarations
+      - id: forms.demographics
+        ask: >-
+          Diversity questions (gender, ethnicity, disability, veteran status, sexual
+          orientation) are voluntary. Do you want forms to answer "prefer not to say"
+          to all of them, or give your own answers?
+        why: Voluntary in most countries; your choice either way, and never guessed.
+        save: config:forms.demographics
+        type: choice
+        options: [decline, provide]
+        required: true
+        batch: forms.declarations
+        follow_up: Offer both options neutrally, with neither marked recommended. Until they answer, every diversity field on a form comes back to them.
+      - id: forms.ai_screening
+        ask: >-
+          Some employers ask to use AI to screen applications or to record interviews
+          with an AI notetaker. Consent, decline, or ask each time?
+        why: A newer consent question that blocks submission when unanswered.
+        save: answers:questions.ai_screening
+        type: choice
+        options: [ask, "yes", "no"]
+        default: ask
+        required: false
+        batch: forms.declarations
+      - id: forms.demographic_answers
+        ask: >-
+          Give the answer for each category you are comfortable sharing; any you leave
+          out stays "prefer not to say". Include sub-types if forms split a category,
+          and what to do when several options can be ticked.
+        why: Saves asking on every form.
+        save: config:forms.demographic_answers
+        type: text
+        required: true
+        batch: forms.demographic_answers
+        ask_if: {key: forms.demographics, equals: provide}
+      - id: forms.marketing
+        ask: Tick optional "keep me informed" or talent-community boxes? Default no.
+        why: Marketing consent is never needed to apply.
+        save: config:forms.marketing_consent
+        type: bool
+        default: false
+        required: false
+      - id: forms.source_answer
+        ask: >-
+          "How did you hear about this job?" is answered with the board or company site
+          where the posting was found. What should it say when that is unknown?
+        why: A common required field. Default "Company website".
+        save: config:forms.source_answer
+        type: text
+        default: Company website
+        required: false
+      - id: forms.military
+        ask: Have you done military service, and are you a veteran under the rules of any country you are applying in?
+        why: Veteran status has a specific legal meaning on US forms; service in another country is different.
+        save: answers:questions.military
+        type: text
+        required: false
+      - id: forms.history_questions
+        ask: >-
+          "Have you worked here or applied here before?" is answered from your tracker
+          and work history. Anything to add (an employer you worked for under another
+          name, an old application)?
+        why: Wrong answers here are easy to catch and look careless.
+        save: facts
+        type: text
+        required: false
+      - id: forms.checks
+        ask: >-
+          Background checks, reference checks and their consent boxes are your decision
+          each time. Is there anything a check would show that you want explained?
+        why: You decide those boxes per job; this only prepares the explanation.
+        save: rules
+        type: text
+        required: false
+      - id: forms.referees
+        ask: >-
+          Who can act as your referees, and may their names and contact details go on
+          forms? Ask them first.
+        why: Many forms ask for referees up front, especially in health, education and public sector roles.
+        save: facts
+        type: text
+        required: false
+        follow_up: Tag referee details [form] in facts.md so they never appear in documents unless the user says so.
+      - id: forms.accommodation
+        ask: Do you need any adjustments during the recruitment process?
+        why: Forms ask; the answer can differ by country.
+        save: answers:questions.accommodation
+        type: text
+        required: false
+      - id: forms.products
+        ask: >-
+          Which products and services do you actually use? Forms sometimes ask "have
+          you used our product?", and the answer must be true.
+        why: Claude answers yes only for products on this list, and asks otherwise.
+        save: facts
+        type: text
+        required: false
+      - id: forms.optional_sections
+        ask: Fill optional sections too (extra work history, education, languages, links), or leave them blank? Default fill.
+        why: Complete forms often rank better in recruiter searches.
+        save: config:forms.optional_sections
+        type: choice
+        options: [fill, skip]
+        default: fill
+        required: false
+      - id: forms.short_answers
+        ask: For simple factual questions in a text box (notice period, start date), give just the value, or a short sentence?
+        why: Keeps answers consistent.
+        save: rules
+        type: choice
+        options: [value only, short sentence]
+        default: value only
+        required: false
+
+  - id: essays
+    title: Essay bank
+    questions:
+      - id: essays.why_company
+        ask: >-
+          "Why do you want to work here?" Draft a reusable answer frame from their
+          values and how they choose employers; they edit and approve.
+        why: The most common free-text question.
+        save: answers:essays.why_company
+        type: text
+        required: true
+        batch: essays.drafts
+        follow_up: >-
+          The frame names what they care about and what they would research per company
+          (product, users, culture), never recited company trivia. Run the writing check before saving.
+      - id: essays.why_you
+        ask: Draft "Why should we hire you?" or "Tell us about yourself" from their two strongest stories; they edit and approve.
+        why: The second most common question, and the base for short self-introductions.
+        save: answers:essays.why_you
+        type: text
+        required: true
+        batch: essays.drafts
+      - id: essays.voice
+        ask: >-
+          How do you want to sound? Describe the tone of their writing samples (or of
+          their chat answers) in three plain points and ask for words they never use.
+        why: Everything written for you should sound like you on a good day.
+        save: rules
+        type: text
+        required: false
+        batch: essays.drafts
+        propose: Show the three points above the two drafts, so one reply covers both.
+        follow_up: Record tone rules under Writing in rules.md. Never self-deprecating, never inflated.
+      - id: essays.why_role
+        ask: Draft "Why this role?" from their tracks and stories; they edit and approve.
+        why: Asked often; otherwise drafted the first time a form asks it.
+        save: answers:essays.why_role
+        type: text
+        required: false
+      - id: essays.behavioural
+        ask: >-
+          Draft short answers for conflict, a mistake or failure, working under
+          pressure, and teamwork, each from a real story; they edit and approve.
+        why: Otherwise drafted the first time a form or interview needs one.
+        save: answers:essays.behavioural
+        type: text
+        required: false
+        follow_up: Use their own way of handling things, in their words. Ask how they actually resolved the conflict.
+      - id: essays.experience
+        ask: Draft "Describe your experience with X" for the two or three things their target roles ask about most.
+        why: Saves a stop on the most common role-specific question.
+        save: answers:essays.experience
+        type: text
+        required: false
+      - id: essays.project
+        ask: Draft "Tell us about something you built, shipped or delivered" from their best story.
+        why: Common for technical, product, design and project roles.
+        save: answers:essays.project
+        type: text
+        required: false
+      - id: essays.ai_use
+        ask: >-
+          Draft "How do you use AI in your work?" from what they actually do with AI
+          tools. Skip if they do not use them.
+        why: A fast-growing question in every field.
+        save: answers:essays.ai_use
+        type: text
+        required: false
+      - id: essays.career_goals
+        ask: Draft "Where do you see yourself in a few years?" in their words.
+        why: Common on graduate and early-career forms.
+        save: answers:essays.career_goals
+        type: text
+        required: false
+
+  - id: salary
+    title: Pay
+    questions:
+      - id: salary.markets
+        ask: >-
+          For each target country: the pay you would ask for and the lowest you would
+          accept, in the local currency and period. Want me to research what the role
+          pays first?
+        why: Salary fields block submission, and a low number cannot be taken back.
+        save: config:salary.markets
+        type: text
+        required: true
+        batch: salary.pay
+        propose: Offer to research each figure for their level and city, with sources (see skills/setup/stages-money-and-forms.md).
+        follow_up: Never invent a current salary. If they have none, record null.
+      - id: salary.band_rule
+        ask: >-
+          When a posting shows a pay band, which point should Claude ask for: your own
+          figure, the middle of the band, or the top?
+        why: Asking under the band leaves money behind; asking far above can screen you out.
+        save: rules
+        type: choice
+        options: [middle of band, my figure, top of band]
+        default: middle of band
+        required: true
+        batch: salary.pay
+      - id: salary.below_band
+        ask: When the whole posted band is under your floor, should Claude ask you (default), apply asking the top, or skip?
+        why: Decides what happens without you watching.
+        save: config:salary.below_band
+        type: choice
+        options: [ask, apply_at_top, skip]
+        default: ask
+        required: false
+        batch: salary.pay
+      - id: salary.current
+        ask: Some forms ask for current pay. Do you want to share it, and if so what is it?
+        why: Optional; in some places employers may not ask. Never estimated.
+        save: config:salary.markets
+        type: text
+        required: false
+
+  - id: history
+    title: Applications you already made
+    questions:
+      - id: history.import
+        ask: >-
+          Have you applied for jobs already? A spreadsheet or export of past
+          applications can be imported so nothing is applied to twice. "None" is a
+          fine answer.
+        why: Duplicate applications look careless and some employers cap them.
+        save: setup
+        type: files
+        required: true
+        batch: history.connect
+        follow_up: Run ./jk import-history FILE, show the column mapping it used, and fix it with --map if needed. If none, record --value none.
+      - id: history.inbox
+        ask: >-
+          Optional: connect Gmail read-only so Claude can read job-alert emails as a
+          source, find past applications and later read replies (interviews,
+          rejections, tests). It never sends, replies, deletes or clicks links.
+        why: Keeps the tracker current without you copying emails, and turns job alerts into a source.
+        save: config:inbox.enabled
+        type: bool
+        default: false
+        required: true
+        batch: history.connect
+      - id: history.inbox_scan
+        ask: Run the read-only inbox scan for past applications now and confirm what it found.
+        why: Catches applications you forgot.
+        save: setup
+        type: confirm
+        required: false
+        ask_if: {key: inbox.enabled, truthy: true}
+
+  - id: portals
+    title: Accounts and job sites
+    questions:
+      - id: portals.signed_in
+        ask: >-
+          Which job sites and employer portals are you signed into in this browser
+          (LinkedIn, Workday accounts, regional boards)? Any you never want used?
+        why: Claude never types passwords, so portals that need a login are planned around you. Otherwise learned on the first run.
+        save: portals
+        type: text
+        required: false
+        ask_if: {key: run.browser, equals: chrome}
+        follow_up: Write each to workspace/portals.yaml with status ok, desk or never and a note.
+      - id: portals.accounts
+        ask: >-
+          Some portals need a new account. Claude cannot set passwords, so those jobs
+          are prepared and left for you. Keep them in the queue for when you are at
+          your desk (default), or skip them?
+        why: Decides what happens to account-gated jobs during unattended runs.
+        save: rules
+        type: choice
+        options: [keep for desk, skip]
+        default: keep for desk
+        required: false
+      - id: portals.caps
+        ask: Do you know employers that limit how many roles you can apply to, or where you already have an account?
+        why: Spends the limited applications on the best fits.
+        save: config:targets.company_cap
+        type: text
+        required: false
+
+  - id: sources
+    title: Where to look for jobs
+    questions:
+      - id: sources.parallel
+        ask: >-
+          Finding sources and applying both use helper agents working at the same
+          time. How many at once (1 to 10)? More is faster but uses your Claude plan's
+          limits faster; each agent costs about as much as a separate session. Default 3.
+        why: Needed now, because source scouting starts that many agents.
+        save: config:run.parallel
+        type: number
+        default: 3
+        required: true
+        batch: sources.before_scouting
+      - id: sources.linkedin
+        ask: >-
+          LinkedIn: links (default: Claude builds LinkedIn search links, you paste
+          jobs you like), off, or browser (Claude searches LinkedIn and submits Easy
+          Apply forms in your signed-in browser, against LinkedIn's terms)?
+        why: Browser mode automates a site whose user agreement forbids it and can get the account restricted.
+        save: config:sources.linkedin.mode
+        type: choice
+        options: [links, "off", browser]
+        default: links
+        required: false
+        batch: sources.before_scouting
+        follow_up: Show the warning in skills/setup/scouting.md and accept "browser" only after an explicit yes.
+      - id: sources.scouting
+        ask: >-
+          Propose a team of scout agents, let the user edit it, run them, show the
+          verified sources they return with a test sweep, and let the user pick
+          (skills/setup/scouting.md).
+        why: Good sources matter more than anything else in finding the right jobs.
+        save: config:sources
+        type: confirm
+        required: true
+        batch: sources.scouting
+      - id: sources.keys
+        ask: >-
+          Some sources need an API key: a free password-like code a job site gives you
+          so programs can search it. It is optional; without it that source is simply
+          not searched. If you want one, Claude shows the sign-up page and the exact
+          line to paste into workspace/secrets.env; never paste a key into chat.
+        why: Keys are personal and stay in a file only you edit.
+        save: secrets
+        type: confirm
+        required: false
+        batch: sources.scouting
+        ask_if: {any: [{key: sources.apis.adzuna, truthy: true}, {key: sources.apis.reed, truthy: true}]}
+      - id: sources.alerts
+        ask: >-
+          Job-alert emails: here are ready-made searches on the main boards for your
+          field and country. Open each, switch on its email alert, and tell me which
+          you set up ("none" is fine).
+        why: >-
+          Many good boards cannot be searched automatically. Their alert emails bring
+          those jobs to you, and Claude can read them if Gmail is connected.
+        save: config:sources.manual
+        type: confirm
+        required: true
+        batch: sources.alerts
+        propose: >-
+          Build one search link per board from the region and field packs (search_url
+          templates, or a search you run on the board and copy), using the first track
+          titles and the first target place. See skills/setup/sources-and-runs.md.
+        follow_up: >-
+          Add each board they set up to sources.manual. If Gmail is not connected and
+          they set up alerts, offer the read-only connection now.
+      - id: sources.alert_emails
+        ask: Read the job-alert emails from those boards as a source (read-only Gmail)?
+        why: Turns alerts into jobs in your queue without you copying links.
+        save: config:sources.alert_emails
+        type: bool
+        required: false
+        batch: sources.alerts
+        ask_if: {key: inbox.enabled, truthy: true}
+      - id: sources.linkedin_keywords
+        ask: Which keywords should LinkedIn searches use?
+        why: Used only in browser mode.
+        save: config:sources.linkedin.keywords
+        type: text
+        required: true
+        batch: sources.before_scouting
+        ask_if: {key: sources.linkedin.mode, equals: browser}
+        propose: Use the track titles.
+      - id: sources.manual
+        ask: Any other boards you will browse yourself? Their links go on your dashboard.
+        why: Some of the best boards forbid automation; you can still use them by hand.
+        save: config:sources.manual
+        type: text
+        required: false
+
+  - id: run
+    title: How runs work
+    questions:
+      - id: run.submit
+        ask: >-
+          How should applications be sent? auto: Claude submits after a separate
+          reviewer passes the documents, answers and every filled field, and stops
+          for anything that needs you. ask: Claude fills everything and waits for
+          your yes on each one. never: Claude prepares documents and fills the form,
+          then leaves it open for you; it never clicks Submit.
+        why: The most important setting. You can change it any time.
+        save: config:run.submit
+        type: choice
+        options: [auto, ask, never]
+        default: auto
+        required: true
+        batch: run.settings
+        follow_up: Read back what auto means in one sentence and get a clear yes before saving auto.
+      - id: run.count
+        ask: How many applications in a normal run? Default 5.
+        why: Sets the default for ./jk run start.
+        save: config:run.default_count
+        type: number
+        default: 5
+        required: false
+        batch: run.settings
+      - id: run.schedule
+        ask: >-
+          When should searches and applications run? By hand when you ask (default),
+          on a timer while Claude Code is open (/loop), or on a schedule?
+        why: Daily sweeps catch new postings while they are fresh.
+        save: rules
+        type: choice
+        options: [by hand, /loop while open, scheduled]
+        default: by hand
+        required: false
+        batch: run.settings
+      - id: run.desk
+        ask: At the start of a run, will you usually be at your desk (to log in, tick boxes, answer questions) or away?
+        why: Away runs skip portals that need you.
+        save: rules
+        type: choice
+        options: [ask each time, usually at desk, usually away]
+        default: ask each time
+        required: false
+        batch: run.settings
+
+  - id: proof
+    title: Proof that it works
+    questions:
+      - id: proof.sweep
+        ask: >-
+          Run the first sweep with the find-jobs skill, then ./jk sweep --explain.
+          Show jobs kept and jobs dropped with the reason, and tune until the user is
+          satisfied.
+        why: You see the filter work on real postings before trusting it.
+        save: setup
+        type: confirm
+        required: true
+        batch: proof.sweep
+      - id: proof.practice
+        ask: >-
+          Run a practice application with the apply skill against ./jk practice and
+          show exactly what would have been sent.
+        why: A full rehearsal on a local form, with nothing sent to an employer.
+        save: setup
+        type: confirm
+        required: true
+        batch: proof.practice
+      - id: proof.corrections
+        ask: Anything from the sweep or the practice run you want done differently?
+        why: Corrections now save many later.
+        save: rules
+        type: text
+        required: false
+        batch: proof.practice

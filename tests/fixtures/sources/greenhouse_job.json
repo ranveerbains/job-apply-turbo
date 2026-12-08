@@ -1,0 +1,19 @@
+{
+ "absolute_url": "https://job-boards.greenhouse.io/northwind/jobs/4001",
+ "id": 4001,
+ "title": "Product Analyst",
+ "updated_at": "2026-11-20T10:00:00-05:00",
+ "first_published": "2026-11-18T09:00:00-05:00",
+ "company_name": "Northwind Analytics",
+ "location": {
+  "name": "Leeds, United Kingdom"
+ },
+ "offices": [
+  {
+   "id": 1,
+   "name": "United Kingdom"
+  }
+ ],
+ "metadata": [],
+ "content": "&lt;p&gt;Northwind Analytics builds forecasting tools for small farms.&lt;/p&gt;&lt;h3&gt;What you will do&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Plan quarterly releases&lt;/li&gt;&lt;li&gt;Talk to growers every week&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;You have 2+ years of experience in a similar role.&amp;nbsp;&lt;/p&gt;"
+}

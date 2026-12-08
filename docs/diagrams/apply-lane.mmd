@@ -1,0 +1,37 @@
+sequenceDiagram
+    autonumber
+    participant M as Main session
+    participant J as jk scripts
+    participant R as Researcher
+    participant W as Writer
+    participant D as Reviewer
+    participant F as Filler
+    participant V as Vetter
+    M->>J: run next (claim one job)
+    M->>J: screen the job
+    M->>R: live check, score if missing
+    R-->>M: live or closed, verdict
+    M->>W: write the documents
+    W->>J: build and check-writing
+    W-->>M: DOCS ok or FAIL
+    M->>D: review documents and answers
+    D->>J: record docs and answers verdicts
+    D-->>M: PASS or FIX
+    Note over M,W: FIX goes back to the writer, at most 2 rounds
+    M->>F: fill the form in a new tab
+    F->>J: precheck the filled form
+    F-->>M: FILLED, plus any questions
+    Note over M: At the desk you answer questions here
+    M->>V: vet every field against your files
+    V->>J: record the form verdict
+    V-->>M: PASS or FIX
+    M->>J: gate
+    alt gate allows
+        M->>J: record submit-start
+        M->>M: click Submit once in that tab
+        M->>J: record submitted with the confirmation
+    else gate asks
+        M-->>M: ask you, or leave the job ready
+    else gate blocks
+        M->>J: record flagged with the reason
+    end

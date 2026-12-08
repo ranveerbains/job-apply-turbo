@@ -1,0 +1,41 @@
+field: public-sector-nonprofit
+name: Public sector and nonprofit
+detect: [civil service, government, public sector, policy, council, charity, nonprofit, ngo, humanitarian, fundraising, programme officer, grants]
+industries: [other]
+setup_questions:
+  - id: eligibility.public_nationality
+    ask: Government jobs often require citizenship or a specific residence status. Which of your target countries' public services are you eligible for?
+    why: Ineligible applications are rejected without being read.
+    save: facts
+    type: text
+    required: true
+    batch: eligibility.availability
+  - id: essays.public_criteria
+    ask: Public bodies often score answers against published criteria or behaviours. Draft reusable examples from their stories in the situation, action, result shape; they edit and approve.
+    why: These answers decide shortlisting.
+    save: answers:essays.public_criteria
+    type: text
+    required: false
+  - id: forms.political_activity
+    ask: Some public roles restrict political activity or ask about it. Anything to declare?
+    why: A standard question for some civil service roles.
+    save: answers:questions.political_activity
+    type: text
+    required: false
+    batch: forms.declarations
+documents:
+  - "Many public bodies forbid or ignore CVs and use their own forms; answers are scored against criteria."
+  - "Word limits are strict; every example needs a clear result."
+job_boards:
+  - {name: Idealist, url: "https://www.idealist.org", fields: [public-sector-nonprofit], countries: [US, any], access: browser, notes: "API by agreement only."}
+  - {name: CharityJob, url: "https://www.charityjob.co.uk", fields: [public-sector-nonprofit], countries: [GB], access: browser, notes: ""}
+  - {name: ReliefWeb jobs, url: "https://reliefweb.int/jobs", fields: [public-sector-nonprofit], countries: [any], access: browser, notes: "Its API (api.reliefweb.int) needs an approved appname and jobkit has no adapter: researcher agents search the site."}
+  - {name: UN Careers, url: "https://careers.un.org", fields: [public-sector-nonprofit], countries: [any], access: browser, notes: "Apply through Inspira."}
+  - {name: Impactpool, url: "https://www.impactpool.org", fields: [public-sector-nonprofit], countries: [any], access: browser, notes: ""}
+  - {name: Devex jobs, url: "https://www.devex.com/jobs", fields: [public-sector-nonprofit], countries: [any], access: manual, notes: "Full board needs a paid account."}
+  - {name: EthicalJobs, url: "https://www.ethicaljobs.com.au", fields: [public-sector-nonprofit], countries: [AU], access: browser, notes: ""}
+  - {name: CharityVillage, url: "https://charityvillage.com", fields: [public-sector-nonprofit], countries: [CA], access: browser, notes: ""}
+  - {name: Escape the City, url: "https://www.escapethecity.org", fields: [public-sector-nonprofit], countries: [GB], access: browser, notes: ""}
+scout_briefs:
+  - "Find the national, state and local government job portals for each target country and city, and any graduate schemes."
+  - "Find charity and nonprofit boards for the target countries and the international organisations hiring at the user's level."

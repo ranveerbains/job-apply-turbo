@@ -1,0 +1,5 @@
+# Setup progress. /setup records every answered question here so it can resume.
+answered: {}     # question id: date
+skipped: {}      # question id: reason
+stages_done: []
+completed_at: null

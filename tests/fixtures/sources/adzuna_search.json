@@ -1,0 +1,29 @@
+{
+ "count": 1,
+ "mean": 30000,
+ "results": [
+  {
+   "id": "9001",
+   "title": "<strong>Payroll</strong> Officer",
+   "description": "Run monthly payroll for a charity...",
+   "created": "2026-12-02T10:00:00Z",
+   "redirect_url": "https://www.adzuna.co.uk/jobs/land/ad/9001",
+   "company": {
+    "display_name": "Tidewell Logistics"
+   },
+   "location": {
+    "display_name": "Leeds, West Yorkshire",
+    "area": [
+     "UK",
+     "Yorkshire",
+     "Leeds"
+    ]
+   },
+   "contract_time": "full_time",
+   "contract_type": "permanent",
+   "salary_min": 28000,
+   "salary_max": 31000,
+   "salary_is_predicted": "0"
+  }
+ ]
+}

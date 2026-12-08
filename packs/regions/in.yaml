@@ -1,0 +1,37 @@
+country: "IN"
+name: India
+match: [india, bengaluru, bangalore, mumbai, delhi, new delhi, gurugram, gurgaon, noida, hyderabad, pune, chennai, kolkata, ahmedabad]
+remote_regions: [apac, asia pacific, asia, south asia]   # wider regions a remote job may name that include this country
+currency: INR
+salary_period: year
+paper: A4
+spelling: en-IN
+cv_conventions:
+  - "One to two pages. Photo, date of birth and marital status are traditional but not needed."
+  - "Pay is discussed as annual CTC (cost to company), often in lakhs per annum (LPA)."
+  - "Forms almost always ask for current CTC, expected CTC and notice period in days."
+work_rights_question: "Are you an Indian citizen, or do you hold a valid employment visa for India?"
+eligibility_phrases:
+  - "only indian nationals"
+  - "indian citizens only"
+  - "must be an indian citizen"
+  - "we are unable to sponsor"
+linkedin_geo_id: "102713980"
+setup_questions:
+  - id: salary.in_ctc
+    ask: Indian forms ask for current CTC and expected CTC. What should each say, and do you want to share the current figure?
+    why: Nearly every form asks; current CTC is never estimated.
+    save: config:salary.markets
+    type: text
+    required: false
+job_boards:
+  - {name: National Career Service, url: "https://www.ncs.gov.in", fields: [any], access: browser, notes: "Government."}
+  - {name: Adzuna, url: "https://www.adzuna.in", fields: [any], access: api, adapter: adzuna, notes: "Free key at https://developer.adzuna.com."}
+  - {name: Cutshort, url: "https://cutshort.io", fields: [software, data, product], access: browser, notes: "Terms not checked."}
+  - {name: Internshala, url: "https://internshala.com", fields: [any], access: browser, notes: "Internships and fresher jobs."}
+  - {name: iimjobs, url: "https://www.iimjobs.com", fields: [finance, product, marketing, operations], access: browser, notes: "Terms not checked."}
+  - {name: hirist, url: "https://www.hirist.com", fields: [software, data], access: browser, notes: "Terms not checked."}
+  - {name: Instahyre, url: "https://www.instahyre.com", fields: [software, data, product], access: manual, notes: "Blocks automated requests."}
+  - {name: Naukri, url: "https://www.naukri.com", fields: [any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: foundit, url: "https://www.foundit.in", fields: [any], access: manual, notes: "Blocks automated requests."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

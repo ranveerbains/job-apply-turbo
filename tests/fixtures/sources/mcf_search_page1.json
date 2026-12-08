@@ -1,0 +1,53 @@
+{
+ "total": 3,
+ "results": [
+  {
+   "uuid": "cccccccccccccccccccccccccccccccc",
+   "title": "Ward Nurse",
+   "metadata": {
+    "jobPostId": "MCF-1",
+    "newPostingDate": "2026-11-01",
+    "isHideSalary": false,
+    "isHideHiringEmployerName": false,
+    "jobDetailsUrl": "https://www.mycareersfuture.gov.sg/job/healthcare/ward-nurse-cccccccccccccccccccccccccccccccc"
+   },
+   "address": {
+    "isOverseas": false,
+    "overseasCountry": null,
+    "districts": [
+     {
+      "id": 1,
+      "location": "D01 Cecil, Marina"
+     }
+    ]
+   },
+   "hiringCompany": null,
+   "postedCompany": {
+    "uen": "000000000X",
+    "name": "LARKSPUR CLINIC PTE LTD"
+   },
+   "salary": {
+    "minimum": 3500,
+    "maximum": 4200,
+    "type": {
+     "salaryType": "Monthly"
+    }
+   },
+   "employmentTypes": [
+    {
+     "id": 8,
+     "employmentType": "Permanent"
+    },
+    {
+     "id": 9,
+     "employmentType": "Full Time"
+    }
+   ],
+   "flexibleWorkArrangements": [],
+   "status": {
+    "id": "102",
+    "jobStatus": "Open"
+   }
+  }
+ ]
+}

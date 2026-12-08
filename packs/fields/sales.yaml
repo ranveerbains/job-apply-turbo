@@ -1,0 +1,34 @@
+field: sales
+name: Sales and business development
+detect: [sales, account executive, business development, sdr, bdr, account manager, customer success, partnerships, quota, pipeline, revenue]
+industries: [saas, fintech, enterprise, payments, consumer, other]
+setup_questions:
+  - id: stories.sales_numbers
+    ask: What were your targets and results (quota attainment, pipeline, deals closed, retention)? Can you show where each number comes from?
+    why: Sales forms and screens ask for attainment, and figures may be checked.
+    save: stories
+    type: text
+    required: false
+    batch: stories.bank
+  - id: salary.sales_ote
+    ask: For sales roles, what base pay and on-target earnings (OTE) would you accept, and is commission-only a dealbreaker?
+    why: Sales pay is quoted as base plus variable; one figure is not enough.
+    save: config:salary.markets
+    type: text
+    required: true
+    batch: salary.pay
+  - id: eligibility.driving
+    ask: Do you hold a driving licence, and do you have a car for field sales?
+    why: Field and territory roles screen on this.
+    save: facts
+    type: text
+    required: false
+    batch: eligibility.availability
+documents:
+  - "Show attainment as percentages of target with the period, only when true and provable."
+  - "Name the type of customer and deal size; keep client names out if confidential."
+job_boards:
+  - {name: RepVue jobs, url: "https://www.repvue.com/jobs", fields: [sales], countries: [US], access: browser, notes: "Sales jobs with rep ratings of employers."}
+  - {name: Built In, url: "https://builtin.com/jobs", fields: [sales], countries: [US], access: browser, notes: ""}
+scout_briefs:
+  - "Find employers in the target cities with open sales or business development roles at the user's level on public ATS boards; note any that are commission-only."

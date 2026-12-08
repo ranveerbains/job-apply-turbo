@@ -1,0 +1,45 @@
+sections:
+  - id: registration
+    title: Registration
+    type: list
+    items:
+      - {id: reg_rn, text: "Registered Nurse, AHPRA (number available on request)"}
+      - {id: reg_als, text: "Advanced Life Support, renewed 2026"}
+  - id: experience
+    title: Clinical experience
+    type: entries
+    entries:
+      - id: riverbend
+        title: Registered Nurse, Medical Ward
+        org: Riverbend Hospital
+        location: Brisbane
+        start: "2023-01"
+        end: present
+        bullets:
+          - {id: rb_load, text: "Care for 5 to 6 patients a shift on a 28-bed general medical ward."}
+          - {id: rb_precept, text: "Preceptor for four graduate nurses."}
+          - {id: rb_falls, text: "Helped trial a falls-risk huddle now used on every shift on the ward."}
+      - id: coral
+        title: Enrolled Nurse
+        org: Coral Coast Aged Care
+        location: Logan
+        start: "2020-02"
+        end: "2022-12"
+        bullets:
+          - {id: cc_meds, text: "Administered medications and wound care for 30 residents."}
+          - {id: cc_family, text: "Main contact for families during care plan reviews."}
+  - id: education
+    title: Education
+    type: entries
+    entries:
+      - {id: bn, title: Bachelor of Nursing, org: Jacaranda University, location: Queensland, start: "2019-02", end: "2022-11", bullets: []}
+  - id: referees
+    title: Referees
+    type: list
+    items:
+      - {id: ref_note, text: "Available on request"}
+tracks:
+  acute:
+    headline: Registered Nurse
+    summary: ["Registered nurse with four years on an acute medical ward after three years in aged care."]
+    section_order: [registration, experience, education, referees]

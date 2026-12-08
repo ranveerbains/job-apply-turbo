@@ -1,0 +1,34 @@
+{
+ "total": 3,
+ "userAuthenticated": false,
+ "facets": [],
+ "jobPostings": [
+  {
+   "title": "Payroll Analyst",
+   "externalPath": "/job/Toronto/Payroll-Analyst_R100",
+   "locationsText": "Toronto, Canada",
+   "postedOn": "Posted Today",
+   "bulletFields": [
+    "R100"
+   ]
+  },
+  {
+   "title": "Nurse Educator",
+   "externalPath": "/job/Ottawa/Nurse-Educator_R101-1",
+   "locationsText": "2 Locations",
+   "postedOn": "Posted 3 Days Ago",
+   "bulletFields": [
+    "R101"
+   ]
+  },
+  {
+   "title": "Old Role",
+   "externalPath": "/job/Ottawa/Old-Role_R102",
+   "locationsText": "Ottawa, Canada",
+   "postedOn": "Posted 30+ Days Ago",
+   "bulletFields": [
+    "R102"
+   ]
+  }
+ ]
+}

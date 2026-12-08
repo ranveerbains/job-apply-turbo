@@ -1,0 +1,287 @@
+# Application portals, matched by a substring of the apply URL.
+# workspace/portals.yaml wins over this file, so record what you learn there first,
+# then send a pull request when a rule holds for everyone.
+#
+# status   ok    proven to work without the user present
+#          try   nothing known blocks it, but not proven; attempt it and record the result
+#          desk  needs the user present (sign-in, account, government login, CAPTCHA, signature)
+#          never do not apply through this route
+# lanes    parallel        several applications on this host may run at once
+#          serial_by_host  one at a time per host (shared login, emailed codes, rate limits)
+#          serial          one at a time across the whole run
+# account  none | optional | required
+# playbook docs/playbooks/<name>.md
+#
+# "Seen once" in a note means a single observation. Confirm it before relying on it.
+# More specific matches are listed before broader ones.
+
+portals:
+  # Applicant tracking systems with public job boards
+  - match: greenhouse.io
+    status: ok
+    lanes: serial_by_host
+    account: none
+    playbook: greenhouse
+    note: "Guest apply. Some forms email an 8-character security code on first submit, so run one at a time. If the company page hides the form, use the embed URL in the playbook."
+  - match: jobs.ashbyhq.com
+    status: ok
+    lanes: parallel
+    account: none
+    playbook: ashby
+    note: "Guest apply. Yes/No answers are buttons that need a real click. Read the whole form for required free text."
+  - match: lever.co
+    status: ok
+    lanes: parallel
+    account: none
+    playbook: lever
+    note: "Guest apply. An hCaptcha can appear only when Submit is pressed: stop and hand over to the user."
+  - match: jobs.smartrecruiters.com
+    status: ok
+    lanes: parallel
+    account: none
+    playbook: smartrecruiters
+    note: "One-page apply without an account. Fields sit in shadow DOM. Upload the resume first because parsing overwrites typed fields."
+  - match: apply.workable.com
+    status: try
+    lanes: serial_by_host
+    account: none
+    playbook: workable
+    note: "Guest apply. Returns HTTP 429 after repeated hits from one network; wait hours, not minutes."
+  - match: teamtailor.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: teamtailor
+    note: "Not yet tested end to end. Many Teamtailor sites use the company's own domain, so also check the page footer."
+  - match: recruitee.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: recruitee
+    note: "Not yet tested end to end."
+
+  # Enterprise systems that usually need an account
+  - match: myworkdayjobs.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: workday
+    note: "Account per employer. The user signs in; sessions drop after about 25 minutes. Terms boxes can bundle arbitration."
+  - match: myworkdaysite.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: workday
+    note: "Alternative Workday host. Same rules as myworkdayjobs.com."
+  - match: icims.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: icims
+    note: "Account registration with a password and often an hCaptcha. Form sits inside an iframe. Only the last step's Submit is final."
+  - match: oraclecloud.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: oracle
+    note: "Oracle Recruiting Cloud. Email, terms and emailed code gate; drafts are lost after about 20 minutes; may ask for a typed e-signature."
+  - match: taleo.net
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: oracle
+    note: "Oracle Taleo. Account expected. Unverified."
+  - match: successfactors
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: successfactors
+    note: "SAP SuccessFactors (.com and .eu hosts). Candidate account; short session time-outs."
+  - match: rec.pro.ukg.net
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: ukg
+    note: "UKG Pro Recruiting. The user signs in; the resume drop zone may be out of the tools' reach, so the user uploads it. Seen once."
+  - match: ultipro.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: ukg
+    note: "Older UKG (UltiPro) host. Unverified."
+
+  # Job boards and government portals
+  - match: linkedin.com
+    status: try
+    lanes: serial_by_host
+    account: required
+    playbook: linkedin-easy-apply
+    note: "Used only when sources.linkedin.mode is browser; otherwise ./jk treats LinkedIn applications as never (the user's own). Easy Apply works in a tab where the user is already signed in. An external Apply button leads to another ATS: use that portal's row."
+  - match: mycareersfuture.gov.sg
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: mycareersfuture
+    note: "Singapore government board. Singpass login is the user's alone; the session ends after about 20 idle minutes."
+  - match: jobs.nhs.uk
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "NHS Jobs (England and Wales). Applying needs an NHS Jobs account the user signs in to; long supporting-information statements are common. Some adverts send you to the employer's own system (Trac, Jobtrain): use that portal's row."
+  - match: seek.com.au
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "SEEK account expected; blocks plain HTTP fetches. Unverified."
+  - match: jobstreet.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "SEEK group board; account expected. Unverified."
+  - match: indeed.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "Account and human-verification checks expected. Unverified."
+  - match: efinancialcareers
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "Account or redirect expected. Unverified."
+  - match: wellfound.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "Candidate profile required. Unverified."
+  - match: workatastartup.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "Y Combinator's board needs a YC account sign-in. Seen once."
+  - match: ycombinator.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "Apply links lead to a YC account sign-in. Seen once."
+
+  # Smaller ATSs and form builders
+  - match: bamboohr.com
+    status: desk
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "May require a CAPTCHA before Submit; the user does that. Unverified."
+  - match: jobs.deel.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "Open the job page and press Apply rather than a direct apply link. Unverified."
+  - match: jobs.gem.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "Simple guest form. Unverified."
+  - match: revolutpeople.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "Some forms sit behind a bot check: stop at any challenge. Upload the resume first and wait for parsing. Unverified."
+  - match: jobvite.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "Unverified."
+  - match: breezy.hr
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "Unverified."
+  - match: applytojob.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "JazzHR. Unverified."
+  - match: jobs.personio
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "Personio (.de and .com hosts). Unverified."
+  - match: pinpointhq.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "Unverified."
+  - match: ats.rippling.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "Unverified."
+  - match: docs.google.com/forms
+    status: try
+    lanes: parallel
+    account: optional
+    playbook: generic
+    note: "Some forms require a Google sign-in or file uploads to Drive; those need the user."
+  - match: forms.gle
+    status: try
+    lanes: parallel
+    account: optional
+    playbook: generic
+    note: "Short link to a Google Form. Same rules as docs.google.com/forms."
+  - match: typeform.com
+    status: try
+    lanes: parallel
+    account: none
+    playbook: generic
+    note: "One question per screen; read back each answer before moving on. Unverified."
+
+  # Large employers' own portals (usually a sign-in with that employer's account)
+  - match: amazon.jobs
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "Unverified."
+  - match: metacareers.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "Unverified."
+  - match: careers.microsoft.com
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "Unverified."
+  - match: google.com/about/careers
+    status: desk
+    lanes: serial_by_host
+    account: required
+    playbook: generic
+    note: "Google account sign-in. A certify box and a privacy consent on the review step keep Apply disabled until ticked."
+
+  # Not a portal
+  - match: "mailto:"
+    status: desk
+    lanes: serial
+    account: none
+    playbook: generic
+    note: "Email application. The tools never send email; prepare the documents and the user sends it."

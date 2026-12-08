@@ -1,0 +1,42 @@
+country: "SG"
+name: Singapore
+match: [singapore, sg]
+remote_regions: [apac, asia pacific, asia, southeast asia]   # wider regions a remote job may name that include this country
+currency: SGD
+salary_period: month
+paper: A4
+spelling: en-GB
+cv_conventions:
+  - "One to two pages. A photo is common but not needed."
+  - "Forms usually ask for expected and current monthly salary, and notice period."
+  - "Many employers must post on MyCareersFuture; applying there needs a Singpass login only you can do."
+work_rights_question: "Are you a Singapore citizen or permanent resident? Do you require an employment pass?"
+eligibility_phrases:
+  - "singaporeans only"
+  - "singapore citizens only"
+  - "singapore citizens and prs only"
+  - "only singaporeans and permanent residents"
+  - "singaporean or pr only"
+  - "open to singaporeans and prs only"
+  - "we are unable to sponsor"
+  - "no work pass sponsorship"
+  - "employment pass sponsorship is not available"
+linkedin_geo_id: "102454443"
+setup_questions:
+  - id: portals.sg_singpass
+    ask: MyCareersFuture and some government portals need a Singpass login, which only you can do. Should those jobs be kept for when you are at your desk?
+    why: Claude never logs in for you.
+    save: portals
+    type: confirm
+    required: false
+job_boards:
+  - {name: MyCareersFuture, url: "https://www.mycareersfuture.gov.sg", fields: [any], access: api, adapter: mycareersfuture, notes: "Government. Public search API, no key. Applying needs Singpass."}
+  - {name: Careers@Gov, url: "https://www.careers.gov.sg", fields: [public-sector-nonprofit, education, healthcare, any], access: browser, notes: "Government."}
+  - {name: Adzuna, url: "https://www.adzuna.sg", fields: [any], access: api, adapter: adzuna, notes: "Singapore is on third-party lists of Adzuna API countries; not confirmed in Adzuna's docs."}
+  - {name: eFinancialCareers Singapore, url: "https://www.efinancialcareers.sg", fields: [finance, software, data], access: browser, notes: "Terms not checked."}
+  - {name: Tech in Asia Jobs, url: "https://www.techinasia.com/jobs", fields: [software, product, data, marketing], access: browser, notes: ""}
+  - {name: NodeFlair, url: "https://nodeflair.com", fields: [software, data, product], access: manual, notes: "Blocks automated requests."}
+  - {name: Glints, url: "https://glints.com/sg", fields: [any], access: manual, notes: "Blocks automated requests."}
+  - {name: Jobstreet, url: "https://sg.jobstreet.com", fields: [any], access: manual, notes: "SEEK-owned; browse by hand."}
+  - {name: Indeed Singapore, url: "https://sg.indeed.com", search_url: "https://sg.indeed.com/jobs?q={title}&l={place}", fields: [any], access: manual, notes: "Terms bar automated access."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

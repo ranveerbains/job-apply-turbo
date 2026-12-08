@@ -1,0 +1,39 @@
+field: finance
+name: Finance, accounting and banking
+detect: [accountant, accounting, finance analyst, financial analyst, fp&a, audit, tax, treasury, controller, bookkeeper, investment, banking, acca, cima, cpa, cfa, chartered accountant]
+industries: [finance, fintech, payments, trading, enterprise]
+setup_questions:
+  - id: skills.finance_qualifications
+    ask: Which professional qualifications do you hold, which are in progress, and which exams or levels have you passed (for example ACCA, CIMA, CPA, CA, CFA)?
+    why: Finance forms ask for exact status; "part-qualified" and "qualified" are not the same claim.
+    save: facts
+    type: text
+    required: true
+    batch: skills.review
+    propose: Read qualification lines from the CV and propose an exact status for each, and a never-claim entry for any in progress.
+  - id: skills.finance_systems
+    ask: Which finance systems and tools have you used (ERP, consolidation, spreadsheets, BI), and at what level?
+    why: Roles often screen on named systems.
+    save: facts
+    type: text
+    required: false
+    batch: skills.review
+  - id: forms.finance_regulated
+    ask: Have you held a regulated role or licence, or been refused one? Anything a regulator's register shows about you?
+    why: Regulated employers check registers and ask fit-and-proper questions.
+    save: answers:questions.regulated
+    type: text
+    required: false
+    batch: forms.declarations
+documents:
+  - "State qualification status precisely (exams passed, expected completion)."
+  - "Name systems and the size of what you handled (entities, ledgers, budgets) only with real figures."
+  - "Big employers often use long online forms; complete optional sections."
+job_boards:
+  - {name: eFinancialCareers, url: "https://www.efinancialcareers.com", fields: [finance], countries: [GB, US, SG, HK, any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: ACCA Careers, url: "https://jobs.accaglobal.com", fields: [finance], countries: [any], access: manual, notes: "Terms allow personal use only (checked 2026-12-08); browse by hand."}
+  - {name: ICAEW Jobs, url: "https://jobs.icaew.com", fields: [finance], countries: [GB], access: manual, notes: "Aimed at members. Terms (10.11.2) ban copying listings by automated means; browse by hand."}
+  - {name: CFA Institute Career Center, url: "https://careers.cfainstitute.org", fields: [finance], countries: [any], access: browser, notes: ""}
+scout_briefs:
+  - "Find the professional body job board for the user's qualification in each target country and state if it is members-only."
+  - "Find banks, insurers, asset managers and finance teams of large employers in the target cities that post on public ATS boards or Workday sites; check with ./jk probe."

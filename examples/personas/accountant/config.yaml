@@ -1,0 +1,29 @@
+version: 1
+person:
+  first_name: Tom
+  last_name: Whitfield
+  email: tom.whitfield@example.com
+  phone: "+44 7700 900418"
+  address: {line1: "", city: London, region: "", postcode: "", country: "GB"}
+tracks:
+  - {id: management, name: Management accounting, titles: [Management Accountant, Finance Analyst, Financial Analyst, FP&A Analyst]}
+targets:
+  fields: [finance]
+  seniority_exclude: [Senior, Head, Director, Chief, Controller]
+  max_years_required: 3
+  employment_types: [full_time, contract]
+  locations:
+    - {country: "GB", places: [London, Reading], remote: false}
+  exclude_companies: [Harbourside Logistics]
+work_rights:
+  "GB": {authorised: true, needs_sponsorship: false, status: British citizen}
+availability: {notice_weeks: 4, earliest_start: null, office_days_ok: 3, travel_ok: true, shifts_ok: false}
+sources:
+  industries: [fintech, saas, finance]
+documents: {paper: A4, spelling: en-GB}
+salary:
+  below_band: skip
+  markets:
+    "GB": {currency: GBP, period: year, expected: 46000, floor: 40000}
+run: {submit: never, default_count: 5, parallel: 4}
+guard: {never_claim: [CIMA qualified, SAP implementation lead], confidential: []}

@@ -1,0 +1,40 @@
+country: "NL"
+name: Netherlands
+match: [netherlands, nederland, holland, amsterdam, rotterdam, the hague, den haag, utrecht, eindhoven, groningen, leiden, delft]
+remote_regions: [emea, europe, eu, eea, benelux]   # wider regions a remote job may name that include this country
+currency: EUR
+salary_period: month
+paper: A4
+spelling: en-GB
+cv_conventions:
+  - "One to two pages; a photo is optional. A short motivation letter is expected."
+  - "Dutch postings often quote gross monthly pay, before the 8 percent holiday allowance."
+  - "Only employers registered as recognised sponsors with the IND can sponsor a highly skilled migrant permit."
+work_rights_question: "Do you have the right to work in the Netherlands (EU/EEA citizen or a valid residence permit)?"
+eligibility_phrases:
+  - "must have the right to work in the netherlands"
+  - "a valid eu work permit is required"
+  - "eu/eea citizens only"
+  - "we are not a recognised sponsor"
+  - "we are unable to sponsor"
+  - "we cannot offer visa sponsorship"
+  - "no visa sponsorship"
+linkedin_geo_id: "102890719"
+setup_questions:
+  - id: salary.nl_holiday
+    ask: When a Dutch form asks for salary, should figures be gross per month without holiday allowance, or per year including it?
+    why: The two differ by roughly 8 percent plus a 12-to-13 month factor.
+    save: rules
+    type: choice
+    options: [gross per month, gross per year including holiday allowance]
+    default: gross per month
+    required: false
+job_boards:
+  - {name: Werken voor Nederland, url: "https://www.werkenvoornederland.nl", fields: [public-sector-nonprofit], access: browser, notes: "Central government."}
+  - {name: werk.nl, url: "https://www.werk.nl", fields: [any], access: manual, notes: "UWV; search sits behind a login."}
+  - {name: Adzuna, url: "https://www.adzuna.nl", fields: [any], access: api, adapter: adzuna, notes: "Free key at https://developer.adzuna.com."}
+  - {name: IND recognised sponsors register, url: "https://ind.nl/en/public-register-recognised-sponsors", fields: [any], access: browser, notes: "Not a job board: check whether an employer can sponsor."}
+  - {name: Undutchables, url: "https://undutchables.nl", fields: [any], access: browser, notes: "Recruitment agency for international candidates."}
+  - {name: Nationale Vacaturebank, url: "https://www.nationalevacaturebank.nl", fields: [any], access: manual, notes: "Blocks automated requests."}
+  - {name: YoungCapital, url: "https://www.youngcapital.nl", fields: [any], access: manual, notes: "Students and starters; blocks automated requests."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

@@ -1,0 +1,101 @@
+{
+ "total": 3,
+ "results": [
+  {
+   "uuid": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "title": "Staff Nurse",
+   "metadata": {
+    "jobPostId": "MCF-1",
+    "newPostingDate": "2026-12-07",
+    "isHideSalary": false,
+    "isHideHiringEmployerName": false,
+    "jobDetailsUrl": "https://www.mycareersfuture.gov.sg/job/healthcare/staff-nurse-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   "address": {
+    "isOverseas": false,
+    "overseasCountry": null,
+    "districts": [
+     {
+      "id": 1,
+      "location": "D01 Cecil, Marina"
+     }
+    ]
+   },
+   "hiringCompany": null,
+   "postedCompany": {
+    "uen": "000000000X",
+    "name": "HARBOURVIEW CARE PTE LTD"
+   },
+   "salary": {
+    "minimum": 3500,
+    "maximum": 4200,
+    "type": {
+     "salaryType": "Monthly"
+    }
+   },
+   "employmentTypes": [
+    {
+     "id": 8,
+     "employmentType": "Permanent"
+    },
+    {
+     "id": 9,
+     "employmentType": "Full Time"
+    }
+   ],
+   "flexibleWorkArrangements": [],
+   "status": {
+    "id": "102",
+    "jobStatus": "Open"
+   }
+  },
+  {
+   "uuid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "title": "Enrolled Nurse",
+   "metadata": {
+    "jobPostId": "MCF-1",
+    "newPostingDate": "2026-12-06",
+    "isHideSalary": false,
+    "isHideHiringEmployerName": false,
+    "jobDetailsUrl": "https://www.mycareersfuture.gov.sg/job/healthcare/enrolled-nurse-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+   },
+   "address": {
+    "isOverseas": false,
+    "overseasCountry": null,
+    "districts": [
+     {
+      "id": 1,
+      "location": "D01 Cecil, Marina"
+     }
+    ]
+   },
+   "hiringCompany": null,
+   "postedCompany": {
+    "uen": "000000000X",
+    "name": "FERNHILL HEALTH PTE LTD"
+   },
+   "salary": {
+    "minimum": 3500,
+    "maximum": 4200,
+    "type": {
+     "salaryType": "Monthly"
+    }
+   },
+   "employmentTypes": [
+    {
+     "id": 8,
+     "employmentType": "Permanent"
+    },
+    {
+     "id": 9,
+     "employmentType": "Full Time"
+    }
+   ],
+   "flexibleWorkArrangements": [],
+   "status": {
+    "id": "102",
+    "jobStatus": "Open"
+   }
+  }
+ ]
+}

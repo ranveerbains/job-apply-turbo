@@ -1,0 +1,228 @@
+"""jk run: the apply run.
+
+    run start --count N [--parallel P] [--desk away|desk]
+    run status
+    run next [--n K]      claim the next K jobs: no two claims share a company or a serial portal
+    run release ID        back to the backlog, only if it is still claimed
+    run end               release every open claim and close the run
+
+Claims are made while both state/run.json and the tracker are locked, so two
+agents asking at once never get the same job, company or portal lane.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+
+from .. import runstate
+from ..cli import emit
+from ..config import MAX_PARALLEL, load_config
+from ..errors import CheckFailed, ConfigError, EXIT_FAIL
+from ..queueing import Context, rank, screen
+from ..tracker import Tracker
+
+ACTIVE = ("claimed", "submitting")   # statuses that occupy a working lane
+
+
+def _split_claims(claims: dict, rows: list) -> tuple:
+    """(ids still being worked on, ids prepared and waiting for the user)."""
+    status = {r["id"]: r["status"] for r in rows}
+    active = [i for i in claims if status.get(i) in ACTIVE]
+    waiting = [i for i in claims if status.get(i) == "ready"]
+    return active, waiting
+
+
+def _remaining(run: dict, active: list, waiting: list) -> int:
+    done = len(run.get("submitted") or [])
+    if run.get("submit_mode") != "auto":   # in ask/never a prepared job is a finished one
+        done += len(waiting)
+    return max(0, int(run["count"]) - done - len(active))
+
+
+def _now() -> str:
+    return dt.datetime.now().isoformat(timespec="seconds")
+
+
+def _start(args, ws, cfg):
+    count = args.count if args.count is not None else cfg.get("run.default_count")
+    parallel = args.parallel if args.parallel is not None else cfg.get("run.parallel")
+    if not isinstance(count, int) or count < 1:
+        raise ConfigError("--count must be a whole number of 1 or more")
+    if not isinstance(parallel, int) or not 1 <= parallel <= MAX_PARALLEL:
+        raise ConfigError(f"--parallel must be a whole number from 1 to {MAX_PARALLEL}")
+    current = runstate.active(ws)
+    if current and not args.replace:
+        raise CheckFailed(f"run {current['id']} is still active ({len(current.get('claims') or {})} claims). "
+                          "End it with ./jk run end, or pass --replace")
+    if current:
+        _end(ws)
+    mode = cfg.get("run.submit")
+    no_browser = cfg.get("run.browser") == "none"
+    if no_browser:
+        mode = "never"          # nothing can be submitted, so a prepared (ready) job is a finished one
+    run = runstate.start(ws, count=count, parallel=parallel, desk=args.desk, submit_mode=mode,
+                         practice=bool(args.practice))
+    text = (f"run {run['id']} started: up to {count} applications, {parallel} at a time, desk={args.desk}, "
+            f"submit={run['submit_mode']}")
+    if args.practice:
+        text += "\npractice run: only practice jobs (./jk practice seed) are claimed; real jobs are never touched."
+    if no_browser:
+        text += "\nrun.browser is none: prepare documents only, record each job ready; the user applies."
+    elif run["submit_mode"] == "never":
+        text += "\nrun.submit is never: prepare documents, fill forms, record each job ready; the user submits."
+    return run, text
+
+
+def _status(ws):
+    run = runstate.load(ws)
+    if not run:
+        return {"active": False}, "no run yet. Start one with ./jk run start --count N"
+    live = runstate.active(ws) is not None
+    claims = run.get("claims") or {}
+    active, waiting = _split_claims(claims, Tracker(ws).rows())
+    remaining = _remaining(run, active, waiting)
+    data = dict(run, active=live, remaining=remaining, working=active, waiting=waiting)
+    text = (f"run {run['id']} {'active' if live else 'ended or expired'}: {len(run.get('submitted') or [])} of "
+            f"{run['count']} submitted, {len(active)} in progress, {len(waiting)} waiting for you, {remaining} left; "
+            f"parallel {run['parallel']}, "
+            f"desk={run['desk']}, submit={run['submit_mode']}")
+    for job_id, claim in claims.items():
+        text += f"\n  {job_id} claimed {claim.get('at', '')} lanes {' '.join(claim.get('lane_keys') or [])}"
+    return data, text
+
+
+def _next(args, ws, cfg):
+    if not runstate.active(ws):
+        raise CheckFailed("no active run. Start one with ./jk run start --count N")
+    claimed, passed = [], []
+    with runstate.edit(ws) as run:
+        claims = run.setdefault("claims", {})
+        with Tracker(ws).edit() as editor:
+            rows = editor.rows
+            active, waiting = _split_claims(claims, rows)
+            by_count = _remaining(run, active, waiting)
+            by_lanes = int(run["parallel"]) - len(active)
+            want = min(args.n, by_count, by_lanes)
+            if want <= 0:
+                reason = "the run's count is used up" if by_count <= 0 else "every lane is busy"
+                return {"claimed": [], "passed": [], "reason": reason}, f"nothing claimed: {reason}"
+            # Jobs already prepared for the user are picked up again only when they can act on them.
+            retry_ready = run.get("desk") == "desk" and run.get("submit_mode") != "never"
+            statuses = ("backlog", "ready") if retry_ready else ("backlog",)
+            ctx = Context(ws, cfg, rows, run)
+            # A practice run works only on practice jobs, and a real run never on them.
+            pool = [r for r in rows if runstate.is_practice_row(r) == bool(run.get("practice"))]
+            shown, hidden = rank(ctx, pool, desk=run.get("desk"), statuses=statuses)
+            # A waiting job frees its login portal but still holds its company.
+            busy = {k for i, c in claims.items() for k in c.get("lane_keys") or []
+                    if i in active or (i in waiting and k.startswith("company:"))}
+            for entry in shown:
+                if len(claimed) >= want:
+                    break
+                row = entry["row"]
+                keys = entry["lane_keys"]
+                if busy & set(keys):
+                    passed.append({"id": row["id"], "why": "lane busy: " + ", ".join(sorted(busy & set(keys)))})
+                    continue
+                result = screen(ctx, row, rows, run, desk=run.get("desk"))
+                if result["result"] != 0:
+                    why = "; ".join(f"{c['check']}: {c['detail']}" for c in result["checks"] if c["level"] in ("block", "ask"))
+                    passed.append({"id": row["id"], "why": ("needs you: " if result["result"] == 4 else "blocked: ") + why})
+                    continue
+                editor.set_status(row["id"], "claimed")
+                claims[row["id"]] = {"lane_keys": keys, "at": _now()}
+                busy |= set(keys)
+                claimed.append({"id": row["id"], "company": row["company"], "role": row["role"],
+                                "folder": row.get("folder", ""), "apply_url": row.get("apply_url", ""),
+                                "portal": entry["portal"].get("status"), "playbook": entry["portal"].get("playbook", ""),
+                                "lane_keys": keys})
+            passed += [{"id": e["row"]["id"], "why": e["hidden"]} for e in hidden]
+    lines = [f"claimed {len(claimed)}:"] + [f"  {c['id']} {c['company']} | {c['role']} ({c['portal']}) {c['folder']}"
+                                           for c in claimed]
+    if passed:
+        lines.append(f"passed over {len(passed)}:")
+        lines += [f"  {p['id']}: {p['why']}" for p in passed[:20]]
+    return {"claimed": claimed, "passed": passed}, "\n".join(lines)
+
+
+def _release_row(ws, job_id: str) -> bool:
+    with Tracker(ws).edit() as editor:
+        row = editor.get(job_id)
+        if row["status"] == "claimed":
+            editor.set_status(job_id, "backlog")
+            return True
+    return False
+
+
+def _release(ws, job_id: str):
+    job_id = job_id.upper()
+    run = runstate.load(ws)
+    if Tracker(ws).get(job_id)["status"] == "ready":
+        # A prepared job waiting for the user keeps its place: in ask and never modes it is one of
+        # the run's applications, and its company stays taken until the user acts on it.
+        return ({"id": job_id, "claim_removed": False, "status_reset": False, "kept": "ready"},
+                f"{job_id}: ready and waiting for the user, so it keeps its place in the run. "
+                f"To drop it, ./jk tracker status {job_id} backlog first")
+    if run and not run.get("ended_at"):
+        with runstate.edit(ws) as live:
+            had = live.setdefault("claims", {}).pop(job_id, None) is not None
+            back = _release_row(ws, job_id)
+    else:
+        had, back = False, _release_row(ws, job_id)
+    text = f"{job_id}: " + ("back in the backlog" if back else "not claimed in the tracker, status left as it is")
+    if not had:
+        text += " (it held no claim in the run)"
+    return {"id": job_id, "claim_removed": had, "status_reset": back}, text
+
+
+def _end(ws):
+    released = []
+    with runstate.edit(ws) as run:
+        for job_id in list((run.get("claims") or {}).keys()):
+            try:
+                if _release_row(ws, job_id):
+                    released.append(job_id)
+            except CheckFailed:
+                pass
+        run["claims"] = {}
+        run["ended_at"] = _now()
+        data = dict(run, released=released)
+    return data, f"run {data['id']} ended: {len(data.get('submitted') or [])} submitted" + (
+        f", released {', '.join(released)}" if released else "")
+
+
+def run(args, ws) -> int:
+    if args.action == "start":
+        cfg = load_config(ws)
+        data, text = _start(args, ws, cfg)
+    elif args.action == "status":
+        data, text = _status(ws)
+    elif args.action == "next":
+        if args.n < 1:
+            raise ConfigError("--n must be 1 or more")
+        data, text = _next(args, ws, load_config(ws))
+        emit(args, data, text)
+        return 0 if data["claimed"] else EXIT_FAIL
+    elif args.action == "release":
+        if not args.id:
+            raise ConfigError("give the job id to release")
+        data, text = _release(ws, args.id)
+    else:
+        data, text = _end(ws)
+    emit(args, data, text)
+    return 0
+
+
+def register(subparsers, common):
+    parser = subparsers.add_parser("run", parents=[common], help="start, claim from and end an apply run")
+    parser.add_argument("action", choices=["start", "status", "next", "release", "end"])
+    parser.add_argument("id", nargs="?", help="job id for release")
+    parser.add_argument("--count", type=int, help="applications this run may submit (default run.default_count)")
+    parser.add_argument("--parallel", type=int, help=f"agents at once, 1 to {MAX_PARALLEL} (default run.parallel)")
+    parser.add_argument("--desk", choices=["away", "desk"], default="away",
+                        help="desk: the user is present for portals that need them")
+    parser.add_argument("--replace", action="store_true", help="end the active run and start a new one")
+    parser.add_argument("--practice", action="store_true",
+                        help="with start: a practice run that claims only jobs from ./jk practice seed")
+    parser.add_argument("--n", type=int, default=1, help="jobs to claim with next")
+    parser.set_defaults(func=run)

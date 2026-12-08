@@ -1,0 +1,30 @@
+field: research
+name: Research and academia
+detect: [research, researcher, postdoc, postdoctoral, phd, research assistant, lecturer, scientist, laboratory, publication, grant]
+industries: [biotech, healthcare, education, ai]
+setup_questions:
+  - id: documents.research_record
+    ask: Confirm your publications, preprints, grants, talks and teaching, with links or identifiers (for example ORCID).
+    why: Academic applications list these in full, and every item must be real.
+    save: facts
+    type: confirm
+    required: true
+    batch: documents.facts
+  - id: essays.research_statement
+    ask: Do you have a research statement or teaching statement to adapt? Put it in uploads; Claude only adapts it, never invents research plans.
+    why: Many academic forms ask for these documents.
+    save: answers:essays.research_statement
+    type: text
+    required: false
+documents:
+  - "Academic CVs run longer than resumes; publications in a standard citation style."
+  - "Referees are usually required up front with contact details; ask before listing anyone."
+job_boards:
+  - {name: jobs.ac.uk, url: "https://www.jobs.ac.uk", fields: [research], countries: [GB], access: rss, adapter: rss, notes: "Feeds: https://www.jobs.ac.uk/feeds"}
+  - {name: EURAXESS, url: "https://euraxess.ec.europa.eu/jobs", fields: [research], countries: [DE, NL, IE, any], access: browser, notes: "Europe; no feed found."}
+  - {name: Nature Careers, url: "https://www.nature.com/naturecareers", fields: [research], countries: [any], access: browser, notes: ""}
+  - {name: THE Unijobs, url: "https://www.timeshighereducation.com/unijobs", fields: [research, education], countries: [any], access: browser, notes: ""}
+  - {name: Chronicle jobs, url: "https://jobs.chronicle.com", fields: [research, education], countries: [US], access: browser, notes: ""}
+  - {name: HigherEdJobs, url: "https://www.higheredjobs.com", fields: [research], countries: [US], access: browser, notes: ""}
+scout_briefs:
+  - "Find university and research institute vacancy pages in the target cities, and the national academic job boards of each target country."

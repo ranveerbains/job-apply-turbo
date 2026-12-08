@@ -1,0 +1,31 @@
+field: data
+name: Data, analytics and machine learning
+detect: [data analyst, data scientist, data engineer, analytics, machine learning, business intelligence, sql, tableau, power bi, statistics, quantitative analyst]
+industries: [data, ai, saas, fintech, finance, consumer, healthcare]
+setup_questions:
+  - id: skills.data_tools
+    ask: For SQL, Python or R, spreadsheets, BI tools, statistics and machine learning, what have you used on real data, at what level, and for how long?
+    why: Data roles screen hard on tools, and self-rating questions are common.
+    save: facts
+    type: text
+    required: true
+    batch: skills.review
+    propose: Read tools and methods from the CV and suggest a level for each.
+  - id: stories.data_impact
+    ask: Which analysis or model led to a decision or a change, and what was it?
+    why: Data hiring managers look for analysis that changed something, not dashboards alone.
+    save: stories
+    type: text
+    required: false
+    batch: stories.bank
+documents:
+  - "Name the decision or outcome each analysis drove, not only the tools."
+  - "Keep tools in a short grouped skills line; method words (regression, A/B testing) only when used for real."
+  - "A portfolio of notebooks or dashboards helps only if it is current and uses public or synthetic data."
+job_boards:
+  - {name: aijobs.net, url: "https://aijobs.net", fields: [data, software], countries: [any], access: browser, notes: "AI, ML and data roles; run by foorilla. Terms not checked."}
+  - {name: Built In, url: "https://builtin.com/jobs", fields: [data], countries: [US], access: browser, notes: "Has data and analytics categories."}
+  - {name: Welcome to the Jungle, url: "https://www.welcometothejungle.com", fields: [data], countries: [GB, US, any], access: browser, notes: ""}
+scout_briefs:
+  - "Find employers in the target cities hiring data and analytics roles at the user's level through public ATS boards; check with ./jk probe."
+  - "Look for government statistics offices and health or research data teams in the target countries that post on their own sites."

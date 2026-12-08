@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>Job search dashboard</title>
+<style>
+  :root { --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e3e8; --bg: #fafafa; --card: #ffffff; --accent: #2f5d8a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #ececf0; --muted: #a0a0a8; --line: #33333a; --bg: #16161a; --card: #1f1f24; --accent: #7fa8d6; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; font: 14px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+         color: var(--ink); background: var(--bg); }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 28px 0 10px; }
+  .muted { color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .tile .n { font-size: 26px; font-weight: 600; }
+  .tile .l { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .bar { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+  .bar .label { width: 110px; color: var(--muted); }
+  .bar .fill { height: 14px; background: var(--accent); border-radius: 3px; min-width: 2px; }
+  .bar .count { font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<h1>Job search dashboard</h1>
+<div class="muted">Generated $generated from the tracker. $total jobs tracked.</div>
+<div class="tiles">$tiles</div>
+<h2>Status</h2>
+<div>$status_bars</div>
+<h2>Applications per week (last 12 weeks)</h2>
+<div>$weekly_bars</div>
+<h2>Sources</h2>
+$sources_table
+<h2>Recent applications</h2>
+$applied_table
+<h2>Top of the backlog</h2>
+$backlog_table
+<h2>Boards you browse yourself</h2>
+$manual_links
+</body>
+</html>

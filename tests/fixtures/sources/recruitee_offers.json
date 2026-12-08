@@ -1,0 +1,37 @@
+{
+ "offers": [
+  {
+   "id": 3001,
+   "slug": "junior-bookkeeper",
+   "title": "Junior Bookkeeper",
+   "company_name": "Larkspur Accounting",
+   "careers_url": "https://larkspur.recruitee.com/o/junior-bookkeeper",
+   "careers_apply_url": "https://larkspur.recruitee.com/o/junior-bookkeeper/c/new",
+   "published_at": "2026-12-03 13:26:40 UTC",
+   "created_at": "2026-12-03 12:00:00 UTC",
+   "location": "Utrecht, Utrecht, Netherlands",
+   "country_code": "NL",
+   "remote": false,
+   "hybrid": true,
+   "on_site": false,
+   "locations": [
+    {
+     "id": 1,
+     "name": "Utrecht",
+     "city": "Utrecht",
+     "country": "Netherlands",
+     "country_code": "NL"
+    }
+   ],
+   "employment_type_code": "fulltime_fixed_term",
+   "salary": {
+    "min": "2800",
+    "max": "3200",
+    "period": "month",
+    "currency": "EUR"
+   },
+   "description": "<p>Larkspur keeps books for bakeries.</p>",
+   "requirements": "<ul><li>MBO 4 in finance</li></ul>"
+  }
+ ]
+}

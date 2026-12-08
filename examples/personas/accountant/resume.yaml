@@ -1,0 +1,45 @@
+sections:
+  - id: experience
+    title: Experience
+    type: entries
+    entries:
+      - id: harbourside
+        title: Assistant Management Accountant
+        org: Harbourside Logistics
+        location: London
+        start: "2024-03"
+        end: present
+        bullets:
+          - {id: hl_close, text: "Own month-end journals and accruals for two entities, closing in 5 working days."}
+          - {id: hl_pack, text: "Rebuilt the monthly cost pack in Excel so budget holders get it two days earlier."}
+          - {id: hl_var, text: "Present variance commentary to the operations managers each month."}
+      - id: pennyworth
+        title: Accounts Assistant
+        org: Pennyworth and Gale
+        location: Reading
+        start: "2022-09"
+        end: "2024-02"
+        bullets:
+          - {id: pg_ledger, text: "Ran purchase ledger and bank reconciliations for 15 small business clients."}
+          - {id: pg_vat, text: "Prepared quarterly VAT returns for manager review."}
+  - id: qualifications
+    title: Qualifications
+    type: list
+    items:
+      - {id: cima, text: "CIMA, Management Level in progress"}
+      - {id: aat, text: "AAT Level 4 Diploma"}
+  - id: education
+    title: Education
+    type: entries
+    entries:
+      - {id: bsc, title: BSc Accounting and Finance, org: Thames Valley College, location: Reading, start: "2019-09", end: "2022-06", bullets: []}
+  - id: skills
+    title: Skills
+    type: skills
+    groups:
+      - {label: Systems, items: [Excel, Xero, Sage 200, Power BI]}
+tracks:
+  management:
+    headline: Management accountant, part-qualified CIMA
+    summary: ["Assistant management accountant with month-end ownership and four years in finance teams."]
+    section_order: [experience, qualifications, skills, education]

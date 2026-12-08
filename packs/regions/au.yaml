@@ -1,0 +1,45 @@
+country: "AU"
+name: Australia
+match: [australia, sydney, melbourne, brisbane, perth, adelaide, canberra, hobart, darwin, gold coast, newcastle, nsw, vic, qld, act]
+remote_regions: [apac, asia pacific, anz, oceania]   # wider regions a remote job may name that include this country
+currency: AUD
+salary_period: year
+paper: A4
+spelling: en-AU
+cv_conventions:
+  - "Called a resume or CV. Two to three pages is normal."
+  - "No photo or date of birth. Referees are often listed or 'available on request'."
+  - "Pay is often quoted plus superannuation; say whether a figure includes super."
+  - "Government roles often ask for a statement against selection criteria."
+work_rights_question: "Do you have full working rights in Australia? Are you an Australian citizen or permanent resident?"
+eligibility_phrases:
+  - "must have full australian working rights"
+  - "must have full working rights in australia"
+  - "australian citizens or permanent residents only"
+  - "australian citizenship is required"
+  - "must be an australian citizen"
+  - "we are unable to sponsor"
+  - "sponsorship is not available"
+  - "no visa sponsorship"
+  - "must be able to obtain a baseline security clearance"
+linkedin_geo_id: "101452733"
+setup_questions:
+  - id: salary.au_super
+    ask: Should salary figures you give in Australia include superannuation, or be base plus super?
+    why: The same number means different pay depending on super.
+    save: rules
+    type: choice
+    options: [base plus super, including super]
+    default: base plus super
+    required: false
+job_boards:
+  - {name: APSjobs, url: "https://www.apsjobs.gov.au", fields: [public-sector-nonprofit, any], access: browser, notes: "Federal government."}
+  - {name: I work for NSW, url: "https://iworkfor.nsw.gov.au", fields: [public-sector-nonprofit, any], access: browser, notes: "NSW government."}
+  - {name: Careers Vic, url: "https://www.careers.vic.gov.au", fields: [public-sector-nonprofit, any], access: browser, notes: "Victorian government."}
+  - {name: SmartJobs, url: "https://smartjobs.qld.gov.au", fields: [public-sector-nonprofit, healthcare, any], access: browser, notes: "Queensland government."}
+  - {name: Adzuna, url: "https://www.adzuna.com.au", fields: [any], access: api, adapter: adzuna, notes: "Free key at https://developer.adzuna.com."}
+  - {name: EthicalJobs, url: "https://www.ethicaljobs.com.au", fields: [public-sector-nonprofit], access: browser, notes: ""}
+  - {name: SEEK, url: "https://www.seek.com.au", fields: [any], access: manual, notes: "Terms bar robots and scraping. Also hosts SEEK Grad (formerly GradConnection)."}
+  - {name: Jora, url: "https://au.jora.com", fields: [any], access: manual, notes: "SEEK-owned; browse by hand."}
+  - {name: Indeed Australia, url: "https://au.indeed.com", search_url: "https://au.indeed.com/jobs?q={title}&l={place}", fields: [any], access: manual, notes: "Terms bar automated access."}
+  - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}
