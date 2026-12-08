@@ -566,6 +566,19 @@ stages:
         default: ask
         required: false
         batch: forms.declarations
+      - id: forms.no_ai_requests
+        ask: >-
+          Some employers write "please do not use AI". What should happen then:
+          continue and write and submit as usual, ask you first so you can write it
+          yourself, or skip the job? A box where you declare you did not use AI is
+          left for you to tick, unless you wrote that text yourself and say so.
+        why: Some employers reject applications they think were AI-written, so this is your call.
+        save: config:forms.no_ai_requests
+        type: choice
+        options: [continue, ask, skip]
+        default: continue
+        required: true
+        batch: forms.declarations
       - id: forms.demographic_answers
         ask: >-
           Give the answer for each category you are comfortable sharing; any you leave

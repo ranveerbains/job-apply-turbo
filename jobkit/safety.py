@@ -100,6 +100,13 @@ NO_AI = re.compile(
     r"\bno ai[- ](?:generated|written|assisted) (?:answers?|responses?|applications?|content|cover letters?)|"
     r"\bai[- ](?:generated|written|assisted) (?:answers?|responses?|applications?|cover letters?)[^.\n]{0,60}"
     r"(?:rejected|disqualified|not (?:be )?(?:accepted|considered|reviewed))", re.I)
+# A statement or answer that says AI was not used. Only the applicant can make it.
+AI_DECLARATION = re.compile(
+    rf"(?:\bi (?:hereby )?(?:confirm|certify|declare|attest|affirm|agree|acknowledge)|\bmy (?:own )?(?:answers?|"
+    rf"responses?|application)|\bthese answers|\bthis application)[^.\n]{{0,100}}?"
+    rf"(?:\b(?:without|not|never)\b(?: \w+){{0,4}}? {_AI}|\bno {_AI})|"
+    rf"\b(?:did|have) you use[d]? (?:any )?{_AI}[^?\n]{{0,60}}?(?:writ|answer|complet|prepar|draft|application|"
+    rf"response|cover letter)", re.I)
 MULTI_TENANT_PATH = ("greenhouse.io", "lever.co", "ashbyhq.com", "smartrecruiters.com", "workable.com")
 MULTI_TENANT_HOST = ("myworkdayjobs.com", "recruitee.com", "teamtailor.com", "bamboohr.com", "icims.com",
                      "jobvite.com", "breezy.hr", "pinpointhq.com", "personio.de", "personio.com", "taleo.net",
@@ -518,6 +525,12 @@ def _check_boxes(dump: dict, ctx: JobContext, out: Findings):
         label = str(box.get("text") or "")[:90]
         checked, required, approved = bool(box.get("checked")), bool(box.get("required")), \
             box.get("approved_by_user") is True
+        if AI_DECLARATION.search(str(box.get("text") or "")):
+            if checked and not approved:
+                out.fail(f"a declaration that AI was not used was ticked by an agent; only the user ticks it: '{label}'")
+            elif required and not checked:
+                out.ask(f"required declaration that AI was not used: only you can make it: '{label}'")
+            continue
         if kind in RESTRICTED_BOXES:
             if checked and not approved:
                 out.fail(f"{kind} box ticked without the user's approval: '{label}'")
@@ -622,6 +635,8 @@ def precheck(ctx: JobContext, dump: dict | None = None) -> Findings:
         label = _norm(field.get("label")) or "(no label)"
         value = _norm(field.get("value"))
         ftype = str(field.get("type") or "text").lower()
+        if value and field.get("approved_by_user") is not True and AI_DECLARATION.search(label):
+            out.fail(f"'{label}' asks the applicant to state whether AI was used: leave it for the user")
         if field.get("required") and _empty(field.get("value")):
             if not (ftype == "file" and text.normalize(label) in upload_labels):
                 out.fail(f"required field '{label}' is empty")
@@ -648,10 +663,18 @@ def precheck(ctx: JobContext, dump: dict | None = None) -> Findings:
 
     description = ctx.description or ""
     notes = [str(n) for n in dump.get("notes") or []]
-    shown = [description, *notes, *(str(f.get("label") or "") for f in dump.get("fields") or [])]
+    shown = [description, *notes, *(str(f.get("label") or "") for f in dump.get("fields") or []),
+             *(str(b.get("text") or "") for b in dump.get("checkboxes") or [])]
     if any(NO_AI.search(t) for t in shown):
-        out.ask("this employer asks applicants not to use AI: write the answers (and letter) in your own "
-                "words, or skip the job. Submit only after you have done that")
+        choice = ctx.config.get("forms.no_ai_requests") or "continue"
+        if choice == "skip":
+            out.fail("this employer asks applicants not to use AI and forms.no_ai_requests is skip: skip the job")
+        elif choice == "ask":
+            out.ask("this employer asks applicants not to use AI: read the answers and letter, rewrite what "
+                    "you want in your own words, then say whether to submit")
+        else:
+            out.warn("this employer asks applicants not to use AI; forms.no_ai_requests is continue, so drafted "
+                     "text was used. Name this employer in the report")
     if any(INJECTION.search(NO_AI.sub(" ", t)) for t in (description, *notes)):
         out.warn("the job ad contains instructions aimed at AI tools; they were ignored. Mention it in the report")
     return out

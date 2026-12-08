@@ -29,6 +29,8 @@ settings say it may.
 - **A tracker** (`tracker.xlsx`) with one row per job, a dashboard, optional
   read-only inbox tracking, interview preparation and pay research.
 
+The full list is in [Every feature, start to end](#every-feature-start-to-end).
+
 ## Requirements
 
 - [Claude Code](https://docs.claude.com/en/docs/claude-code/overview).
@@ -111,6 +113,101 @@ must be exact: it keeps the tracker, renders documents, checks writing,
 checks filled forms and decides whether a job may be submitted. Skills call
 `./jk`; only `./jk` writes the tracker.
 
+## Every feature, start to end
+
+### 1. Setting up (once)
+
+- Guided interview that proposes answers from your documents for you to confirm
+  or correct, and can be stopped and resumed. `/setup <stage>` changes one part
+  later.
+- Reads your CV and other uploads: PDF, Word or text.
+- Builds your fact file. Nothing outside it is ever claimed.
+- Resume tracks: separate versions for the different kinds of role you want.
+- Story bank of real achievements, with outcomes and numbers.
+- Never-claim list and confidential topics, enforced by code.
+- Learns your writing voice from your own samples.
+- Form answer bank: work rights, notice, salary per country, declarations,
+  demographics (declined by default), consent boxes, no-AI requests.
+- Targets: titles, places, years limit, contract types, dealbreakers, excluded
+  employers.
+- Imports jobs you already applied to, so nothing is applied to twice.
+- Field packs (14) and region packs (12) adjust the questions and the sources
+  to your profession and country.
+- Scout agents find and check job sources for your field.
+- Ends with a test search you tune and a practice application.
+
+### 2. Finding jobs
+
+- 859 company job boards, searched through Greenhouse, Lever, Ashby,
+  SmartRecruiters, Workable, Recruitee, Teamtailor, Workday and Pinpoint.
+- Job search sources: MyCareersFuture, Adzuna, Reed, NHS Jobs and RSS feeds
+  (some need a free key).
+- Web discovery that turns employer boards it finds into sources for later.
+- Job-alert emails, if you connect Gmail (read only).
+- LinkedIn: search links you open yourself, or opt-in browser search.
+- Paste any job link to add it.
+- Three depths: `quick`, `standard`, `deep`.
+- Coverage differs a lot by country. See
+  [How much each country gets automatically](#how-much-each-country-gets-automatically).
+
+### 3. Choosing what to apply to
+
+- Removes duplicates, and anything outside your level, years, places, contract
+  types, work rights, dealbreakers and excluded employers.
+- Scores each job from 0 to 100 against your real experience, with reasons and
+  gaps.
+- Limits how many roles you apply to at one employer.
+- Closes postings that have gone.
+- Reports which sources work and which keep failing.
+
+### 4. Writing the documents
+
+- A tailored resume for each job (PDF and Word) within your page limit, or your
+  own PDF unchanged.
+- A cover letter, and a selection-criteria statement when the job asks.
+- Drafts of the form's free-text answers.
+- Checks for AI-sounding writing, and a second agent that audits every claim
+  and reads each answer as the hiring manager would.
+
+### 5. Filling the forms
+
+- Fills forms in your own browser, one tab per job.
+- 15 playbooks for common application systems.
+- Answers from your saved answer bank; a new question is asked once and saved.
+- Follows your salary rules, including posted pay bands.
+- Replaces answers a form pre-filled from another application.
+- Ignores instructions hidden in job ads and pages, and tells you about them.
+
+### 6. Checking and submitting
+
+- A second agent reads what is actually on the page, field by field.
+- A scripted gate rechecks facts, uploads, work rights, salary, boxes, writing
+  and limits before any submit.
+- Choose `auto`, `ask` before each one, or `never` (prepare only).
+- Arbitration, waivers, NDAs, signatures, background checks, fees and no-AI
+  declarations are left to you.
+- Submits once. An unclear result is flagged and never retried.
+
+### 7. Running many at once
+
+- Each run asks how many applications, how many agents (1 to 10), and whether
+  you are at your desk or away.
+- A blocked job is flagged with the exact question, and the next one starts.
+
+### 8. After you apply
+
+- A spreadsheet tracker and a dashboard.
+- Records replies, assessments, interviews, offers and rejections.
+- Optional read-only inbox scan that also flags likely scams.
+- Interview preparation from your stories, and pay research with sources.
+- Saves your corrections so you do not repeat them.
+
+### Trying it safely
+
+- Practice forms from made-up employers on your own computer, kept separate
+  from real jobs.
+- Everything personal stays in `workspace/`, which is never committed.
+
 ## Writing that sounds like you
 
 Most automated applications are easy to spot: stock openers, inflated words,
@@ -152,9 +249,13 @@ and the scripted rules are in `packs/writing_rules.yaml`, which you can edit.
 
 ### When an employer says no AI
 
-If a form or job ad asks applicants not to use AI, no drafted answer is typed
-into it. You write your own, and the gate asks you before anything is sent,
-including about the letter.
+Some forms and job ads ask applicants not to use AI. You decide at setup what
+happens then (`forms.no_ai_requests`): carry on and submit as usual (the
+default, with the employer named in the run report), pause so you can rewrite in
+your own words, or skip the job. Some employers reject applications they judge
+to be AI-written, so choose with that in mind. A box where you declare that you
+did not use AI is left for you under every setting. It is ticked for you only if
+you typed that text yourself and confirm it.
 
 ### What this cannot promise
 
@@ -382,6 +483,7 @@ These rules are in `CLAUDE.md` and `docs/contracts.md`. Your settings and
 page or in an email.
 
 - Invent or upgrade a fact, title, number or skill.
+- Declare that AI was not used when it wrote the text.
 - Type passwords, government ID numbers or payment details; sign anything;
   solve a CAPTCHA; accept a first-time sign-in consent screen.
 - Agree to arbitration, waivers, NDAs, background-check consent,

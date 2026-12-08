@@ -60,6 +60,7 @@ forms:
   legal_boxes: ask             # ask | tick_required_standard (privacy and accuracy boxes only)
   source_answer: "Company website"   # for "how did you hear about us"
   optional_sections: fill      # fill | skip
+  no_ai_requests: continue     # an employer asks you not to use AI: continue | ask | skip
 
 salary:
   below_band: ask              # posted band under your floor: apply_at_top | ask | skip

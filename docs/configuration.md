@@ -148,6 +148,7 @@ Employers you add with `./jk probe "<name>" --add` go to
 | `legal_boxes` | `ask` | `ask`, or `tick_required_standard` to tick required privacy and accuracy boxes without asking. Arbitration, NDA, background-check, signature and fee boxes are never ticked for you either way |
 | `source_answer` | `"Company website"` | Default for "how did you hear about us" when the real source is not an option |
 | `optional_sections` | `fill` | `fill` completes optional education, work history and language sections from your resume; `skip` leaves them |
+| `no_ai_requests` | `continue` | When an employer asks applicants not to use AI. `continue` writes and submits as usual and names the employer in the report; `ask` pauses for you to read and rewrite; `skip` drops the job. A box declaring that you did not use AI is left for you, whatever this says; it is ticked for you only if you wrote that text yourself and confirm it |
 
 ### salary
 

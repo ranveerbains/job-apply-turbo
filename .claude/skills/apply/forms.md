@@ -22,7 +22,7 @@ answer is a `NEEDS-ANSWER` line, never a guess.
 A key missing from `config.yaml` has its default: `forms.demographics: decline`,
 `forms.marketing_consent: false`, `forms.legal_boxes: ask`,
 `forms.source_answer: Company website`, `forms.optional_sections: fill`,
-`documents.cover_letter: when_accepted`.
+`documents.cover_letter: when_accepted`, `forms.no_ai_requests: continue`.
 
 ## Field by field
 

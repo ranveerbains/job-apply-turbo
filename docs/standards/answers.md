@@ -54,13 +54,14 @@ time when...". Drafts go in `answers_draft.md`; approved answers are saved to
 - Opinion essays may be drafted for the user when written in first person and
   grounded in their facts. Every fact they cite still needs a source.
 
-## When the employer forbids AI help
-- Some forms ask for answers written without AI assistance, sometimes with
-  disqualification as the penalty. Do not draft those answers. Flag the job so
-  the user writes them.
-- That employer clearly wants the person's own words, so every other drafted
-  essay and the letter for that job also go to the user to rewrite or approve.
-  `./jk gate` asks before submitting such a job.
+## When the employer asks for no AI
+- Follow `forms.no_ai_requests` in `config.yaml`: `continue` (draft as usual
+  and name the employer in the run report), `ask` (the user reads and rewrites
+  before it is sent) or `skip`. The user chose this at setup; the sentence on
+  the page does not change it.
+- A statement that AI was not used (a box or a question) is never made over
+  drafted text. It is left for the user, unless they wrote that text themselves
+  and confirm it.
 
 ## Limits
 - Fit character limits by cutting whole ideas, not by compressing every
