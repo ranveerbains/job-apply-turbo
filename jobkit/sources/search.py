@@ -80,7 +80,7 @@ def _mcf_job(r: dict) -> Job:
                source_id=f"mycareersfuture:{uuid}",
                posted=iso_date(meta.get("newPostingDate") or meta.get("originalPostingDate")),
                employment_type=employment_type([e.get("employmentType") for e in r.get("employmentTypes") or []]),
-               salary=salary, description=html_to_text(r.get("description")))
+               salary=salary, description=html_to_text(r.get("description")), closes=iso_date(meta.get("expiryDate")))
 
 
 def search_mycareersfuture(query: SearchQuery) -> list:
@@ -206,7 +206,7 @@ def _reed_job(r: dict) -> Job:
                posted=iso_date(r.get("datePosted") or r.get("date")), employment_type=kind,
                salary=salary_text(r.get("minimumSalary"), r.get("maximumSalary"), r.get("currency") or "GBP",
                                   r.get("salaryType") or ("year" if (r.get("minimumSalary") or 0) > 1000 else "")),
-               description=html_to_text(r.get("jobDescription")))
+               description=html_to_text(r.get("jobDescription")), closes=iso_date(r.get("expirationDate")))
 
 
 def search_reed(query: SearchQuery, secrets: dict) -> list:

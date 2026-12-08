@@ -133,11 +133,17 @@ to a `.ttf` font that has them.
 **The gate blocks a job.** Ask Claude to show `./jk gate <ID>`; every reason
 is listed. Common ones:
 
-- "review is stale": a document or the form changed after it was reviewed.
-  A fresh review fixes it.
+- "review is stale": a document or the form changed after it was reviewed,
+  or a line of `facts.md`, `resume.yaml`, `stories.md` or `answers.yaml` that
+  the review saw was removed or reworded (adding lines never does this). A
+  fresh review fixes it; rebuild first if a document used what you took out.
 - "no active run": start one with `/apply`.
 - "the run's count is reached": start a new run.
 - "company cap" or "duplicate": already applied there enough, or to this job.
+  "group cap" or "one at a time": a limit in `targets.employer_groups`.
+- "same text as ...": the ad repeats another employer's ad (an agency or a
+  sister brand). Say whether it is the same job; Claude skips it or records
+  that it is not.
 - "precheck: ...": a filled field does not match your settings. The message
   names the field and the expected value.
 

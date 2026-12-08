@@ -75,6 +75,7 @@ Agents cannot ask the user. They end their report with lines like:
 - `NEEDS-TEXT: <exact question> | limit <n>`: a free-text question with no draft.
 - `ASK-BOX: <kind> | <exact label>`: an arbitration, waiver, background-check, signature or fee box, or an NDA box that `forms.nda_boxes` does not cover.
 - `PORTAL: <host> | <status> | <note>`: a portal blocker or quirk.
+- `CAP: <employer> | <the portal's words>`: the portal states an application limit.
 - `FLAG <reason_code>` in the status line: the job cannot go on. Record it
   with `./jk record ID flagged --code <reason_code> --reason "<note>"`.
 
@@ -104,6 +105,9 @@ What to do:
   with code `legal`.
 - `PORTAL`: add or update the entry in `workspace/portals.yaml` (`match`,
   `status`, `account`, `playbook`, `note`). One entry per host.
+- `CAP`: save it to config.yaml and tell the user: one employer to
+  `targets.company_cap.overrides` (`{roles, days}`); brands sharing a limit or
+  "one application at a time" to `targets.employer_groups`.
 - Salary: the form-filler uses the rule in `forms.md`. If `salary.markets`
   has no entry for the job's country, it is a `NEEDS-ANSWER`.
 
@@ -132,7 +136,9 @@ Gate results:
 - `4`: at the desk, show the job and why the gate asks, and submit only after
   a yes. Away: `./jk record ID ready`, leave the tab open for the user.
 - `1`: read the reason. Fix it if the fix is a step above (stale review,
-  missing file), otherwise `./jk record ID flagged`.
+  missing file), otherwise `./jk record ID flagged`. A review also goes stale
+  when a fact, resume line, story or saved answer it saw was removed or
+  changed (added ones never count): rebuild if a document used it, then review again.
 
 With `run.submit: never`, do not run the gate (it always blocks in that
 mode): once the form vetter passes, `./jk record ID ready` and leave the tab
@@ -168,8 +174,9 @@ open. When the user later says they submitted it,
 
 Report in a few lines: submitted (company, role, link); ready and waiting for
 the user (tab open); flagged with the exact question or blocker; closed and
-skipped counts with reasons; jobs left in the queue. Then list any facts,
-answers or portal notes you saved during the run.
+skipped counts with reasons; jobs left in the queue, naming those closing
+soon (`./jk queue --closing`). Then list any facts, answers, caps or portal
+notes you saved during the run.
 
 ## Practice mode
 

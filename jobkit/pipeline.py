@@ -16,7 +16,7 @@ import os
 import time
 from pathlib import Path
 
-from . import paths
+from . import closing, paths, repost
 from .config import load_secrets, load_yaml
 from .dedupe import TrackerIndex, collapse, sweep_key
 from .errors import ConfigError, EnvError
@@ -445,7 +445,7 @@ def _jd_text(cid: str, job: Job) -> str:
     meta = {"id": cid, "company": job.company, "role": job.title, "location": job.location,
             "country": job.country, "apply_url": job.apply_url or job.url, "source_url": job.url,
             "source": job.source, "posted": job.posted, "employment_type": job.employment_type,
-            "salary": job.salary}
+            "salary": job.salary, "closes": job.closes}
     front = _yaml().safe_dump(meta, sort_keys=False, allow_unicode=True, width=200).strip()
     return f"---\n{front}\n---\n\n{(job.description or '').strip()}\n"
 
@@ -518,11 +518,13 @@ def run_sweep(ws, cfg, *, depth: str = "standard", days: int | None = None, work
         unique.append(item)
 
     # 3. hard filters that need no description
-    kept = []
+    kept, excluded = [], []
     for item in unique:
         decision = filters.check(item["job"])
         if not decision.keep:
             drop(decision.reason, item["job"], decision.detail)
+            if decision.reason == "company_excluded" and item["job"].description:
+                excluded.append(item["job"])     # remembered, so a repost under another name is caught
             continue
         item["decision"] = decision
         kept.append(item)
@@ -599,6 +601,14 @@ def run_sweep(ws, cfg, *, depth: str = "standard", days: int | None = None, work
             live.append(item)
         checked = live
 
+    # the same ad under another employer's name, including excluded employers and past applications
+    if excluded:
+        repost.remember_excluded(ws, excluded)
+    reposts = repost.build(ws, rows)
+    for item in checked:
+        job = item["job"]
+        item["flags"] += [h.label() for h in reposts.check(job.company, repost.shingles(job.description, job.company))][:2]
+
     # 6. prescore, tag and write
     previous = set()
     last = latest_run(ws)
@@ -632,6 +642,7 @@ def _write_run(ws, depth, checked, dropped, examples, sources, outcomes, added_b
     for n, item in enumerate(checked, start=1):
         cid = f"c{n:04d}"
         job, decision, rule = item["job"], item["decision"], item["portal"]
+        job.closes = closing.clean(job.closes) or closing.from_text(job.description, country=job.country)
         (folder / "jd" / f"{cid}.md").write_text(_jd_text(cid, job), encoding="utf-8")
         flags = decision.flags + item["flags"]
         job_data = {k: v for k, v in job.to_dict().items() if k != "description"}   # the text is in jd/<cid>.md
@@ -643,6 +654,7 @@ def _write_run(ws, depth, checked, dropped, examples, sources, outcomes, added_b
         years = "?" if decision.years is None else decision.years
         lines.append(f"{cid}  {item['prescore']:>3}  {job.company} | {job.title} | {job.location or job.country or '?'}"
                      f" | {years} yrs | {job.posted or '?'} | {rule['status']}"
+                     + (f" | closes {job.closes}" if job.closes else "")
                      + (f" | {'; '.join(flags)}" if flags else ""))
     kept_examples = [_example(i["job"], f"prescore {i['prescore']}: " + ", ".join(
         f"{k} {v}" for k, v in i["parts"].items() if isinstance(v, int))) for i in checked[:EXAMPLES * 2]]

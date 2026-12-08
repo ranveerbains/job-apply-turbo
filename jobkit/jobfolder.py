@@ -86,9 +86,12 @@ def folder_for(ws, row: dict) -> JobFolder:
 
 def add_job(ws, editor, job, **fields) -> dict:
     """Create the tracker row, the folder and jd.md for a models.Job."""
+    from .closing import clean, from_text
+
+    closes = clean(job.closes) or from_text(job.description, country=job.country)
     values = dict(company=job.company, role=job.title, location=job.location, country=job.country,
                   source=job.source, posted=job.posted, salary=job.salary,
-                  apply_url=job.apply_url or job.url, source_id=job.source_id)
+                  apply_url=job.apply_url or job.url, source_id=job.source_id, closes=closes)
     values.update(fields)
     row = editor.add(**values)
     name = f"{row['id']}_{slug(job.company, 30)}_{slug(job.title)}"
@@ -98,6 +101,6 @@ def add_job(ws, editor, job, **fields) -> dict:
     meta = {"id": row["id"], "company": job.company, "role": job.title, "location": job.location,
             "country": job.country, "apply_url": job.apply_url or job.url, "source_url": job.url,
             "source": job.source, "posted": job.posted, "employment_type": job.employment_type,
-            "salary": job.salary}
+            "salary": job.salary, "closes": closes}
     folder.write_jd(meta, job.description)
     return row

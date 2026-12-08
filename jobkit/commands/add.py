@@ -10,6 +10,7 @@ Exit 1 when the only job given is a duplicate or closed, 4 when a link cannot be
 import re
 from pathlib import Path
 
+from .. import closing, repost
 from ..cli import emit
 from ..config import load_config
 from ..dedupe import TrackerIndex
@@ -44,16 +45,19 @@ def _add_rows(ws, cfg, jobs_with_extra):
     added, skipped = [], []
     with Tracker(ws).edit() as editor:
         index = TrackerIndex(editor.rows)
+        reposts = repost.build(ws, editor.rows)
         for job, extra in jobs_with_extra:
+            marks = repost.shingles(job.description, job.company)
+            same = [h.label() for h in reposts.check(job.company, marks)][:2]
             if not extra.get("force"):
                 verdict = index.check(job)
                 if verdict.duplicate:
                     skipped.append({"company": job.company, "role": job.title, "reason": "duplicate",
                                     "detail": verdict.duplicate.label(), "ref": extra.get("ref", "")})
                     continue
-                flags = verdict.flags() + extra.get("flags", [])
+                flags = verdict.flags() + same + extra.get("flags", [])
             else:
-                flags = extra.get("flags", [])
+                flags = same + extra.get("flags", [])
             rule = lookup(job.apply_url or job.url, rules)
             fields = {"portal": rule["status"], "notes": _notes(flags)}
             score = extra.get("score")
@@ -64,6 +68,7 @@ def _add_rows(ws, cfg, jobs_with_extra):
                 folder = folder_for(ws, row)
                 folder.write_json(folder.score, score)
             index.add(row)
+            reposts.add(repost.Entry(row["id"], row["company"], row["role"], row["status"], marks))
             added.append({"id": row["id"], "company": row["company"], "role": row["role"], "folder": row["folder"],
                           "portal": rule["status"], "flags": flags, "ref": extra.get("ref", "")})
     return added, skipped
@@ -191,6 +196,10 @@ def run(args, ws) -> int:
             job.url = args.url
     else:
         raise ConfigError("give a URL, --from-sweep or --jd-file")
+    if args.closes:
+        job.closes = closing.parse(args.closes, country=job.country)
+        if not job.closes:
+            raise ConfigError(f"--closes: cannot read '{args.closes}' as a date (use YYYY-MM-DD)")
     flags = _screen_flags(filters, job)
     added, skipped = _add_rows(ws, cfg, [(job, {"ref": args.url or args.jd_file, "flags": flags,
                                                 "force": args.force})])
@@ -225,5 +234,7 @@ def register(subparsers, common):
     parser.add_argument("--role")
     parser.add_argument("--location")
     parser.add_argument("--country")
+    parser.add_argument("--closes", metavar="DATE", help="the closing date, when the ad gives one (YYYY-MM-DD); "
+                        "otherwise it is read from the ad's text")
     parser.add_argument("--force", action="store_true", help="add even if it looks like a duplicate")
     parser.set_defaults(func=run)

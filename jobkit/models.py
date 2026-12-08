@@ -20,6 +20,7 @@ class Job:
     employment_type: str = ""     # one of EMPLOYMENT_TYPES or ""
     salary: str = ""
     description: str = ""         # plain text
+    closes: str = ""              # YYYY-MM-DD the posting closes, when the source or the ad says
 
     def to_dict(self) -> dict:
         return asdict(self)

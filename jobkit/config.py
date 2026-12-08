@@ -16,7 +16,8 @@ DEFAULTS = {
                 "unstated_years": "apply", "employment_types": ["full_time"], "locations": [],
                 "remote": {"accept": False, "countries": []}, "relocate": False,
                 "exclude_companies": [], "dealbreakers": [],
-                "company_cap": {"roles": 2, "days": 180, "overrides": {}}, "min_score": 60},
+                "company_cap": {"roles": 2, "days": 180, "overrides": {}}, "employer_groups": [],
+                "min_score": 60},
     "work_rights": {},
     "availability": {"notice_weeks": None, "earliest_start": None, "office_days_ok": 5,
                      "travel_ok": True, "shifts_ok": True},
@@ -146,6 +147,8 @@ def validate(data: dict) -> list:
     for loc in cfg.get("targets.locations") or []:
         if not loc.get("country"):
             errors.append("every entry in targets.locations needs a country code")
+    from .caps import validate as validate_caps
+    errors += validate_caps(cfg)
     return errors
 
 

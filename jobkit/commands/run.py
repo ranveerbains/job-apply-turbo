@@ -133,10 +133,10 @@ def _next(args, ws, cfg):
                 claimed.append({"id": row["id"], "company": row["company"], "role": row["role"],
                                 "folder": row.get("folder", ""), "apply_url": row.get("apply_url", ""),
                                 "portal": entry["portal"].get("status"), "playbook": entry["portal"].get("playbook", ""),
-                                "lane_keys": keys})
+                                "lane_keys": keys, "closes": entry["closes"]})
             passed += [{"id": e["row"]["id"], "why": e["hidden"]} for e in hidden]
     lines = [f"claimed {len(claimed)}:"] + [f"  {c['id']} {c['company']} | {c['role']} ({c['portal']}) {c['folder']}"
-                                           for c in claimed]
+                                           + (f" closes {c['closes']}" if c["closes"] else "") for c in claimed]
     if passed:
         lines.append(f"passed over {len(passed)}:")
         lines += [f"  {p['id']}: {p['why']}" for p in passed[:20]]

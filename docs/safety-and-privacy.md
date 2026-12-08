@@ -153,7 +153,9 @@ jobs and prepares documents and answer sheets only.
 
 - `forms.legal_boxes: ask` (default) brings required privacy and accuracy
   boxes to you too; `tick_required_standard` ticks those two kinds only.
-- `targets.company_cap` limits applications per employer.
+- `targets.company_cap` limits applications per employer, and
+  `targets.employer_groups` limits brands that share one quota or take one
+  application at a time.
 - `workspace/portals.yaml` can set any portal to `never` or `desk`.
 - Browser permissions: Claude Code asks before using browser tools unless you
   allowed them with `/permissions`. Allowing them does not change the submit

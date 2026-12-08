@@ -72,6 +72,13 @@ in [contracts.md](contracts.md).
 
 A link you paste is added with `./jk add` and scored the same way.
 
+The queue puts jobs whose stated years fit your limit first, then jobs that
+state none, then the rest. Inside each group, jobs closing within 7 days come
+first (the closing date is read from the source or the ad's own words), then
+the best scores. A job whose closing date has passed leaves the queue. An ad
+that repeats another employer's ad word for word (an agency or a sister brand
+reposting it) is flagged "same text as" the other job, for you to decide.
+
 ## Applying
 
 ### Starting a run
@@ -90,7 +97,7 @@ agents run at once, and no two lanes ever share an employer or a login portal
 | # | Step | Who |
 |---|---|---|
 | 1 | Claim the next job from the ranked queue | `./jk run next` |
-| 2 | Screen: duplicate, employer cap, years, eligibility, place, score, portal | `./jk screen` |
+| 2 | Screen: duplicate, same text as another employer's ad, employer and group caps, years, eligibility, place, closing date, score, portal | `./jk screen` |
 | 3 | Check the posting is live; score it if it has no score | researcher |
 | 4 | List the form's questions without a browser (Greenhouse, Ashby and Lever) | `./jk questions` |
 | 5 | Fit analysis, resume spec, letter, statement if asked, free-text answers; build and writing check | doc-writer, following /tailor |
