@@ -176,6 +176,8 @@ checks filled forms and decides whether a job may be submitted. Skills call
   each job; your own Word design tailored for each job (needs Word or
   LibreOffice; some layouts are refused); or your own PDF sent unchanged.
   Cover letters and answers are tailored in all three.
+- In your own Word design, a grid of skill tags is also tailored per job, using
+  only skills you have listed.
 - Taking a fact back makes earlier document reviews stale, so withdrawn claims
   are not sent.
 - A cover letter, and a selection-criteria statement when the job asks.
