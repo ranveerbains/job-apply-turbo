@@ -45,6 +45,14 @@ recorded video, chat screening), `task` (form, documents), `interview`,
 
 Count per job, not per email (see the track skill).
 
+Add every job email to `workspace/state/inbox.json` (format in
+`docs/contracts.md`), newest first, and set `last_scan` to today. Keep the
+items from earlier scans; update an item rather than adding it twice. Set
+`job` to the tracker ID, `open: true` while the user still has to do
+something, and write `summary` and `action` as one short sentence each in your
+own words: no quoted email text, links or codes. The dashboard shows these
+items and highlights open and suspicious ones.
+
 An email about an application that is not in the tracker: list it for the
 user and offer to add it.
 
@@ -60,7 +68,8 @@ Report and do nothing else when an email:
 - moves the process to a chat app with an "interview" by text only
 - offers a job the user never applied for, with pay that seems too high
 
-Say which email and why it looks wrong. Do not reply.
+Say which email and why it looks wrong. Do not reply. Add it to
+`state/inbox.json` with `suspicious: true` and the reason in `action`.
 
 ## Codes
 

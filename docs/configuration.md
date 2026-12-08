@@ -184,7 +184,7 @@ salary:
 ### inbox
 
 `enabled: true` lets `/track` read job emails through a Gmail connector,
-read-only. Off by default.
+read-only, and adds the replies it finds to the dashboard. Off by default.
 
 ### guard
 

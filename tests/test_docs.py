@@ -307,15 +307,106 @@ def test_questions_ashby_and_lever(ws, monkeypatch, capsys):
     assert main(["questions", "https://careers.example.org/apply/1"]) == 4
 
 
-def test_dashboard_escapes_job_strings(ws):
+def _dashboard_parts(page):
+    """(CSP, data, scripts) of a built dashboard page."""
+    import re
+
+    csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', page).group(1)
+    blocks = re.findall(r"<script([^>]*)>(.*?)</script>", page, re.S)
+    data = next(json.loads(body) for attrs, body in blocks if 'id="jk-data"' in attrs)
+    scripts = [body for attrs, body in blocks if 'id="jk-data"' not in attrs]
+    return csp, data, scripts
+
+
+def test_dashboard_escapes_job_strings_and_loads_nothing(ws):
+    import base64
+    import hashlib
+    import re
+
+    hostile = "</script><script>alert(1)</script><!--"
     with Tracker(ws).edit() as editor:
-        editor.add(company="<script>alert(1)</script>", role="Dev <img src=x onerror=alert(2)>", status="applied",
-                   applied="2026-01-05", apply_url="javascript:alert(3)", source="link")
+        row = editor.add(company=hostile, role="Dev <img src=x onerror=alert(2)>", apply_url="javascript:alert(3)",
+                         next_action="<b onmouseover=alert(4)>call</b>", action_due="2026-01-09", source="link")
+        editor.set_status(row["id"], "applied")
         editor.add(company="Fine Co", role="Analyst", apply_url="https://example.org/j/1")
     assert main(["dashboard"]) == 0
     page = (ws.reports / "dashboard.html").read_text(encoding="utf-8")
-    assert "<script" not in page and "<img" not in page and "javascript:" not in page
-    assert "&lt;script&gt;" in page and 'href="https://example.org/j/1"' in page
+    assert page.count("<script") == 2 and "<img" not in page and "<b onmouseover" not in page
+    assert "javascript:" not in page and "<!--" not in page
+    csp, data, scripts = _dashboard_parts(page)
+    # only the one script whose hash is pinned can run; nothing may be fetched
+    digest = base64.b64encode(hashlib.sha256(scripts[0].encode("utf-8")).digest()).decode()
+    assert len(scripts) == 1 and f"script-src 'sha256-{digest}'" in csp and "default-src 'none'" in csp
+    markup = page.split('<script id="jk-data"')[0]
+    assert not re.search(r"<[a-z][^>]*\ssrc=", markup)  # no tag loads a file
+    for loader in ("<link", "url(", "@import", "<iframe", "<object", "<embed"):
+        assert loader not in markup
+    rows = {r["company"]: r for r in data["rows"]}
+    assert rows[hostile]["role"] == "Dev <img src=x onerror=alert(2)>"  # shown as text by the script
+    assert rows[hostile]["link"] == "" and rows["Fine Co"]["link"] == "https://example.org/j/1"
+    assert rows[hostile]["kind"] == "action" and data["inbox"] is None  # inbox scan is off by default
+    assert "innerHTML" not in scripts[0] and "insertAdjacentHTML" not in scripts[0] and "eval(" not in scripts[0]
+    assert "&lt;/script&gt;" in page  # the no-script summary is escaped too
+
+
+def test_dashboard_counts_each_role_once():
+    from jobkit.commands import dashboard as dash
+
+    rows = [dict(id="J1", company="Acme", role="Analyst", status="interviewing", interview="yes", assessment="done",
+                 stage="interview", next_action="Second round", action_due="2026-03-02"),
+            dict(id="J2", company="ACME ", role="analyst", status="applied", interview="yes", assessment="pending"),
+            dict(id="J3", company="Birch", role="Clerk", status="applied", assessment="pending"),
+            dict(id="J4", company="Cove", role="Clerk", status="applied", stage="awaiting response"),
+            dict(id="J5", company="Dune", role="Clerk", status="offer"),
+            dict(id="J6", company="Elm", role="Clerk", status="rejected", interview="yes", next_action="old"),
+            dict(id="J7", company="Fir", role="Clerk", status="flagged", reason="needs an account"),
+            dict(id="J8", company="Gale", role="Clerk", status="applied", applied="2026-02-27")]
+    prepared = dash.prepare_rows(rows)
+    kinds = {r["id"]: r["kind"] for r in prepared}
+    assert kinds == {"J1": "interview", "J2": "assessment", "J3": "assessment", "J4": "waiting", "J5": "offer",
+                     "J6": "", "J7": "blocked", "J8": ""}
+    import datetime as dt
+
+    counts = dash.summary(prepared, None, dt.date(2026, 3, 1))
+    # J1 and J2 are the same role: one interview process and one assessment
+    assert counts["interviews"] == {"roles": 3, "active": 1}  # Acme, Dune (offer), Elm
+    assert counts["assessments"] == {"roles": 2, "done": 1, "pending": 1}
+    assert counts["to_do"] == {"total": 4, "overdue": 0, "next_7_days": 1, "no_date": 3}
+    assert counts["waiting"] == 2 and counts["blocked"] == 1 and counts["sent_past_7_days"] == 1
+    assert dash.role_key("Café Ünïcode", "Rôle") != dash.role_key("Cafe Unicode", "Role")
+    assert dash.role_key("株式会社 例", "職") == dash.role_key("株式会社例", "職")
+
+
+def test_dashboard_shows_inbox_only_when_turned_on(ws, capsys):
+    with Tracker(ws).edit() as editor:
+        a = editor.add(company="Acme", role="Analyst")
+        editor.set_status(a["id"], "applied")
+        editor.add(company="Birch", role="Clerk")
+        editor.add(company="Birch", role="Porter")
+    (ws.state / "inbox.json").write_text(json.dumps({"last_scan": "2026-03-01", "items": [
+        {"date": "2026-02-28", "company": "Acme", "kind": "interview", "summary": "Slots for a call", "open": True},
+        {"date": "2026-02-27", "company": "Birch", "kind": "rejection"},
+        {"date": "2026-02-26", "company": "<i>Prize</i>", "kind": "offer", "suspicious": True, "summary": "x" * 5000},
+        {"date": "bad", "company": "Cove", "kind": "made-up"}, "not a dict"]}), encoding="utf-8")
+    assert main(["dashboard", "--json"]) == 0
+    assert "inbox" not in json.loads(capsys.readouterr().out)["summary"]
+    _, data, _ = _dashboard_parts((ws.reports / "dashboard.html").read_text(encoding="utf-8"))
+    assert data["inbox"] is None
+
+    config = load_yaml(ws.config)
+    config["inbox"] = {"enabled": True}
+    dump_yaml(ws.config, config)
+    assert main(["dashboard", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["summary"]["inbox"] == {
+        "items": 4, "open": 1, "suspicious": 1, "not_in_tracker": 1, "last_scan": "2026-03-01"}
+    _, data, _ = _dashboard_parts((ws.reports / "dashboard.html").read_text(encoding="utf-8"))
+    items = {i["company"]: i for i in data["inbox"]["items"]}
+    assert items["Acme"]["job"] == a["id"] and items["Acme"]["role"] == "Analyst"
+    assert items["Birch"]["job"] == "" and not items["Birch"]["untracked"]  # two Birch rows: no guess
+    assert items["<i>Prize</i>"]["untracked"] and len(items["<i>Prize</i>"]["summary"]) == 600
+    assert items["Cove"]["kind"] == "other" and items["Cove"]["date"] == ""
+    (ws.state / "inbox.json").write_text('{"items": 7}', encoding="utf-8")
+    assert main(["dashboard"]) == 0
 
 
 def test_doctor(persona, capsys):

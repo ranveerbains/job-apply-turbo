@@ -58,7 +58,15 @@ company.
 
 ```
 ./jk dashboard --open
+./jk dashboard --json      (the same counts, for your summary)
 ```
+
+The page has three tabs: Overview (counts, applications sent per day or week,
+pipeline, what needs the user next, breakdowns, what each source led to),
+To do (grouped by due date, then waiting and blocked) and Applications
+(search and filters). With the inbox scan on, it also shows the latest job
+emails. It only shows what the tracker holds, so keep `next_action`,
+`action_due`, `stage`, `assessment` and `interview` current.
 
 Then a short summary: applied this week, waiting for a reply (oldest first),
 to do (assessments, interviews and tasks by due date), flagged jobs that need

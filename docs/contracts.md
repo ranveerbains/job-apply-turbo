@@ -35,6 +35,7 @@ workspace/         created by `./jk init`, gitignored, holds every piece of user
 | `tracker.xlsx` | one row per job (`jobkit/tracker.py`) | `./jk` only |
 | `applications/<ID>_<Company>_<Role>/` | one folder per job | see below |
 | `state/` | `run.json`, `sources.json`, `watchlist.csv`, `sweeps/`, `backups/` | `./jk` |
+| `state/inbox.json` | inbox scan results (format below) | track skill |
 | `reports/` | `dashboard.html` | `./jk dashboard` |
 
 ## Commands
@@ -72,7 +73,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `review ID --kind docs\|answers\|form --verdict pass\|fail [--notes TEXT]` | record a reviewer verdict bound to file hashes |
 | `gate ID` | may this job be submitted? 0 allow, 1 block, 4 ask the user |
 | `record ID ready\|submit-start\|submitted\|submitted-by-user\|flagged\|skipped\|closed\|outcome` | lifecycle events |
-| `dashboard [--open]` | write `reports/dashboard.html` |
+| `dashboard [--open]` | write `reports/dashboard.html`; `--json` adds the counts it shows |
 | `practice serve [--port 8765]` / `practice seed --count N` / `practice clean` / `practice submissions` | local mock application forms |
 
 ### Event rules
@@ -124,8 +125,29 @@ The researcher may fill an empty `jd.md` description, never its front matter.
 ```
 Also `candidates.md` (one line per candidate), `jd/<cid>.md`, and
 `state/sweeps/latest.txt` naming the newest run. Agents write score files to
-`state/sweeps/<run>/scores/<cid>.json` before calling `score`. The inbox scan
-keeps its last-scanned date in `state/inbox.json`.
+`state/sweeps/<run>/scores/<cid>.json` before calling `score`.
+
+### state/inbox.json
+Written by the inbox scan (track skill), read by `./jk dashboard` only when
+`inbox.enabled` is true.
+```json
+{"last_scan": "2026-03-01",
+ "items": [{"date": "2026-02-28", "company": "Acme", "role": "Analyst", "job": "J0012",
+            "kind": "interview", "summary": "Invitation to a video call", "action": "Pick a slot",
+            "action_due": "2026-03-04", "open": true, "suspicious": false}]}
+```
+`kind` is `received`, `assessment`, `task`, `interview`, `offer`, `rejection`
+or `other`. `job` is the tracker ID when known; otherwise the dashboard matches
+on company and role and marks items it cannot place as not in the tracker.
+`open` means the email still needs something from the user; `suspicious`
+items are shown in red and never acted on. Dates are `YYYY-MM-DD`.
+
+### Dashboard counts
+Assessments and interviews count unique roles (same company and role, ignoring
+case and punctuation): two tests or two interview rounds are one. The To do
+tab lists rows with an interview, assessment, offer, `next_action` or
+`action_due`, grouped by `action_due`; a `stage` containing "wait" means
+waiting on someone else, and `flagged` rows are listed as blocked.
 
 ### resume.yaml
 ```yaml

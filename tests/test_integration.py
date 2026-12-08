@@ -314,7 +314,7 @@ def test_add_a_saved_ad_with_its_link(persona, tmp_path, capsys):
 def test_dashboard_lists_manual_boards_safely():
     html = dashboard.render([], manual=[{"name": "<b>SEEK</b>", "url": "https://www.seek.com.au/?a=1&b=2"},
                                         {"name": "Bad", "url": "javascript:alert(1)"}])
-    assert "&lt;b&gt;SEEK&lt;/b&gt;" in html and "a=1&amp;b=2" in html
+    assert "\\u003cb\\u003eSEEK" in html and "a=1\\u0026b=2" in html and "<b>SEEK" not in html
     assert "javascript:" not in html
 
 

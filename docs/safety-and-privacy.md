@@ -57,7 +57,8 @@ its tools have different names: add your own deny rules for them with
 `/permissions`.
 
 Codes for signing in or creating accounts are yours; Claude does not read
-them.
+them. What the scan finds is kept as one-line summaries in
+`workspace/state/inbox.json`, which the dashboard shows.
 
 ### Suspicious emails and pages
 
@@ -67,6 +68,11 @@ reported. The form check warns when a job ad contains such instructions. The
 inbox scan reports emails that ask for money, bank details, ID or a password
 before a real offer, or come from a domain that does not match the company,
 and does nothing else with them.
+
+The dashboard (`workspace/reports/dashboard.html`) shows job and email text
+as plain text, keeps only http and https links, and loads nothing from the
+internet. Its security policy lets only its own built-in script run, so a job
+title written as code cannot run in your browser.
 
 ## What Job Apply Turbo will never do
 
