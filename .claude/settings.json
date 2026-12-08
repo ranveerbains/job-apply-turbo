@@ -27,6 +27,10 @@
       "Bash(./jk sources:*)",
       "Bash(./jk questions J*)",
       "Bash(./jk build:*)",
+      "Bash(./jk own-template status:*)",
+      "Bash(./jk own-template map:*)",
+      "Bash(./jk own-template outline:*)",
+      "Bash(./jk own-template check:*)",
       "Bash(./jk check-writing:*)",
       "Bash(./jk precheck:*)",
       "Bash(./jk review:*)",
@@ -42,6 +46,7 @@
       "Bash(./jk run start:*)",
       "Bash(./jk run *start*)",
       "Bash(./jk *--user-approved*)",
+      "Bash(./jk own-template approve:*)",
       "Bash(./jk install:*)"
     ],
     "deny": [

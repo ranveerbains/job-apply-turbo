@@ -41,7 +41,12 @@ not claim it: list it under "Ask the user" in `changes.md` as a question
    here: report it with a reason code.
 2. **Resume spec** in `spec.json`, following `spec.md` in this folder.
    With `documents.resume: fixed`, skip the spec's resume parts; the user's own
-   PDF is uploaded unchanged.
+   PDF is uploaded unchanged. With `own_docx`, the same spec is applied to the
+   user's own Word file: only ids in `own_docx_map.yaml` exist, `rewrite`
+   works on bullets, list items and one-paragraph text sections, `skills` only
+   when the template has mapped skills lines, and `headline`/`summary` only
+   when it has those lines. Static parts cannot change. `./jk build` names any
+   part of the spec the template cannot carry out.
 3. **Cover letter** in `spec.json` `letter`, when `documents.cover_letter` is
    `always`, or `when_accepted` and the form or posting accepts one, or the
    posting requires one.

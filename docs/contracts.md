@@ -24,6 +24,7 @@ workspace/         created by `./jk init`, gitignored, holds every piece of user
 | `config.yaml` | settings; keys in `jobkit/templates/config.skeleton.yaml` | setup, user |
 | `facts.md` | verified facts, the only source of claims | setup, user |
 | `resume.yaml` | structured resume | setup |
+| `own_docx_map.yaml` | where each `resume.yaml` id sits in the user's own .docx (`documents.resume: own_docx`) | `./jk own-template map`, setup |
 | `stories.md` | achievements | setup |
 | `answers.yaml` | approved form answers and essays | setup, apply |
 | `rules.md` | user preferences, one rule per topic | any skill, on correction |
@@ -34,8 +35,8 @@ workspace/         created by `./jk init`, gitignored, holds every piece of user
 | `uploads/`, `writing_samples/` | the user's own files; `writing_samples/approved_*.md` are letters and answers they rewrote or approved | user (Claude adds `approved_*`) |
 | `tracker.xlsx` | one row per job (`jobkit/tracker.py`) | `./jk` only |
 | `applications/<ID>_<Company>_<Role>/` | one folder per job | see below |
-| `state/` | `run.json`, `sources.json`, `watchlist.csv`, `sweeps/`, `backups/` | `./jk` |
-| `reports/` | `dashboard.html` | `./jk dashboard` |
+| `state/` | `run.json`, `sources.json`, `watchlist.csv`, `sweeps/`, `backups/`, `own_docx.json` (approved template and map hashes) | `./jk` |
+| `reports/` | `dashboard.html`, `own_docx_preview/` | `./jk dashboard`, `./jk own-template check` |
 
 ## Commands
 
@@ -66,7 +67,8 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `import-history FILE [--map company=Col,role=Col,date=Col,url=Col]` | seed the tracker with past applications (status `applied`) |
 | `sources` | source health and which sources lead to applications and interviews |
 | `questions ID\|URL` | list an application form's questions without a browser. 4 if unsupported |
-| `build ID` / `build --base [--track T] [--out DIR]` | render documents, trim to page limits, check the PDF text. 0, 1, 2 |
+| `build ID` / `build --base [--track T] [--out DIR]` | render documents, trim to page limits, check the PDF text. With `own_docx`, 3 when no PDF converter is found. 0, 1, 2, 3 |
+| `own-template status\|map\|outline\|check\|approve` | the user's own .docx: `map [--file F] [--write-resume] [--force]` proposes `own_docx_map.yaml` (1 with reasons for a layout it refuses); `outline` numbers the paragraphs; `check [--track T]` validates the map, round trip, writing and a preview PDF; `approve` records the user's yes. `status` is 1 when no converter is found |
 | `check-writing FILE... [--kind resume\|letter\|answers]` | AI-writing tells, never-claim and confidential terms. 0, 1 |
 | `precheck ID` | check `form_dump.json` against config and the job. 0, 1, 2 |
 | `review ID --kind docs\|answers\|form --verdict pass\|fail [--notes TEXT]` | record a reviewer verdict bound to file hashes |
@@ -103,6 +105,26 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `interview_prep.md` | track skill | notes for an interview |
 
 The researcher may fill an empty `jd.md` description, never its front matter.
+
+### own_docx_map.yaml
+```yaml
+version: 1
+template: uploads/my-cv.docx
+headline: {p: 1}                       # p = paragraph number in document order (./jk own-template outline)
+summary: {heading: 3, paras: [4]}
+sections:                              # ids and types as in resume.yaml; static = kept as it is
+  - {id: experience, heading: 5, type: entries,
+     entries: [{id: acme, lines: [6], bullets: [{id: acme_1, p: 7}]}], static: []}
+  - {id: skills, heading: 9, type: skills, lines: [{label: Systems, p: 10}]}
+  - {id: certs, heading: 12, type: list, items: [{id: c1, p: 13}]}
+  - {id: interests, heading: 15, type: text, paras: [16]}
+  - {id: awards, heading: 18, type: static, static: [19, 20]}
+stops: []                              # paragraphs where the section before them ends
+```
+A section runs from its heading to the next heading, headline, summary or stop.
+Every paragraph with text inside a section is mapped exactly once. `resume.yaml`
+holds the same ids and text (`own-template map --write-resume` writes it);
+builds refuse a template or map changed since `approve`.
 
 ### score.json
 ```json

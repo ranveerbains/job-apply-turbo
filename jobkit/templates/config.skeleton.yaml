@@ -44,8 +44,9 @@ sources:
   manual: []          # boards you browse yourself: {name, url}
 
 documents:
-  resume: tailored             # tailored | fixed (upload your own PDF unchanged)
+  resume: tailored             # tailored | own_docx (your Word design, tailored) | fixed (your PDF unchanged)
   fixed_resume: null           # e.g. uploads/my-cv.pdf
+  own_docx: null               # e.g. uploads/my-cv.docx; mapped once with ./jk own-template
   paper: A4                    # A4 | Letter
   spelling: en-GB
   max_pages: {resume: 2, letter: 1, statement: 3}

@@ -191,16 +191,20 @@ stages:
     questions:
       - id: tracks.mode
         ask: >-
-          Which resume should your applications use: the workflow's template, or
-          your own format?
+          Which resume should your applications use: the workflow's template, your
+          own Word design tailored for each job, or your own PDF unchanged?
         why: >-
           The workflow's template (answer "tailored") is a plain one-column layout,
-          rewritten for each job from your confirmed facts. Your own format (answer
-          "fixed") sends your PDF exactly as it is, so the resume is the same for
-          every job; cover letters and form answers are still tailored.
+          rewritten for each job from your confirmed facts. Your own Word design
+          (answer "own_docx") keeps your .docx exactly as designed and changes only
+          the wording, order and length for each job; it needs Microsoft Word or
+          LibreOffice to make the PDF, and some layouts (text boxes, side-by-side
+          columns) cannot be tailored safely. Your own PDF (answer "fixed") is sent
+          exactly as it is for every job. Cover letters and form answers are
+          tailored in every case.
         save: config:documents.resume
         type: choice
-        options: [tailored, fixed]
+        options: [tailored, own_docx, fixed]
         default: tailored
         required: true
         batch: tracks.format
@@ -226,7 +230,7 @@ stages:
         type: confirm
         required: true
         batch: tracks.plan
-        ask_if: {key: documents.resume, equals: tailored}
+        ask_if: {any: [{key: documents.resume, equals: tailored}, {key: documents.resume, equals: own_docx}]}
         propose: Draft each headline and summary only from facts.md and show them with the track proposal, side by side.
       - id: tracks.fixed_file
         ask: Which file in workspace/uploads should be sent unchanged?
@@ -236,6 +240,21 @@ stages:
         required: true
         batch: tracks.plan
         ask_if: {key: documents.resume, equals: fixed}
+      - id: tracks.own_file
+        ask: >-
+          Which .docx in workspace/uploads is your resume? I will map its parts once,
+          check it can be edited without changing the design, and show you a preview
+          to approve.
+        why: Each job's version is made from this file, so its design is kept.
+        save: config:documents.own_docx
+        type: files
+        required: true
+        batch: tracks.plan
+        ask_if: {key: documents.resume, equals: own_docx}
+        follow_up: >-
+          Run ./jk own-template status first. With no converter, say what to install
+          (LibreOffice is free) or offer tailored or fixed. A refused layout is
+          explained to the user with the same two alternatives.
       - id: tracks.trim_order
         ask: When a resume runs over the page limit, what should be cut first?
         why: Saves a question on every long resume.

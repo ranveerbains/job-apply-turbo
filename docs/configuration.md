@@ -129,14 +129,44 @@ Employers you add with `./jk probe "<name>" --add` go to
 
 | Key | Default | Meaning |
 |---|---|---|
-| `resume` | `tailored` | `tailored`: reordered and reworded from true facts for each job. `fixed`: your own PDF, sent unchanged |
+| `resume` | `tailored` | `tailored`: the built-in template, reordered and reworded from true facts for each job. `own_docx`: your own Word design, tailored the same way with its layout kept (needs Microsoft Word or LibreOffice for the PDF). `fixed`: your own PDF, sent unchanged |
 | `fixed_resume` | `null` | Path inside the workspace for `fixed`, for example `uploads/my-cv.pdf` |
+| `own_docx` | `null` | Path inside the workspace for `own_docx`, for example `uploads/my-cv.docx`. Set up with `./jk own-template map`, `check` and `approve` (see below) |
 | `paper` | `A4` | `A4` or `Letter` |
 | `spelling` | `en-GB` | Spelling used in documents |
 | `max_pages` | `{resume: 2, letter: 1, statement: 3}` | Page limits. The build trims the least relevant items to fit and fails if it cannot |
 | `cover_letter` | `when_accepted` | `always`, `when_accepted` (when the form has a place for one) or `when_required` |
 | `file_prefix` | `""` | Start of the file names. Blank uses your name |
 | `font_path` | `null` | A `.ttf` font, only if your name has characters the built-in fonts cannot show |
+
+#### Your own Word design (`own_docx`)
+
+Setup maps your .docx once into `own_docx_map.yaml`: which paragraph is the
+headline, the summary, each section heading, entry, bullet, list item and
+skills line, under the ids in `resume.yaml`. For each job the same
+`spec.json` as the built-in template is applied to a copy of your file:
+reworded bullets, reordered bullets and sections, hidden items and
+`trim_order` cuts to fit the page limit. Only the changed words are
+replaced, inside the run that held them, so fonts and bold lead-ins stay;
+every other paragraph and every other part of the file is left byte for
+byte. Each result is checked against the map so nothing visible is dropped
+or duplicated, and every word in it, the untouched parts included, goes
+through the writing, never-claim and confidential checks.
+
+Refused, with the reason, so you can fix the file or pick `tailored` or
+`fixed`: text boxes holding text, newspaper-style columns, tracked changes,
+embedded documents, sections side by side in table columns (sidebar
+designs), two entries side by side in one table row, and mapped text inside
+content controls or nested tables. A table where each row is one entry (for
+example dates in one column, the job in the other) is fine. Text the map
+marks `static` (a grid of skill chips, a table of awards) is kept exactly as
+it is: it moves and hides with its section but cannot be reworded.
+
+The PDF is made by Microsoft Word (macOS, Windows) or LibreOffice (any
+system), found automatically; `./jk doctor` and `./jk own-template status`
+say which. `JOBKIT_DOCX_CONVERTER=word`, `libreoffice` or the path of a
+`soffice` program picks one. With neither installed, install LibreOffice
+(free) or choose `tailored` or `fixed`.
 
 ### forms
 
