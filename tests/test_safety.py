@@ -291,7 +291,12 @@ def test_precheck_salary_and_work_rights_by_country(ready):
     dump = good_dump(job_id)
     dump["fields"][9]["value"] = "90k"
     findings = precheck(JobContext(ws, job_id), dump)
-    assert not findings.fails and any("below your floor" in w for w in findings.warns)
+    assert any("below your floor" in w for w in findings.warns)
+    assert findings.fails == ["'Expected annual salary (CAD)' is 90k, but the salary rule gives 115,000 CAD per year "
+                              "(no posted band: the market's own figure). Enter that (see ./jk salary "
+                              f"{job_id}), or get the user's approval"]
+    dump["fields"][9]["approved_by_user"] = True             # the user chose this figure themselves
+    assert not precheck(JobContext(ws, job_id), dump).fails
 
     other_id, other_folder = add(ws, company="Quillon Ledger", title="Backend Developer",
                                  url="https://quillon.example.org/jobs/7", country="GB")
@@ -440,6 +445,7 @@ def test_practice_seed_gate_record_and_clean(persona, capsys):
     names = folder.doc_names(__import__("jobkit.config", fromlist=["load_config"]).load_config(ws), row["company"])
     dump = good_dump(job_id, url="http://127.0.0.1:8765/apply/6", company=row["company"], role=row["role"],
                      letter=names["letter_pdf"])
+    dump["fields"][9]["value"] = f"{JobContext(ws, job_id).salary_decision()['figure']:,.0f}"  # posted band rule
     save_dump(ws, job_id, folder, dump)
     claim(ws, job_id, practice=True)        # practice jobs are submitted only in a practice run
     assert main(["gate", job_id]) == 0

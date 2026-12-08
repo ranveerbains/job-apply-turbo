@@ -28,6 +28,7 @@
       "Bash(./jk questions J*)",
       "Bash(./jk build:*)",
       "Bash(./jk check-writing:*)",
+      "Bash(./jk salary:*)",
       "Bash(./jk precheck:*)",
       "Bash(./jk review:*)",
       "Bash(./jk gate:*)",

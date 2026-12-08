@@ -103,7 +103,7 @@ done.
 One interaction (`salary.pay`): for each target country the expected figure
 and the floor, in the region pack's `currency` and `salary_period`, and the
 band rule; "ask me" when a whole band is under the floor is shown as the
-default.
+default. One figure per country is enough; most people stop there.
 
 Offer research before they answer: "Would you like me to research what this
 role pays at your level in <city>, with sources?" If yes, follow
@@ -113,9 +113,14 @@ their level, and a proposal they accept or change. Never present research as
 a certainty.
 
 Then:
-- Posted band rule (rules.md): which point to ask for when a band is shown.
-  Explain the trade-off: under the band leaves money behind, far above can
-  screen them out. Middle of the band is the default proposal.
+- Posted band rule (`salary.band_rule`): `midpoint` (default: the band's
+  middle when that is above their figure, else their figure), `figure`
+  (always their own figure, even under a higher band) or `top`. Explain the
+  trade-off: under the band leaves money behind, far above can screen them
+  out. A band that tops out under their figure but over the floor always gets
+  its top.
+- Rounding: if they want a band's middle rounded up (to the nearest 1,000 a
+  year, or 100 a month), save `round_to` under that market.
 - Band entirely under the floor: `salary.below_band` (apply asking the top,
   ask them, or skip).
 - Base or total pay when a field does not say (rules.md).
@@ -126,8 +131,43 @@ Then:
   Dutch holiday allowance, Indian current and expected CTC. These appear as
   pack questions when they apply.
 
+Finer figures (`salary.rows`, optional, offered after the main figures): "Does
+your figure change with the kind of role or the kind of employer, for
+example a different resume track, or start-ups against large firms or the
+public sector?" If no, record `--value no` and move on. If yes:
+- Company types: short ids, each with a `means` sentence a stranger could
+  apply from a job posting (size, ownership, sector), and optionally
+  `companies:` the user names outright. A named company always takes that
+  type; anything else is classified per job, with the evidence recorded.
+- Rows under the market: `{track: <tracks id>, company_type: <id>,
+  expected: N, floor: N}`, with either key or both. The most specific row
+  that fits a job wins; the first listed wins a tie; no row fits, the
+  market's own figure is used. Offer the same research for each row.
+- `salary.no_row`: when a market has rows and none fits a job, use the
+  market's figure (`use_expected`, default) or stop and research one
+  (`ask`).
+- Run `./jk setup-check --stage salary`: it rejects a row naming an unknown
+  track or company type, or repeating another row.
+
 Save each country as:
 
 ```
 "GB": {currency: GBP, period: year, expected: 46000, floor: 40000, current: null}
+```
+
+With rows (optional):
+
+```
+salary:
+  company_types:
+    public: {means: "Government bodies and publicly funded services", companies: []}
+  markets:
+    "GB":
+      currency: GBP
+      period: year
+      expected: 46000
+      floor: 40000
+      current: null
+      rows:
+        - {company_type: public, expected: 43000, floor: 39000}
 ```

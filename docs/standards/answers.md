@@ -14,9 +14,9 @@ time when...". Drafts go in `answers_draft.md`; approved answers are saved to
   other restrictive agreements, relatives at the employer, government
   employment, right to work, sponsorship. These come from the user's own
   answers, word for word.
-- Salary: use the user's configured figure or rule for this market. If the
-  form's format does not fit the rule (a band dropdown, a different currency),
-  flag rather than improvise.
+- Salary: the figure `./jk salary ID` gives from the user's settings for this
+  market. If the form's format does not fit it (a band dropdown with no range
+  holding it, a different currency), flag rather than improvise.
 - "How did you hear about us": the true source of the posting.
 - Self-rated skill levels: the user's own rating from `answers.yaml`. Never
   rate higher to pass a filter.

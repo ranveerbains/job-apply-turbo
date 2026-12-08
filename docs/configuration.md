@@ -156,21 +156,58 @@ Employers you add with `./jk probe "<name>" --add` go to
 ```yaml
 salary:
   below_band: ask
+  band_rule: midpoint
+  no_row: use_expected
+  company_types: {}
   markets:
     "GB": {currency: GBP, period: year, expected: 46000, floor: 40000, current: null}
 ```
 
-- `expected` is entered when no band is posted. When a posted band contains
-  your figure, the form gets your figure or the band's midpoint if that is
-  higher; a band entirely above your figure gets its midpoint. Never the
-  bottom of a band.
-- `floor` is the lowest you would accept.
-- `below_band`: what to do when a posted band tops out under your floor:
-  `apply_at_top`, `ask` or `skip`.
-- `current`: optional. `null` means forms get "prefer not to say" or the
-  question comes to you.
-- A form for a country with no market here is a question for you. The form
-  check fails any salary figure that has no market behind it.
+| Key | Default | Meaning |
+|---|---|---|
+| `markets` | `{}` | One entry per country: `currency`, `period` (`year`, `month`, `week`, `day` or `hour`, as pay is usually quoted there), `expected` (what you ask for), `floor` (the lowest you would accept), `current` (optional; `null` means forms get "prefer not to say" or the question comes to you). Optional: `round_to` and `rows`, below |
+| `band_rule` | `midpoint` | When a posting shows a band. `midpoint`: the band's middle when it is above your figure, else your figure. `figure`: always your own figure, even under a higher band. `top`: the band's top. A band that tops out under your figure but over your floor gets its top. Never the bottom of a band |
+| `below_band` | `ask` | When the whole band is under your floor: `apply_at_top`, `ask` or `skip` |
+| `no_row` | `use_expected` | When a market has rows and none fits the job: `use_expected` (the market's own figure) or `ask` (research a figure and wait for your approval) |
+| `company_types` | `{}` | Optional kinds of employer, for rows: `{id: {means: "one plain sentence", companies: ["Named Co"]}}` |
+
+A market can start with one figure and stay that way. If your figure changes
+with the kind of role or employer, add rows:
+
+```yaml
+salary:
+  company_types:
+    startup: {means: "Private companies under 200 people", companies: []}
+    public: {means: "Government bodies and publicly funded services", companies: ["Northgate Council"]}
+  markets:
+    "GB":
+      currency: GBP
+      period: year
+      expected: 46000
+      floor: 40000
+      round_to: 1000            # round a band's middle up to this step
+      rows:
+        - {track: analyst, expected: 44000}
+        - {company_type: startup, expected: 50000, floor: 44000}
+        - {track: analyst, company_type: public, expected: 42000, floor: 38000}
+```
+
+- A row has a `track` (an id from `tracks`, or a list), a `company_type` (an
+  id from `company_types`, or a list), or both, and its own `expected` and
+  optional `floor` (else the market's). Currency and period are the
+  market's.
+- The most specific row that fits a job wins (track and company type beat
+  either alone); on a tie the first listed wins; if none fits, `no_row`
+  decides. Two rows for the same track and company type are an error.
+- A job's track is the one in its `spec.json` (else `score.json`). Its
+  company type is the type that lists the company under `companies`, else
+  the one an agent recorded in `jd.md` with the evidence
+  (`./jk salary ID --company-type T --why TEXT`). If a row could depend on a
+  type that is not recorded, the form waits for you.
+- `./jk salary ID` prints the figure for a job and where it came from. The
+  form-filler enters exactly that, and the form check works it out again and
+  fails any other figure unless you approved it for that job. It also fails
+  any salary figure for a country with no market.
 
 ### run
 

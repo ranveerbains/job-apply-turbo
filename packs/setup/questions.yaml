@@ -781,15 +781,17 @@ stages:
         follow_up: Never invent a current salary. If they have none, record null.
       - id: salary.band_rule
         ask: >-
-          When a posting shows a pay band, which point should Claude ask for: your own
-          figure, the middle of the band, or the top?
+          When a posting shows a pay band, which point should Claude ask for: the
+          middle of the band when it is above your figure (midpoint), always your own
+          figure (figure), or the top (top)?
         why: Asking under the band leaves money behind; asking far above can screen you out.
-        save: rules
+        save: config:salary.band_rule
         type: choice
-        options: [middle of band, my figure, top of band]
-        default: middle of band
+        options: [midpoint, figure, top]
+        default: midpoint
         required: true
         batch: salary.pay
+        follow_up: If they want a band's middle rounded up, save round_to under each market (1000 a year, 100 a month).
       - id: salary.below_band
         ask: When the whole posted band is under your floor, should Claude ask you (default), apply asking the top, or skip?
         why: Decides what happens without you watching.
@@ -805,6 +807,31 @@ stages:
         save: config:salary.markets
         type: text
         required: false
+      - id: salary.rows
+        ask: >-
+          Does the pay you would ask for change with the kind of role or the kind of
+          employer, for example by resume track, or start-ups against large firms or
+          the public sector? Most people keep one figure per country.
+        why: One figure can undersell you at some employers and price you out at others.
+        save: config:salary.company_types,salary.markets
+        type: text
+        required: false
+        propose: Offer research for each row (skills/setup/stages-money-and-forms.md, "Finer figures").
+        follow_up: >-
+          If no, record --value no. If yes, record --value yes, define each company type
+          with a `means` sentence (and any companies they name), add rows under the market,
+          and run ./jk setup-check --stage salary.
+      - id: salary.no_row
+        ask: >-
+          When none of your rows fits a job, should Claude use the country's main figure
+          (default), or stop and research a figure for you to approve?
+        why: Decides what happens for a job your rows do not cover.
+        save: config:salary.no_row
+        type: choice
+        options: [use_expected, ask]
+        default: use_expected
+        required: false
+        ask_if: {key: "answer:salary.rows", truthy: true}
 
   - id: history
     title: Applications you already made

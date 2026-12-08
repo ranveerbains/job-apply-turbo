@@ -65,7 +65,11 @@ forms:
 
 salary:
   below_band: ask              # posted band under your floor: apply_at_top | ask | skip
+  band_rule: midpoint          # posted band: midpoint (its middle if above your figure) | figure | top
+  no_row: use_expected         # market has rows but none fits the job: use_expected | ask
+  company_types: {}            # optional: {startup: {means: "one plain sentence", companies: ["Named Co"]}}
   markets: {}                  # "GB": {currency: GBP, period: year, expected: 0, floor: 0, current: null}
+                               # optional per market: round_to: 1000, rows: [{track: id, company_type: id, expected: 0, floor: 0}]
 
 run:
   submit: auto                 # auto | ask | never
