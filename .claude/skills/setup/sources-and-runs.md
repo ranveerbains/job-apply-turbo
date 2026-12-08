@@ -45,8 +45,12 @@ prepared and waits for a run where the user is at the desk to sign in.
 Government logins (for example national digital identity) are always `desk`.
 Ask whether such jobs stay in the queue for desk runs or are skipped (rules.md).
 
-Known application caps or existing accounts at specific employers go to
-`targets.company_cap.overrides` and a note in portals.yaml.
+Ask `portals.caps` once and briefly; most users know no caps, and caps a
+portal states are saved during /apply. One employer's cap goes to
+`targets.company_cap.overrides` (a number, or `{roles, days}` for its own
+window). Brands that share one limit, or employers that take one application
+at a time, go to `targets.employer_groups` as `{name, brands, roles, days,
+one_active}`. Existing accounts: a note in portals.yaml.
 
 ## sources: three interactions
 

@@ -426,7 +426,9 @@ stages:
         type: number
         default: 2
         required: false
-        follow_up: Ask about employers they know set a lower cap, and add them to company_cap.overrides.
+        follow_up: >-
+          Do not ask about particular employers here: portals.caps asks once, and caps a
+          portal states later are saved during /apply.
       - id: targets.exclude_titles
         ask: Which titles look similar but are not for you?
         why: Removes noise before any scoring.
@@ -904,11 +906,18 @@ stages:
         default: keep for desk
         required: false
       - id: portals.caps
-        ask: Do you know employers that limit how many roles you can apply to, or where you already have an account?
+        ask: >-
+          Do you know employers that limit applications (a number per period, one at a
+          time, or one limit shared by their brands), or where you already have an
+          account? Most people know none; limits a portal states are saved as they come up.
         why: Spends the limited applications on the best fits.
-        save: config:targets.company_cap
+        save: config:targets.company_cap,targets.employer_groups
         type: text
         required: false
+        follow_up: >-
+          One employer: targets.company_cap.overrides, as a number or {roles, days}. Brands
+          sharing one limit, or one application at a time: a targets.employer_groups entry
+          {name, brands, roles, days, one_active}. Accounts: a note in portals.yaml.
 
   - id: sources
     title: Where to look for jobs

@@ -86,7 +86,8 @@ usually means the search is unfocused.
 | `relocate` | `false` | Whether you would move |
 | `exclude_companies` | `[]` | Employers never applied to. Setup proposes your current employer |
 | `dealbreakers` | `[]` | Plain sentences judged when each job is scored, such as "permanent night shifts" or "commission-only pay" |
-| `company_cap` | `{roles: 2, days: 180, overrides: {}}` | At most this many applications per employer in this many days. `overrides` sets a lower cap for one employer: `{"Example Co": 1}` |
+| `company_cap` | `{roles: 2, days: 180, overrides: {}}` | At most this many applications per employer in this many days. `overrides` sets another cap for one employer, alone (`{"Example Co": 1}`) or with its own window (`{"Example Co": {roles: 1, days: 365}}`) |
+| `employer_groups` | `[]` | Limits shared by several employers: `{name, brands: [Brand A, Brand B], roles: 3, days: 365, one_active: false}` allows 3 applications across all the brands in 365 days (`days` defaults to `company_cap.days`). `one_active: true` holds new applications while one is still in process (applied, interviewing or offer). Needs `roles`, `one_active` or both. Setup asks once; limits a portal states are added during /apply |
 | `min_score` | `60` | Each job gets a fit score from 0 to 100: about 80 or more means you meet nearly everything it asks, about 60 the main requirements with a gap or two, under 40 a stretch. Jobs scoring lower than this are not added. Lower sends more, weaker-fit applications; higher sends fewer, stronger ones |
 
 ### work_rights

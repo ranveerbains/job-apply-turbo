@@ -140,7 +140,7 @@ def prepare_rows(rows: list, ws=None, config=None) -> list:
             "stage": _text(row.get("stage"), 80), "score": _score(row.get("score")),
             "source": _text(row.get("source"), 60) or "unknown", "added": _iso(row.get("added")),
             "applied": _iso(row.get("applied")), "next": _text(row.get("next_action"), 300),
-            "due": _iso(row.get("action_due")), "reason": _text(row.get("reason"), 300),
+            "due": _iso(row.get("action_due")), "closes": _iso(row.get("closes")), "reason": _text(row.get("reason"), 300),
             "link": safe_url(row.get("apply_url")), "track": _track_of(ws, row, names, titles),
             "assess": _assessment(row.get("assessment")),
             "intv": bool(str(row.get("interview") or "").strip()) or status in ("interviewing", "offer"),

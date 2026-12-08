@@ -16,7 +16,8 @@ DEFAULTS = {
                 "unstated_years": "apply", "employment_types": ["full_time"], "locations": [],
                 "remote": {"accept": False, "countries": []}, "relocate": False,
                 "exclude_companies": [], "dealbreakers": [],
-                "company_cap": {"roles": 2, "days": 180, "overrides": {}}, "min_score": 60},
+                "company_cap": {"roles": 2, "days": 180, "overrides": {}}, "employer_groups": [],
+                "min_score": 60},
     "work_rights": {},
     "availability": {"notice_weeks": None, "earliest_start": None, "office_days_ok": 5,
                      "travel_ok": True, "shifts_ok": True},
@@ -157,6 +158,8 @@ def validate(data: dict) -> list:
     if not isinstance(pages, list) or any(not isinstance(p, dict) or not str(p.get("url") or "").startswith("https://")
                                           for p in pages):
         errors.append("every entry in sources.portfolio_pages needs a url starting https://")
+    from .caps import validate as validate_caps
+    errors += validate_caps(cfg)
     from .salary import config_errors
     return errors + config_errors(data)
 

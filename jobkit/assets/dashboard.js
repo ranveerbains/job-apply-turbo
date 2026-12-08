@@ -270,6 +270,7 @@ function drawApps() {
     h('div', { class: 'tags' }, chip('status', r.status, r.stage && !/wait/i.test(r.stage) ? `${r.status}: ${r.stage}` : r.status), chip('track', r.track), chip('country', r.country), chip('source', r.source),
       r.assess ? h('span', { class: 'chip' }, `assessment ${r.assess}`) : null, r.intv ? h('span', { class: 'chip' }, 'interviewed') : null),
     h('div', { class: 'meta' }, [r.location, r.applied ? `applied ${fmt(r.applied)} (${ago(r.applied)})` : r.added ? `added ${fmt(r.added)}` : '', r.score != null ? `score ${r.score}` : ''].filter(Boolean).join(' · ')),
+    r.closes && !r.applied ? h('div', { class: 'due' + (dnum(r.closes) < 0 ? ' over' : '') }, `Closes ${fmt(r.closes)} (${rel(r.closes).replace('overdue by', 'passed')})`) : null,
     r.next ? h('div', null, r.next, r.due ? h('span', { class: 'due' + (dnum(r.due) < 0 ? ' over' : '') }, ` · due ${fmt(r.due)} (${rel(r.due)})`) : null) : null,
     r.reason && ['flagged', 'parked', 'skipped', 'closed', 'withdrawn'].includes(r.status) ? h('div', { class: 's' }, r.reason) : null))
     : h('div', { class: 'empty' }, 'No roles match these filters. Try Clear filters.'));

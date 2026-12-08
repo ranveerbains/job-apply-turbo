@@ -1,12 +1,15 @@
 """Ranking the backlog and screening one job before it is claimed.
 
 Order: jobs whose stated years are within max_years_required, then jobs that
-state no years, then the rest; inside each group the agent score, the track
-order, the location's place in targets.locations and freshness.
+state no years, then the rest; inside each group, jobs closing within
+closing.SOON_DAYS first (soonest first), then the agent score, the track order,
+the location's place in targets.locations and freshness. Jobs whose closing
+date has passed are not queued.
 """
 
 import datetime as dt
 
+from . import caps, closing, repost
 from .dedupe import TrackerIndex
 from .filters import Filters
 from .jobfolder import folder_for
@@ -58,6 +61,13 @@ class Context:
         self.rules = load_rules(ws)
         self.rows = rows
         self.run = run
+        self._reposts = None
+
+    def reposts(self, rows) -> "repost.RepostIndex":
+        """Description fingerprints of every tracked job, built once per command."""
+        if self._reposts is None:
+            self._reposts = repost.build(self.ws, rows)
+        return self._reposts
 
     def info(self, row: dict) -> dict:
         description, score = folder_data(self.ws, row)
@@ -86,7 +96,9 @@ class Context:
             group = 2
         url = str(row.get("apply_url") or "")
         rule = lookup(url, self.rules)
+        closes = closing.clean(row.get("closes"))   # set by add; `tracker set ID closes=` corrects or clears it
         return {"row": row, "description": description, "score_data": score, "years": years, "group": group,
+                "closes": closes, "days_left": closing.days_left(closes),
                 "score": agent, "track_index": track_index, "location_rank": 999 if rank is None else rank,
                 "posted": str(row.get("posted") or ""), "portal": rule,
                 "lane_keys": lane_keys(url, str(row.get("company") or ""), rule)}
@@ -94,7 +106,9 @@ class Context:
 
 def sort_key(entry: dict) -> tuple:
     age = age_days(entry["posted"])
-    return (entry["group"], -(entry["score"] if entry["score"] is not None else -1), entry["track_index"],
+    left = entry.get("days_left")
+    urgency = left if closing.soon(entry.get("closes")) else closing.SOON_DAYS + 1
+    return (entry["group"], urgency, -(entry["score"] if entry["score"] is not None else -1), entry["track_index"],
             entry["location_rank"], age if age is not None else 10_000, str(entry["row"].get("id")))
 
 
@@ -109,6 +123,8 @@ def rank(ctx: Context, rows, *, desk: str | None = None, statuses=QUEUE_STATUSES
             entry["hidden"] = "agent verdict skip"
         elif entry["portal"].get("status") == "never":
             entry["hidden"] = "portal marked never"
+        elif closing.passed(entry["closes"]):
+            entry["hidden"] = f"closing date {entry['closes']} has passed"
         elif desk and not allowed(entry["portal"], desk):
             entry["hidden"] = f"portal needs you at the desk ({entry['portal'].get('match')})"
         (hidden if entry.get("hidden") else shown).append(entry)
@@ -117,40 +133,6 @@ def rank(ctx: Context, rows, *, desk: str | None = None, statuses=QUEUE_STATUSES
 
 
 # -- screening -----------------------------------------------------------------
-
-def cap_for(cfg, company: str) -> tuple:
-    cap = cfg.get("targets.company_cap") or {}
-    roles, days = cap.get("roles"), cap.get("days") or 180
-    for name, value in (cap.get("overrides") or {}).items():
-        if same_company(company, name):
-            roles = value
-    return roles, int(days)
-
-
-def cap_usage(cfg, company: str, rows, run=None, exclude_id: str = "", today=None) -> tuple:
-    """(used, limit, days): applications at this company inside the cap window plus live claims."""
-    limit, days = cap_for(cfg, company)
-    today = today or dt.date.today()
-    used = 0
-    for row in rows:
-        if row.get("id") == exclude_id or not same_company(company, str(row.get("company") or "")):
-            continue
-        if row.get("status") in APPLIED_STATUSES:
-            try:
-                when = dt.date.fromisoformat(str(row.get("applied") or "")[:10])
-            except ValueError:
-                when = None
-            if when is None or (today - when).days <= days:
-                used += 1
-    claims = (run or {}).get("claims") or {}
-    by_id = {r.get("id"): r for r in rows}
-    for job_id in claims:
-        row = by_id.get(job_id)
-        if job_id != exclude_id and row and row.get("status") not in APPLIED_STATUSES \
-                and same_company(company, str(row.get("company") or "")):
-            used += 1
-    return used, limit, days
-
 
 def title_check(ctx: Context, row: dict, score: dict, add) -> None:
     """A job whose title matches none of the track titles came from a link, an alert or a search,
@@ -198,12 +180,16 @@ def screen(ctx: Context, row: dict, rows, run=None, desk: str | None = None) -> 
         add("similar", level, match.label(), "duplicate")
     if not verdict.duplicate and not verdict.similar:
         add("duplicate", "ok")
+    for hit in repost.hits_for(ctx.reposts(rows), row, entry["description"], rows)[:3]:
+        add("same_text", "ask" if repost.matters(hit.entry, ctx.cfg) else "note",
+            repost.advice(hit, str(row.get("id"))), "duplicate")
 
-    used, limit, days = cap_usage(ctx.cfg, str(row.get("company") or ""), rows, run, exclude_id=row.get("id"))
-    if limit is not None and used >= int(limit):
-        add("cap", "block", f"{used} of {limit} at this company in {days} days (applied or claimed)", "cap")
-    else:
-        add("cap", "ok", f"{used} of {limit if limit is not None else 'no limit'}")
+    for result in caps.check(ctx.cfg, str(row.get("company") or ""), rows, claims=(run or {}).get("claims"),
+                             exclude_id=row.get("id")):
+        if result["blocked"]:
+            add("cap", "block", result["message"] + " (applied or claimed)", "cap")
+        else:
+            add("cap", "ok", result["message"])
 
     for name in ctx.filters.exclude_companies:
         if same_company(str(row.get("company") or ""), name):
@@ -230,6 +216,11 @@ def screen(ctx: Context, row: dict, rows, run=None, desk: str | None = None) -> 
     rank_, _, _ = ctx.filters.location(job.location, job.country)
     if rank_ is None:
         add("location", "block", job.location or job.country, "location")
+
+    if closing.passed(entry["closes"]):
+        add("closes", "block", f"the closing date {entry['closes']} has passed", "closed")
+    elif entry["closes"]:
+        add("closes", "ok", f"{entry['closes']} ({entry['days_left']} days left)")
 
     score = entry["score_data"]
     title_check(ctx, row, score, add)

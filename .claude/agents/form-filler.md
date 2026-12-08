@@ -99,5 +99,6 @@ NEEDS-ANSWER: <exact question> | <options or format> | <answers|facts|config:key
 NEEDS-TEXT: <exact question> | limit <n>
 ASK-BOX: <kind> | <exact label text>
 PORTAL: <host> | ok|try|desk|never | <what happened>
+CAP: <employer or brands> | <the portal's exact words about how many applications are allowed>
 ID | FILLED|FLAG <reason_code>|BLOCKED <why> | tab <id> | fields N, required empty N | precheck pass|fail | note
 ```

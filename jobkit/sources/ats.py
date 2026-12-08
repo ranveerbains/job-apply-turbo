@@ -659,7 +659,7 @@ def _pinpoint_job(j: dict, slug: str, company: str) -> Job:
                apply_url=url, location=location, country=country_from_location(location), remote=remote,
                source="pinpoint", source_id=f"pinpoint:{slug}:{m.group(1) if m else j.get('id')}",
                posted="", employment_type=employment_type(j.get("employment_type")), salary=salary,
-               description=join_text(*parts))
+               description=join_text(*parts), closes=iso_date(j.get("deadline_at")))
 
 
 def _pinpoint_board(slug: str) -> list:

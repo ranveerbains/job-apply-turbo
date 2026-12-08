@@ -26,7 +26,8 @@ targets:
   relocate: false
   exclude_companies: []        # include your current employer
   dealbreakers: []             # plain sentences, judged when a job is scored
-  company_cap: {roles: 2, days: 180, overrides: {}}   # overrides: {"Company": 1}
+  company_cap: {roles: 2, days: 180, overrides: {}}   # overrides: {"Company": 1} or {"Company": {roles: 1, days: 365}}
+  employer_groups: []          # brands sharing one limit: {name, brands: [A, B], roles: 3, days: 365, one_active: false}
   min_score: 60                # jobs scoring lower are not queued
 
 work_rights: {}       # per country: "GB": {authorised: true, needs_sponsorship: false, status: "..."}

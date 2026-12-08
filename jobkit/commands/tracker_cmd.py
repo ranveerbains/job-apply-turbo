@@ -41,6 +41,13 @@ def run(args, ws) -> int:
                 key, sep, value = pair.partition("=")
                 if not sep or key not in KEYS or key in ("id", "status"):
                     raise CheckFailed(f"cannot set '{pair}'")
+                if key == "closes" and value.strip():
+                    from ..closing import parse
+                    value = parse(value, country=str(editor.get(args.id).get("country") or "")) or ""
+                    if not value:
+                        raise CheckFailed(f"closes: cannot read '{pair.partition('=')[2]}' as a date (YYYY-MM-DD)")
+                elif key == "distinct_from":
+                    value = ",".join(dict.fromkeys(v.strip().upper() for v in value.split(",") if v.strip()))
                 changes[key] = value
             row = editor.update(args.id, **changes)
         else:  # status

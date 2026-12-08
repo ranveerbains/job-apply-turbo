@@ -59,10 +59,10 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `discover --urls-file F [--leads-file F] [--via search\|alerts\|manual] [--depth D] [--days N] [--max-boards N]` / `discover --portfolio URL [--portfolio-pages] [--names-file F] [--max-names N]` / `discover --status` | turn web-search links and `Company \| Role \| Place` leads into boards on a supported ATS, run them through the sweep filters (a sweep run of its own) and add boards with a matching job to the watchlist. Calls only ATS hosts. `--portfolio` first reads one public investor-portfolio jobs page (after its robots.txt, on its own host only, one request a second) for employer names and ATS links; `--names-file` takes names copied by hand. Names are probed by name on the ATS APIs, at most `--max-names` per call (default 30), each at most once in 30 days (`via` `portfolio`). 0, 1 every board failed, 2 |
 | `sweep [--depth quick\|standard\|deep] [--days N] [--explain] [--workers N] [--only ats:slug,...]` | fetch, dedupe, filter, prescore. Writes `state/sweeps/<run>/` with a `coverage` block (boards for agents, manual boards, useful API keys). 1 if every source failed or is retired; 0 with coverage guidance when no scripted source covers the user |
 | `score REF --file F` | validate and store a score. REF is a job id or a candidate id (`c0001`, or `<run>/c0001`) |
-| `add URL` / `add --from-sweep [RUN] [--pick c1,c2] [--min-score N] [--scored] [--per-company N]` / `add --jd-file F --company C --role R [--url U]` | create tracker rows and folders. 1 duplicate or closed, 4 unreadable link |
-| `queue [--desk away\|desk] [--top N]` | ranked backlog with portal status and lane key |
+| `add URL` / `add --from-sweep [RUN] [--pick c1,c2] [--min-score N] [--scored] [--per-company N]` / `add --jd-file F --company C --role R [--url U] [--closes DATE]` | create tracker rows and folders (`--closes` also with a URL); notes carry "same text as ..." flags. 1 duplicate or closed, 4 unreadable link |
+| `queue [--desk away\|desk] [--top N] [--closing]` | ranked backlog with portal status, lane key and closing date; `--closing` lists only jobs closing within 7 days |
 | `reroute ID... \| --all [--dry-run]` | for backlog, flagged or parked jobs on a portal that needs an account: look for the same posting on a sign-in-free route (ATS links in the description or source page, then the employer's guest-apply boards by name) and switch `apply_url` only on one clear match (same employer, same title, same place, portal rule `account: none`). 0 |
-| `screen ID` | duplicate, cap, years, eligibility, location, title (matches no track title: ask, unless a scorer placed it on a track), score, portal. 0 ok, 1 blocked, 4 needs the user |
+| `screen ID` | duplicate, same text (another employer's ad: ask, or a note while the other job is only queued), employer and group caps, years, eligibility, location, closing date passed (block), title (matches no track title: ask, unless a scorer placed it on a track), score, portal. 0 ok, 1 blocked, 4 needs the user |
 | `run start --count N [--parallel P] [--desk away\|desk] [--practice]` / `run status` / `run next [--n K]` / `run release ID` / `run end` / `run pause --until HH:MM [--reason TEXT]` / `run resume` | the apply run. `next` claims jobs so no two lanes share a company or login portal. `pause` (a usage limit) notes every lane and says how long to wait: once per run, 1 when the run already waited or the reset is too far away. `resume` flags every `submitting` job "submit unconfirmed" (never retried) and lists the tabs to re-check |
 | `recheck [--status backlog,parked] [--limit N]` | close postings that are gone |
 | `import-history FILE [--map company=Col,role=Col,date=Col,url=Col]` | seed the tracker with past applications (status `applied`) |
@@ -94,7 +94,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 
 | File | Written by | Content |
 |---|---|---|
-| `jd.md` | `add`, `salary` | YAML front matter (`id company role location country apply_url source_url source posted employment_type salary`, and from `./jk salary`: `salary_band`, `company_type`, `company_type_why`) then the description |
+| `jd.md` | `add`, `salary` | YAML front matter (`id company role location country apply_url source_url source posted employment_type salary closes`, and from `./jk salary`: `salary_band`, `company_type`, `company_type_why`) then the description |
 | `score.json` | `score` | see below |
 | `analysis.md` | doc-writer | fit verdict, requirement table, likely interview questions |
 | `spec.json` | doc-writer | what to render |
@@ -231,11 +231,35 @@ Hashed files: `docs` covers every rendered PDF and DOCX and `spec.json`; `answer
 `answers_draft.md`; `form` covers `form_dump.json`. The latest entry per kind
 counts, and only while its hashes still match.
 
+Each entry also has `sources`: `{"facts.md": [hash, ...], "resume.yaml": [...], "stories.md": [...],
+"answers.yaml": [...]}`, a 16-character hash per line those files held at review time
+(`jobkit/provenance.py` says what a line is). The review is stale when any of those lines is
+gone or changed; lines added later never make it stale, so parallel runs can add facts and
+answers. Entries without `sources` (older reviews) are checked by file hashes only.
+
+### Closing dates
+`closes` (YYYY-MM-DD) is set by `add` from the source (JSON-LD `validThrough`, MyCareersFuture
+`expiryDate`, Reed `expirationDate`, Pinpoint `deadline_at`), else `--closes`, else the ad's own
+words ("Closing date: 15 January 2027"); `jobkit/closing.py`. Dates more than 400 days ahead are
+placeholders and dropped. It goes to the jd.md front matter, the tracker `closes` column and the
+sweep candidates. The queue reads the tracker column: `./jk tracker set ID closes=DATE` corrects it,
+`closes=` clears it.
+
+### Same text across employers
+`jobkit/repost.py` compares each ad's role text (boilerplate headings, notices, company-voice
+sentences and runs shared by three or more employers, or by two ads of one employer, removed)
+with every tracked job at another employer, any status, and with ads from excluded employers
+the sweep saw (`state/excluded_ads.json`, last 300). A match is flagged in `add` notes and sweep
+flags, asked by `screen` and asked by the gate when the other job was applied to, skipped,
+flagged, parked, closed or is at an excluded employer. The tracker `distinct_from` column (comma-separated ids)
+records the user's "these are different jobs"; that pair is not raised again.
+
 ## Other state files
 - `state/watchlist.csv`: `company,ats,slug,added,via`. `via` is `probe`, `sweep`, `discover:search`, `discover:alerts`, `discover:manual` or `discover:portfolio`.
 - `state/portfolio.json`: `pages{url: {ok, names, links, robots, error, last}}`, `probed{company key: YYYY-MM-DD}`.
 - `state/inbox.json`: `last_scan`, `tracking_since` (first scan; the silent check covers jobs applied since), `jobs{ID: {receipt, last_email, kinds{kind: count}}}`.
 - `state/discover.json`: per `via`, the last discover run: `last, links, leads, boards_checked, boards_watched, run`.
+- `state/excluded_ads.json`: `[{company, role, url, seen, marks: [int, ...]}]`, role-text fingerprints of excluded employers' ads.
 - `state/sources.json`: per source key, last success, last count, consecutive failures, retired flag. Keys are `ats:slug`, `workday:<url>`, `api:<name>`, `rss:<name>`.
 
 ## Locking

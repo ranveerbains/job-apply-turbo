@@ -5,12 +5,11 @@ file hashes, the precheck re-reads form_dump.json against config and the job,
 and the gate recomputes everything each time it runs.
 """
 
-import datetime as dt
 import re
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import runstate, salary, text, writing
+from . import caps, provenance, repost, runstate, salary, text, writing
 from .config import load_config, load_yaml
 from .errors import CheckFailed
 from .jobfolder import folder_for, sha256
@@ -192,7 +191,9 @@ def add_review(ctx: JobContext, kind: str, verdict: str, notes: str = "") -> dic
         what = {"docs": "no rendered documents (run ./jk build)", "answers": "no answers_draft.md",
                 "form": "no form_dump.json"}[kind]
         raise CheckFailed(f"{ctx.id}: nothing to review: {what}")
-    entry = {"kind": kind, "verdict": verdict, "at": now(), "files": files, "notes": notes or ""}
+    # The lines of facts, resume, stories and answers the reviewer checked against (jobkit.provenance)
+    entry = {"kind": kind, "verdict": verdict, "at": now(), "files": files, "notes": notes or "",
+             "sources": provenance.snapshot(ctx.ws)}
     with locked(ctx.folder.reviews):        # two reviewers recording at once must not lose a verdict
         reviews = load_reviews(ctx)
         reviews.append(entry)
@@ -215,6 +216,10 @@ def review_state(ctx: JobContext, kind: str) -> tuple:
     changed = sorted(n for n in set(current) | set(reviewed) if current.get(n) != reviewed.get(n))
     if changed:
         return False, f"{kind} review is stale: changed since review: {', '.join(changed)}"
+    gone = provenance.withdrawn(ctx.ws, latest.get("sources"))    # added lines never count, only lost ones
+    if gone:
+        return False, (f"{kind} review is stale: since the review, {'; '.join(gone)}. Review again against the "
+                       "current files (rebuild first if a document used what was withdrawn)")
     return True, f"{kind} review passed at {latest.get('at')}"
 
 
@@ -738,28 +743,12 @@ def writing_failures(ctx: JobContext, dump: dict | None = None) -> list:
 
 # ---------------------------------------------------------------- the gate
 
-def _applied_on(row) -> dt.date | None:
-    try:
-        return dt.date.fromisoformat(str(row.get("applied") or "")[:10])
-    except ValueError:
-        return None
-
-
 def unresolved_submit(folder) -> bool:
     """True while submission.md has more 'Submit started' than 'Submit not clicked' entries."""
     if not folder.submission.exists():
         return False
     record = folder.submission.read_text(encoding="utf-8")
     return len(re.findall(r"^## Submit started", record, re.M)) > len(re.findall(r"^## Submit not clicked", record, re.M))
-
-
-def company_cap(config, company: str) -> tuple:
-    cap = config.get("targets.company_cap") or {}
-    roles, days = cap.get("roles"), cap.get("days") or 180
-    for name, value in (cap.get("overrides") or {}).items():
-        if text.same_company(name, company):
-            roles = value
-    return roles, days
 
 
 def gate(ws, job_id: str) -> dict:
@@ -816,20 +805,12 @@ def gate(ws, job_id: str) -> dict:
     for name in config.get("targets.exclude_companies") or []:
         if text.same_company(name, ctx.company):
             blocks.append(f"{ctx.company} is in targets.exclude_companies")
-    roles, days = company_cap(config, ctx.company)
-    if roles:
-        since = dt.date.today() - dt.timedelta(days=int(days))
-        count = 0
-        for other in ctx.rows:
-            if other["id"] == job_id or other["status"] not in APPLIED_STATUSES:
-                continue
-            if not text.same_company(other["company"], ctx.company):
-                continue
-            when = _applied_on(other)
-            if when is None or when >= since:
-                count += 1
-        if count >= int(roles):
-            blocks.append(f"company cap: {count} application(s) to {ctx.company} in {days} days (cap {roles})")
+    # The same ad under another employer's name: the user decides (tracker distinct_from records a no)
+    for hit in repost.hits_for(repost.build(ws, ctx.rows), row, ctx.description, ctx.rows):
+        if repost.matters(hit.entry, config):
+            asks.append(repost.advice(hit, job_id))
+    # Employer and group caps count applications only: this job's own claim is not one
+    blocks += [r["message"] for r in caps.check(config, ctx.company, ctx.rows, exclude_id=job_id) if r["blocked"]]
 
     # The portal: a `never` rule (including LinkedIn without browser mode) is never submitted by Claude
     from .portals import load_rules, lookup

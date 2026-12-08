@@ -368,7 +368,7 @@ def job_from_ld(posting: dict, url: str, *, source: str = "link") -> Job:
                source_id=f"{source}:{urlsplit(url).netloc}:{ident}" if ident else "",
                posted=iso_date(posting.get("datePosted")),
                employment_type=employment_type(posting.get("employmentType")), salary=salary,
-               description=html_to_text(posting.get("description")))
+               description=html_to_text(posting.get("description")), closes=iso_date(posting.get("validThrough")))
 
 
 def ld_expired(posting: dict) -> bool:

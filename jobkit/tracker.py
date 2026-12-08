@@ -18,6 +18,8 @@ COLUMNS = [  # (key, header, width)
     ("reason_code", "Reason code", 13), ("reason", "Reason", 36), ("salary", "Salary", 18),
     ("apply_url", "Apply URL", 48), ("source_id", "Source ID", 24), ("folder", "Folder", 36),
     ("notes", "Notes", 40), ("updated", "Updated", 17),
+    ("closes", "Closes", 11),            # closing date, YYYY-MM-DD (jobkit.closing)
+    ("distinct_from", "Distinct from", 14),   # ids the user said are other postings despite the same text
 ]
 KEYS = [c[0] for c in COLUMNS]
 HEADER_TO_KEY = {c[1]: c[0] for c in COLUMNS}
