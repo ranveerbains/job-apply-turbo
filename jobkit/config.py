@@ -30,7 +30,8 @@ DEFAULTS = {
     "forms": {"demographics": "decline", "demographic_answers": {}, "marketing_consent": False,
               "legal_boxes": "ask", "nda_boxes": "ask", "source_answer": "Company website", "optional_sections": "fill",
               "no_ai_requests": "continue"},
-    "salary": {"below_band": "ask", "markets": {}},
+    "salary": {"below_band": "ask", "band_rule": "midpoint", "no_row": "use_expected", "company_types": {},
+               "markets": {}},
     "run": {"submit": "auto", "default_count": 5, "parallel": 3, "browser": "chrome"},
     "inbox": {"enabled": False},
     "guard": {"never_claim": [], "confidential": []},
@@ -47,6 +48,8 @@ CHOICES = {
     "forms.optional_sections": ("fill", "skip"),
     "forms.no_ai_requests": ("continue", "ask", "skip"),
     "salary.below_band": ("apply_at_top", "ask", "skip"),
+    "salary.band_rule": ("midpoint", "figure", "top"),
+    "salary.no_row": ("use_expected", "ask"),
     "run.submit": ("auto", "ask", "never"),
     "run.browser": ("chrome", "none"),
     "sources.linkedin.mode": ("off", "links", "browser"),
@@ -146,7 +149,8 @@ def validate(data: dict) -> list:
     for loc in cfg.get("targets.locations") or []:
         if not loc.get("country"):
             errors.append("every entry in targets.locations needs a country code")
-    return errors
+    from .salary import config_errors
+    return errors + config_errors(data)
 
 
 def prepare(raw: dict) -> dict:

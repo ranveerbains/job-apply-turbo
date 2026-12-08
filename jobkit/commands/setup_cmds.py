@@ -30,6 +30,7 @@ from ..config import Config, dump_yaml, load_yaml, prepare, validate
 from ..errors import EXIT_FAIL, EXIT_OK, EXIT_USAGE, ConfigError
 from ..locking import locked
 from ..paths import PACKS
+from ..salary import config_errors as salary_config_errors
 
 BANK = PACKS / "setup" / "questions.yaml"
 TYPES = ("text", "choice", "multi", "number", "bool", "files", "confirm")
@@ -419,6 +420,8 @@ def file_problems(ctx: Context, stage: str | None = None) -> list:
             market = markets.get(code)
             if not market or not market.get("currency") or not market.get("period"):
                 checks.append(f"config.yaml: salary.markets.{code} needs currency and period")
+        if stage == "salary":   # a full check already ran validate()
+            checks += [f"config.yaml: {e}" for e in salary_config_errors(cfg.data)]
     if want("essays") and ws.answers.exists():
         try:
             load_yaml(ws.answers, default={})

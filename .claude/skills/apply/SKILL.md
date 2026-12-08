@@ -104,8 +104,10 @@ What to do:
   with code `legal`.
 - `PORTAL`: add or update the entry in `workspace/portals.yaml` (`match`,
   `status`, `account`, `playbook`, `note`). One entry per host.
-- Salary: the form-filler uses the rule in `forms.md`. If `salary.markets`
-  has no entry for the job's country, it is a `NEEDS-ANSWER`.
+- Salary: the form-filler enters what `./jk salary ID` gives (`forms.md`).
+  Exit 4 (no market, no row that fits, an unrecorded company type, a band
+  under the floor) is a `NEEDS-ANSWER`. Name any company type an agent
+  recorded in the report.
 
 ## 4. Submitting
 

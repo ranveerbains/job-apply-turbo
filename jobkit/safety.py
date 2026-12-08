@@ -10,11 +10,12 @@ import re
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import runstate, text, writing
+from . import runstate, salary, text, writing
 from .config import load_config, load_yaml
 from .errors import CheckFailed
 from .jobfolder import folder_for, sha256
 from .locking import locked
+from .salary import CURRENCIES, convert, parse_amounts, period_named
 from .tracker import APPLIED_STATUSES, Editor, Tracker, now
 
 RESTRICTED_BOXES = ("arbitration", "nda", "background_check", "signature", "fee")
@@ -83,11 +84,6 @@ NEEDS_PERMIT = re.compile(r"\b(require|need)s?\b[^?]{0,40}\b(visa|work permit|pe
                           r"employment pass)", re.I)
 CONSENT_VALUE = re.compile(r"^\s*(i )?(agree|accept|consent|acknowledge|authori[sz]e|confirm|understand|certify)|"
                            r"^\s*i do\b", re.I)
-CURRENCIES = {"USD": r"\busd\b|(?<![a-z])us\$", "EUR": r"\beur\b|€", "GBP": r"\bgbp\b|£",
-              "SGD": r"\bsgd\b|(?<![a-z])s\$", "HKD": r"\bhkd\b|(?<![a-z])hk\$", "AUD": r"\baud\b|(?<![a-z])a\$",
-              "CAD": r"\bcad\b|(?<![a-z])c\$", "NZD": r"\bnzd\b|(?<![a-z])nz\$",
-              "INR": r"\binr\b|₹|\brs\.?\s?\d", "AED": r"\baed\b", "CHF": r"\bchf\b", "JPY": r"\bjpy\b|¥",
-              "CNY": r"\bcny\b|\brmb\b", "MYR": r"\bmyr\b|\brm\s?\d", "IDR": r"\bidr\b"}
 INJECTION = re.compile(
     r"ignore (all |any |your |the |of )*(previous|prior|above|earlier|other) (instructions|prompts?)|disregard (the|all|any|your) "
     r"(previous |prior |above )?instructions|system prompt|(ai|llm|language model|automated|bot|agent|assistant)s?"
@@ -133,6 +129,14 @@ class JobContext:
         self.role = str(self.row.get("role") or self.meta.get("role") or "")
         self.country = text_country(self.row.get("country") or self.meta.get("country"))
         self.names = self.folder.doc_names(self.config, self.company)
+        self._salary = None
+
+    def salary_decision(self) -> dict:
+        """What `./jk salary` gives for this job, from the files as they are now."""
+        if self._salary is None:
+            inputs = salary.job_inputs(self.config, self.folder, self.meta, self.company, self.country)
+            self._salary = salary.decide(self.config, inputs)
+        return self._salary
 
     def doc_paths(self) -> list:
         """Rendered PDFs for this job, in a fixed order."""
@@ -325,44 +329,10 @@ def nda_agreed(label: str, config) -> bool:
     return {k for k, p in BOX_PATTERNS if k in RESTRICTED_BOXES and re.search(p, label, re.I)} == {"nda"}
 
 
-def parse_amounts(value: str) -> list:
-    out = []
-    for match in re.finditer(r"(\d[\d,. ]*\d|\d)\s*([kKmM])?(?![A-Za-z])", _norm(value)):
-        digits = match.group(1).replace(",", "").replace(" ", "")
-        if digits.count(".") > 1:
-            digits = digits.replace(".", "")
-        try:
-            number = float(digits)
-        except ValueError:
-            continue
-        unit = (match.group(2) or "").lower()
-        number *= 1000 if unit == "k" else 1_000_000 if unit == "m" else 1
-        out.append(number)
-    return out
-
-
-PERIODS = [("hour", r"hour|/\s*hr\b|\bp/?h\b|stunde"), ("day", r"\bday\b|daily|per diem|/\s*d\b"),
-           ("week", r"week|/\s*wk\b"), ("month", r"month|/\s*mo\b|\bpcm\b|\bp/?m\b|monat|mensual|\bmois\b"),
-           ("year", r"annual|year|/\s*yr\b|per annum|\bp\.?a\.?(?![a-z])|\bjahr|\banual")]
-
-
-def _period(*texts) -> str | None:
-    """The pay period a value or label names; the value wins over the label."""
-    for value in texts:
-        low = _norm(value).lower()
-        for period, pattern in PERIODS:
-            if re.search(pattern, low):
-                return period
-    return None
-
-
 def _period_factor(label: str, market_period: str, value: str = "") -> float:
     """Multiply a form amount by this to compare it with the market's period."""
-    per_year = {"year": 1, "month": 12, "week": 52, "day": 260, "hour": 2080}
-    asked = _period(value, label)
-    if not asked:
-        return 1.0
-    return per_year[asked] / per_year.get(market_period or "year", 1)
+    asked = period_named(value, label)
+    return convert(1.0, asked, market_period) if asked else 1.0
 
 
 # ---------------------------------------------------------------- precheck
@@ -476,7 +446,7 @@ def _check_work_rights(label: str, value: str, ctx: JobContext, out: Findings):
         out.fail(f"'{label}' answered '{value}' but config.yaml says {ctx.country} {topic}: {expected}")
 
 
-def _check_salary(label: str, value: str, ctx: JobContext, out: Findings):
+def _check_salary(label: str, value: str, ctx: JobContext, out: Findings, approved: bool = False):
     if not SALARY_FIELD.search(label) or _empty(value):
         return
     amounts = parse_amounts(value)
@@ -493,6 +463,7 @@ def _check_salary(label: str, value: str, ctx: JobContext, out: Findings):
     if currency and named and currency not in named:
         out.ask(f"'{label}' is {value} in {'/'.join(sorted(named))}, but salary.markets.{ctx.country} is in "
                 f"{currency}: confirm the figure with the user")
+        return
     factor = _period_factor(label, market.get("period") or "year", value)
     lowest, highest = min(amounts) * factor, max(amounts) * factor
     expected = market.get("expected") or floor
@@ -505,6 +476,44 @@ def _check_salary(label: str, value: str, ctx: JobContext, out: Findings):
     if expected and highest > 3 * expected:
         out.ask(f"'{label}' is {value}, over three times your expected {expected} {currency} per {period}: "
                 f"wrong period or currency?")
+    if not approved:
+        _check_salary_rule(label, amounts, factor, ctx, out, value)
+
+
+def _check_salary_rule(label: str, amounts: list, factor: float, ctx: JobContext, out: Findings, value: str):
+    """The figure must be the one `./jk salary` gives from the recorded inputs, unless the user approved it."""
+    decision = ctx.salary_decision()
+    kind = salary.field_kind(label)
+    if str(decision.get("company_type_from") or "").startswith("jd.md"):
+        out.warn(f"'{label}': company type '{decision['company_type']}' was recorded by an agent "
+                 f"({decision['company_type_from']}): name it in the report")
+    if kind != "current" and decision["action"] == "skip":
+        out.fail(f"'{label}' is filled but {decision['reason']}: skip the job")
+        return
+    if kind != "current" and decision["action"] != "enter":
+        out.ask(f"'{label}' is {value}, but the salary rule needs the user: {decision['reason']}")
+        return
+    target = salary.target_for(decision, kind)
+    unit = f"{decision['currency']} per {decision['period']}"
+    if target is None:
+        key = "current" if kind == "current" else "floor"
+        out.fail(f"'{label}' is {value}, but config.yaml salary.markets.{ctx.country}.{key} is not set: "
+                 f"the figure would be invented (leave it for the user)")
+        return
+    values = [a * factor for a in amounts]
+    top = max(values)
+    values = [v for v in values if v >= top / 5]           # drop a bonus %, a year
+    slack = max(target * 0.005, factor)                     # whole-unit rounding after a period conversion
+    low, high = min(values), max(values)
+    if low < high and low >= high / 2:                      # a range, e.g. a dropdown option
+        ok = low - slack <= target <= high + slack
+    else:
+        ok = abs(high - target) <= slack
+    if not ok:
+        what = {"expected": "the salary rule gives", "minimum": "your floor is", "current": "your current pay is"}[kind]
+        how = f" ({decision['reason']})" if kind == "expected" else ""
+        out.fail(f"'{label}' is {value}, but {what} {salary.show(target)} {unit}{how}. "
+                 f"Enter that (see ./jk salary {ctx.id}), or get the user's approval")
 
 
 def _check_demographics(label: str, value: str, ctx: JobContext, out: Findings):
@@ -677,7 +686,7 @@ def precheck(ctx: JobContext, dump: dict | None = None) -> Findings:
             for name in other_companies_in(value, ctx):
                 out.fail(f"'{label}' mentions another company you track ('{name}'): a pre-filled or reused answer?")
         _check_work_rights(label, value, ctx, out)
-        _check_salary(label, value, ctx, out)
+        _check_salary(label, value, ctx, out, approved=field.get("approved_by_user") is True)
         _check_demographics(label, value, ctx, out)
     _check_boxes(dump, ctx, out)
 

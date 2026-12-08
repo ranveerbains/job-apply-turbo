@@ -71,19 +71,31 @@ A key missing from `config.yaml` has its default: `forms.demographics: decline`,
 
 ## Salary
 
-Use `salary.markets` for the job's country (currency and period as the form
-asks; convert period only by plain arithmetic, and say so in notes).
+Run `./jk salary ID --period <the form's period>` and enter what it prints.
+Never work the figure out yourself: the gate runs the same lookup and fails
+any other number. It uses `salary.markets` for the job's country, the row
+for the job's track and company type if the market has rows, and the posted
+band in `jd.md`, under `salary.band_rule`, `salary.below_band` and
+`salary.no_row`.
 
-- No posted band: enter `expected`.
-- Posted band containing `expected`: enter `expected`, or the band midpoint if
-  that is higher. Never the bottom of a band.
-- Band entirely above `expected`: enter the band midpoint.
-- Band top below `floor`: follow `salary.below_band`: `apply_at_top` enters the
-  band top; `ask` is a `NEEDS-ANSWER`; `skip` is `FLAG: salary`.
-- A dropdown of ranges: the range containing the figure above.
+- The posting or form shows a band that `./jk salary` does not list: record
+  it, `./jk salary ID --band "<band exactly as posted>"`, and run it again.
+- It asks for the company type: pick the `salary.company_types` entry whose
+  `means` fits, from the posting or the company's own site, and record it
+  with `./jk salary ID --company-type <id> --why "<the evidence>"`. None
+  fits, or you cannot tell: `NEEDS-ANSWER`. Never pick a type for its pay.
+- Exit 0: enter the `ENTER` figure (a "minimum acceptable" field gets the
+  floor). Convert period only by plain arithmetic, rounded to whole units,
+  and say so in notes. A dropdown of ranges: the range containing the figure.
+- Exit 4: `NEEDS-ANSWER`, with the reason it printed. With no market or no
+  row that fits, add a proposal from `.claude/skills/track/salary-research.md`
+  (the table and the figure) so the user can approve it in one reply.
+- Exit 1: `FLAG: salary` (the band is under the floor and
+  `salary.below_band` is `skip`).
 - Current salary: `current` if set; if not set and the field is required,
   `NEEDS-ANSWER`.
-- No market for the country: `NEEDS-ANSWER` (save to `config:salary.markets`).
+- A figure the user gave you for this job only: enter it and set
+  `approved_by_user: true` on that field.
 
 ## Checkboxes
 

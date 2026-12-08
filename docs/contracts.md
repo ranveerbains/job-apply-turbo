@@ -69,6 +69,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `questions ID\|URL` | list an application form's questions without a browser. 4 if unsupported |
 | `build ID` / `build --base [--track T] [--out DIR]` | render documents, trim to page limits, check the PDF text. 0, 1, 2 |
 | `check-writing FILE... [--kind resume\|letter\|answers]` | AI-writing tells, never-claim and confidential terms. 0, 1 |
+| `salary ID [--period year\|month\|hour] [--band TEXT] [--company-type T --why TEXT]` | the pay figure a form gets for this job (`jobkit/salary.py`), with the track, company type, band and row it came from. `--band` and `--company-type` record those inputs in `jd.md`. 0 enter it, 1 skip the job, 4 the user decides |
 | `precheck ID` | check `form_dump.json` against config and the job. 0, 1, 2 |
 | `review ID --kind docs\|answers\|form --verdict pass\|fail [--notes TEXT]` | record a reviewer verdict bound to file hashes |
 | `gate ID` | may this job be submitted? 0 allow, 1 block, 4 ask the user |
@@ -89,7 +90,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 
 | File | Written by | Content |
 |---|---|---|
-| `jd.md` | `add` | YAML front matter (`id company role location country apply_url source_url source posted employment_type salary`) then the description |
+| `jd.md` | `add`, `salary` | YAML front matter (`id company role location country apply_url source_url source posted employment_type salary`, and from `./jk salary`: `salary_band`, `company_type`, `company_type_why`) then the description |
 | `score.json` | `score` | see below |
 | `analysis.md` | doc-writer | fit verdict, requirement table, likely interview questions |
 | `spec.json` | doc-writer | what to render |
@@ -266,7 +267,8 @@ http(s) addresses (no `file://`, localhost or private networks, also after redir
 
 Shared helpers (do not reimplement): `jobkit.text` (company, title, URL, years),
 `jobkit.tracker`, `jobkit.jobfolder` (`add_job`, `folder_for`, `doc_names`),
-`jobkit.config`, `jobkit.runstate`, `jobkit.locking`.
+`jobkit.config`, `jobkit.runstate`, `jobkit.locking`, `jobkit.salary` (amounts, pay periods, and
+`decide(config, job_inputs(...))`, the one place the pay figure for a job is worked out).
 
 ## Packs
 

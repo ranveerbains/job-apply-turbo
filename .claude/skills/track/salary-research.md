@@ -1,13 +1,15 @@
 # Pay research
 
 Used when the user asks what a role should pay, when `salary.markets` has no
-entry for a country, or when a posted band looks far from their figures. The
-output is a proposal; the user decides.
+entry for a country, when `./jk salary` finds no row for a job and
+`salary.no_row` is `ask`, or when a posted band looks far from their figures.
+The output is a proposal; the user decides.
 
 ## Method
 
 1. **Pin the role.** Title, level (from the posting's years and duties, not the
-   title alone), place, employment type, and the company's size or sector.
+   title alone), place, employment type, and the company's size or sector
+   (its `salary.company_types` entry, if the user has them).
 2. **Collect data.** A researcher agent, web only, for this level in this
    place: published bands in postings (the strongest source), government or
    industry pay surveys, recruiter salary guides, and pay-data sites. At least
@@ -24,7 +26,9 @@ output is a proposal; the user decides.
    - `floor` the lowest figure the user said they would accept, or ask.
    Show the reasoning in two or three lines. `rules.md` may hold the user's own
    rule for where to aim; follow it.
-6. **Save after the user agrees.** Write it to `config.yaml`:
+6. **Save after the user agrees.** Show the table and the proposal and wait
+   for a yes or a changed figure. Then write it to `config.yaml`, as the
+   market's own figure when the country is new:
 
    ```yaml
    salary:
@@ -32,8 +36,30 @@ output is a proposal; the user decides.
        "GB": {currency: GBP, period: year, expected: 52000, floor: 45000, current: null}
    ```
 
+   or, when the figure is for one kind of role or employer in a market that
+   already has one, as a row under it (same currency and period; `floor`
+   falls back to the market's):
+
+   ```yaml
+   salary:
+     markets:
+       "GB":
+         currency: GBP
+         period: year
+         expected: 52000
+         floor: 45000
+         rows:
+           - {track: analyst, company_type: public, expected: 48000}
+   ```
+
+   A row needs a `track` id from `tracks`, a `company_type` id from
+   `salary.company_types`, or both. Ask before adding a company type; give
+   it a `means` sentence that says which employers it covers. If the user
+   wants the figure for this one job only, the form-filler enters it with
+   `approved_by_user: true` and nothing is saved.
+
    Record the sources and date in `rules.md` under a "Pay" heading, one line
-   per market, replacing the old line.
+   per market or row, replacing the old line.
 
 ## In forms
 

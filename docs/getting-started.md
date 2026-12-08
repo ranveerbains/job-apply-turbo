@@ -64,7 +64,7 @@ You can stop at any time and type `/setup` later to carry on.
 | eligibility | Work rights per country, notice, start date, office days, travel, shifts | Answer (1) |
 | forms | Declarations (tick any that apply, or "none of these"), privacy boxes, diversity questions | Answer; nothing here is ever assumed for you (1) |
 | essays | Drafts "why this company" and "why you" in your voice | Edit until right; only approved text is saved (1) |
-| salary | Expected figure and floor per country, optional research with sources | Decide (1) |
+| salary | Expected figure and floor per country, optional research with sources, optional finer figures by role or employer | Decide (1) |
 | history | Imports past applications; optional read-only Gmail connection | Give the file or say none (1) |
 | sources | How many helper agents at once; scout agents find and check job boards; then ready-made searches to switch on job-alert emails | Pick sources, set up alerts (3) |
 | run | Submit mode, with defaults for jobs per run and schedule | Choose (1) |
