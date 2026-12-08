@@ -122,6 +122,7 @@ checks filled forms and decides whether a job may be submitted. Skills call
   later.
 - Reads your CV and other uploads: PDF, Word or text.
 - Builds your fact file. Nothing outside it is ever claimed.
+- Asks which resume to use: the built-in template or your own PDF.
 - Resume tracks: separate versions for the different kinds of role you want.
 - Story bank of real achievements, with outcomes and numbers.
 - Never-claim list and confidential topics, enforced by code.
@@ -162,8 +163,9 @@ checks filled forms and decides whether a job may be submitted. Skills call
 
 ### 4. Writing the documents
 
-- A tailored resume for each job (PDF and Word) within your page limit, or your
-  own PDF unchanged.
+- You choose at setup: the built-in template, tailored for each job (PDF and
+  Word, within your page limit), or your own format, with your PDF sent
+  unchanged. Cover letters and answers are tailored either way.
 - A cover letter, and a selection-criteria statement when the job asks.
 - Drafts of the form's free-text answers.
 - Checks for AI-sounding writing, and a second agent that audits every claim

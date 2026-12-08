@@ -282,6 +282,7 @@ DUBLIN = {"person": {"first_name": "A", "last_name": "B", "email": "a@example.co
 
 def test_typical_setups_stay_short(persona, ws):
     """About 40 required questions in about 20 interactions, for every example user."""
+    # resume format, NDA and similar one-off choices put the ceiling slightly above that
     cases = [s.Context(persona(name)) for name in ("developer", "nurse", "accountant")]
     (ws.uploads / "cv.md").write_text("cv", encoding="utf-8")
     cases.append(ctx_for(ws, DUBLIN, {"answered": {}, "skipped": {}, "values": {}, "stages_done": [],
@@ -289,8 +290,8 @@ def test_typical_setups_stay_short(persona, ws):
     for ctx in cases:
         ctx.state = {"answered": {}, "skipped": {}, "values": {}, "stages_done": [], "completed_at": None}
         required = [q for q in s.current_questions(ctx) if q.get("required")]
-        assert len(required) <= 41, [q["id"] for q in required]
-        assert len(s.batches(required)) <= 20, s.batches(required)
+        assert len(required) <= 42, [q["id"] for q in required]
+        assert len(s.batches(required)) <= 21, s.batches(required)
 
 
 def test_field_is_known_before_any_field_question():
@@ -410,3 +411,10 @@ def test_practice_submissions_show_values_and_boxes(ws, capsys):
     assert "resume = Mei_Resume.pdf" in out
     assert main(["practice", "submissions", "--brief"]) == 0
     assert "First name" not in capsys.readouterr().out
+
+
+def test_every_user_is_asked_which_resume_format_to_use(persona):
+    ctx = s.Context(persona("developer"))
+    ctx.state = {"answered": {}, "skipped": {}, "values": {}, "stages_done": [], "completed_at": None}
+    tracks = [q for q in s.current_questions(ctx) if q["stage"] == "tracks"]
+    assert tracks[0]["id"] == "tracks.mode" and tracks[0]["required"]

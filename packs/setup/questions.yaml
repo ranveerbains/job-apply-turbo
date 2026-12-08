@@ -189,6 +189,21 @@ stages:
   - id: tracks
     title: Resume versions
     questions:
+      - id: tracks.mode
+        ask: >-
+          Which resume should your applications use: the workflow's template, or
+          your own format?
+        why: >-
+          The workflow's template (answer "tailored") is a plain one-column layout,
+          rewritten for each job from your confirmed facts. Your own format (answer
+          "fixed") sends your PDF exactly as it is, so the resume is the same for
+          every job; cover letters and form answers are still tailored.
+        save: config:documents.resume
+        type: choice
+        options: [tailored, fixed]
+        default: tailored
+        required: true
+        batch: tracks.format
       - id: tracks.list
         ask: >-
           Here are the kinds of role I would search for, each with its own resume
@@ -213,17 +228,6 @@ stages:
         batch: tracks.plan
         ask_if: {key: documents.resume, equals: tailored}
         propose: Draft each headline and summary only from facts.md and show them with the track proposal, side by side.
-      - id: tracks.mode
-        ask: >-
-          Claude tailors the resume for each job from your facts (reorders and rewords
-          true facts). Or should it always send your own PDF unchanged?
-        why: Tailored fits each posting; fixed sends exactly what you made.
-        save: config:documents.resume
-        type: choice
-        options: [tailored, fixed]
-        default: tailored
-        required: false
-        batch: tracks.plan
       - id: tracks.fixed_file
         ask: Which file in workspace/uploads should be sent unchanged?
         why: Fixed mode needs the exact PDF to upload.

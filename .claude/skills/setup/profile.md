@@ -88,7 +88,16 @@ confirmed by the user and added to facts.md. Re-run until it exits 0.
 
 ## tracks
 
-One interaction: tracks, search titles and headlines together. A track is
+Ask the resume format first (`tracks.mode`), on its own: "the workflow's
+template, rewritten for each job" (`tailored`) or "my own format, my PDF sent
+unchanged" (`fixed`). Say plainly that their own design cannot be tailored: it
+goes out the same every time. For `fixed`, ask which PDF and save its path
+relative to the workspace (`uploads/cv.pdf`) in `documents.fixed_resume`; a
+Word file needs exporting to PDF first. For `tailored`, offer a preview of the
+template once `resume.yaml` passes: `./jk build --base --track <id>`. If they
+dislike it, they can still switch to `fixed`.
+
+Then one interaction: tracks, search titles and headlines together. A track is
 one version of the resume aimed at one family of roles, and its titles are
 what the search uses. Propose from the CV:
 
@@ -105,13 +114,9 @@ use for the same job (Registered Nurse and Staff Nurse), never seniority
 words ("junior", "graduate"); seniority is judged from the description. Save
 to `config.tracks` as `{id, name, titles: [...], exclude_titles: []}`.
 
-In the same message, show each track's draft headline and two or three
-sentence summary (`resume.yaml` `tracks.<id>`, with `section_order` and
-`bullet_order`), only from facts.md, and mention the default: `tailored`
-(each application gets the resume reordered and reworded from true facts).
-If they would rather send their own PDF unchanged (`fixed`), ask which file
-and save its path relative to the workspace (`uploads/cv.pdf`) in
-`documents.fixed_resume`.
+For `tailored`, show in the same message each track's draft headline and two
+or three sentence summary (`resume.yaml` `tracks.<id>`, with `section_order`
+and `bullet_order`), only from facts.md.
 
 ## stories
 
