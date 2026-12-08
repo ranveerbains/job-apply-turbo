@@ -69,7 +69,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `import-history FILE [--map company=Col,role=Col,date=Col,url=Col]` | seed the tracker with past applications (status `applied`) |
 | `sources` | source health and which sources lead to applications and interviews |
 | `questions ID\|URL` / `questions ID --missing` | list an application form's questions without a browser. 4 if unsupported. `--missing`: questions with no saved answer, from the form, `form_questions.json` or earlier forms on the same host; 0 none, 4 some required ones need the user |
-| `inbox scanned [--date D]` / `inbox log [ID] --kind KIND [--date D]` / `inbox check [--silent-days N] [--follow-up-days N] [--dry-run]` | record the read-only inbox scan in `state/inbox.json`. `log` with any kind but `other` turns an unconfirmed submit into `applied`. `check` lists applied jobs with no email after `inbox.silent_days`, unconfirmed submits, and sets a follow-up `next_action` after `inbox.follow_up_days` without email. Never sends. 0 |
+| `inbox scanned [--date D]` / `inbox log [ID] --kind KIND [--date D]` / `inbox check [--silent-days N] [--follow-up-days N] [--dry-run]` | record the read-only inbox scan in `state/inbox.json`. `log` with any kind but `other`, dated on or after the last submit start, turns an unconfirmed submit into `applied` (`rejected` for a rejection); an earlier email proves nothing. `check` lists applied jobs with no email after `inbox.silent_days`, unconfirmed submits, and sets a follow-up `next_action` after `inbox.follow_up_days` without email. Never sends. 0 |
 | `build ID` / `build --base [--track T] [--out DIR]` | render documents, trim to page limits, check the PDF text. With `own_docx`, 3 when no PDF converter is found. 0, 1, 2, 3 |
 | `own-template status\|map\|outline\|check\|approve` | the user's own .docx: `map [--file F] [--write-resume] [--force]` proposes `own_docx_map.yaml` (1 with reasons for a layout it refuses); `outline` numbers the paragraphs; `check [--track T]` validates the map, round trip, writing and a preview PDF; `approve` records the user's yes. `status` is 1 when no converter is found |
 | `check-writing FILE... [--kind resume\|letter\|answers]` | AI-writing tells, never-claim and confidential terms. 0, 1 |
@@ -90,7 +90,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 - The gate blocks while `submission.md` has more `Submit started` than `Submit not clicked` entries, however the row got back to `claimed` or `ready`.
 - `record ID submitted` is also accepted from `flagged`, once an email or the user confirms an unconfirmed submission.
 - `inbox log ID --kind received` (or any reply but `other`) does the same for a job that is `submitting` or flagged with an unresolved submit; the applied date is the day the submit started.
-- `run resume` flags every `submitting` job with the reason "submit unconfirmed"; nothing retries it.
+- `run resume` flags every `submitting` job with the reason "submit unconfirmed"; nothing retries it. Such a job (and one `record ID flagged` while `submitting`) is kept in the run's `unconfirmed[]` and counts against `count` until a receipt (`submitted[]`) or `record ID ready --not-clicked` settles it.
 
 ## Job folder
 
@@ -288,7 +288,7 @@ records the user's "these are different jobs"; that pair is not raised again.
 When a command needs both, it locks `state/run.json` (`runstate.edit`) first, then the tracker (`Tracker.edit`). Never the other way round.
 
 ## Run state: `state/run.json` (`jobkit/runstate.py`)
-`id, started_at, count, parallel, desk, submit_mode, practice, submitted[], claims{job_id: {lane_keys[], at}}, ended_at`,
+`id, started_at, count, parallel, desk, submit_mode, practice, submitted[], unconfirmed[], claims{job_id: {lane_keys[], at}}, ended_at`,
 and after a usage limit `pauses[]`: `{at, until, reason, wait, resumed_at, lanes[{id, status, portal, needs_sign_in,
 session_minutes, form_filled, submit_unknown}]}`. `run next` claims nothing while the last pause has no `resumed_at`.
 A `practice` run claims and submits only rows with source `practice`; other runs never claim them.

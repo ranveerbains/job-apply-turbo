@@ -5,8 +5,9 @@
                                                   one job email (without ID: give --company)
     inbox check [--silent-days N] [--follow-up-days N] [--dry-run]
 
-`log` with any kind but `other` proves the employer has the application: a job flagged
-"submit unconfirmed" (or still `submitting`) becomes `applied`. `check` lists applied jobs with
+`log` with any kind but `other`, dated on or after the last submit start, proves the employer has
+the application: a job flagged "submit unconfirmed" (or still `submitting`) becomes `applied`
+(`rejected` for a rejection). An earlier email proves nothing. `check` lists applied jobs with
 no email at all after `inbox.silent_days` (a submit that may have failed silently) and sets a
 follow-up next action on applied jobs with no email for `inbox.follow_up_days`. Nothing is ever
 sent: the follow-up is a task for the user.
@@ -15,7 +16,6 @@ sent: the follow-up is a task for the user.
 import datetime as dt
 import json
 
-from .. import runstate
 from ..cli import emit
 from ..config import load_config
 from ..errors import CheckFailed, ConfigError, EXIT_OK
@@ -23,7 +23,7 @@ from ..jobfolder import folder_for
 from ..locking import locked
 from ..safety import unresolved_submit
 from ..tracker import Tracker, today
-from .record import append_submission
+from .record import _release, append_submission
 
 KINDS = ("received", "assessment", "task", "interview", "offer", "rejection", "other")
 UNCONFIRMED = "submit unconfirmed"
@@ -138,20 +138,25 @@ def _log(args, ws):
     text = f"{job_id or item['company']}: {args.kind} email on {when} logged"
     cleared = False
     if job_id and not args.suspicious and args.kind != "other" and _unconfirmed(ws, row):
-        # The employer has the application, so the click went through. Record it as submitted.
-        started = _submit_started_on(ws, row) or when
-        append_submission(folder_for(ws, row), "Submitted (confirmed by email)",
-                          [f"Confirmation: {args.kind} email dated {when}"])
-        with tracker.edit() as editor:
-            if not editor.get(job_id).get("applied"):
-                editor.update(job_id, applied=started)
-            editor.set_status(job_id, "applied")
-        run = runstate.load(ws)
-        if run and not run.get("ended_at") and job_id in (run.get("claims") or {}):
-            with runstate.edit(ws) as live:
-                live["claims"].pop(job_id, None)
-        cleared = True
-        text += f"; '{UNCONFIRMED}' cleared: {job_id} is now applied (submitted {started})"
+        started = _submit_started_on(ws, row)
+        if started and when < started:
+            # An email from before the click is about something else (an earlier application): it proves nothing.
+            text += f"; dated before the submit started ({started}): proves nothing, '{UNCONFIRMED}' kept"
+        else:
+            # The employer has the application, so the click went through. Record it as submitted.
+            started = started or when
+            outcome = "rejected" if args.kind == "rejection" else "applied"
+            append_submission(folder_for(ws, row), "Submitted (confirmed by email)",
+                              [f"Confirmation: {args.kind} email dated {when}"])
+            with tracker.edit() as editor:
+                if not editor.get(job_id).get("applied"):
+                    editor.update(job_id, applied=started)
+                editor.set_status(job_id, "applied")
+                if outcome == "rejected":
+                    editor.set_status(job_id, "rejected")
+            _release(ws, job_id, submitted=True)       # counts as submitted in the run, no longer unconfirmed
+            cleared = True
+            text += f"; '{UNCONFIRMED}' cleared: {job_id} is now {outcome} (submitted {started})"
     return {"id": job_id, "kind": args.kind, "date": when, "cleared_unconfirmed": cleared, "job": job}, text
 
 

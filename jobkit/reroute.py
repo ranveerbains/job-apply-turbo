@@ -8,10 +8,12 @@ account), look for the same posting where anyone can apply as a guest:
 2. The employer's boards on guest-apply systems, found by name through the ATS APIs only
    (`probe_name`), and read through their public board APIs.
 
-A route is used only when the match is clear: the same employer (named by the ATS, or reached
-from the job's own page), the same title once places and work modes are set aside, the same
-place when both sides name one, exactly one such posting, and a portal rule that says the
-route needs no account and no user. Anything less is reported, never switched.
+A route is used only when the match is clear: the same employer as the ATS itself names it (its
+company name, or the board's slug where the ATS names none; never the name we asked with), the
+same title once places and work modes are set aside, the same place (both sides must name one),
+exactly one such posting, and a portal rule that says the route needs no account and no user.
+Anything less is reported as possible, never switched. A link in the ad or on its page is data,
+not evidence of the employer.
 """
 
 import dataclasses
@@ -89,7 +91,7 @@ def find_routes(row: dict, description: str, meta: dict, rules: list, mod=None) 
     out = {"routes": [], "possible": [], "checked": []}
     seen = set()
 
-    def consider(job, evidence: str, need_place: bool):
+    def consider(job, evidence: str):
         if job is None or not job.title:
             return
         link = form_link(job)
@@ -103,8 +105,8 @@ def find_routes(row: dict, description: str, meta: dict, rules: list, mod=None) 
         if place is False:
             out["possible"].append(f"{label}: same title, different place")
             return
-        if place is None and need_place:
-            out["possible"].append(f"{label}: same title, but no place to confirm the employer")
+        if place is None:
+            out["possible"].append(f"{label}: same title, but no place to confirm it is the same job")
             return
         rule = lookup(link, rules)
         if not sign_in_free(rule):
@@ -127,13 +129,15 @@ def find_routes(row: dict, description: str, meta: dict, rules: list, mod=None) 
             if parsed[0] == "workday":
                 continue                  # Workday needs an account anyway
             try:
-                job = _ats.get_one(*parsed, company)
+                job = _ats.get_one(*parsed)        # no name passed: the employer is what the ATS says
             except Exception:
                 continue
-            if job is not None and job.company and not same_company(company, job.company) \
-                    and parsed[0] not in ("lever", "ashby", "pinpoint"):
+            if job is not None and not same_company(company, job.company):
+                if job.title:
+                    out["possible"].append(f"{job.title} | {job.location or '?'} | {form_link(job)}: linked from "
+                                           f"{where}, but the ATS names the employer '{job.company or '?'}'")
                 continue
-            consider(job, f"linked from {where}", need_place=False)
+            consider(job, f"linked from {where}")
 
     # 2. the employer's boards on guest-apply systems, by name (ATS hosts only)
     if not out["routes"] and company:
@@ -146,14 +150,16 @@ def find_routes(row: dict, description: str, meta: dict, rules: list, mod=None) 
             for board in boards:
                 out["checked"].append(f"{board.ats}:{board.slug}")
                 named = board.ats not in ("lever", "ashby", "pinpoint")
+                if not same_company(company, board.company if named else board.slug):
+                    out["possible"].append(f"{board.ats}:{board.slug}: another employer's board, not read")
+                    continue
                 try:
                     jobs = mod.fetch_board(board.ats, board.slug, company=board.company)
                 except Exception:
                     continue
                 for job in jobs:
                     consider(job, f"{board.ats} board {board.slug}" + (" named by the ATS" if named else
-                                                                        " (name from the slug)"),
-                             need_place=not named)
+                                                                        " (name from the slug)"))
     return out
 
 

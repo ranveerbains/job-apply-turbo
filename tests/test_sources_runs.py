@@ -151,7 +151,7 @@ def test_reroute_two_matches_or_a_started_submit_never_switch(acct, monkeypatch,
 def test_reroute_uses_an_ats_link_in_the_description(acct, monkeypatch, capsys):
     desc = "Apply at https://jobs.lever.co/examplefoods/0f0e0d0c-0b0a-4909-8807-060504030201 today."
     job_id = seed(acct, "Example Foods", "Management Accountant", "https://accounts.example/apply/80", desc=desc)
-    posting = Job(company="Example Foods", title="Management Accountant",
+    posting = Job(company="Examplefoods", title="Management Accountant", location="Leeds",
                   url="https://jobs.lever.co/examplefoods/0f0e0d0c-0b0a-4909-8807-060504030201", source="lever",
                   source_id="lever:examplefoods:0f0e0d0c-0b0a-4909-8807-060504030201")
     monkeypatch.setattr(ats, "get_one", lambda *a, **k: posting)
@@ -160,6 +160,28 @@ def test_reroute_uses_an_ats_link_in_the_description(acct, monkeypatch, capsys):
     assert main(["reroute", job_id, "--json"]) == 0
     result = out_json(capsys)["results"][0]
     assert result["switched"] and result["to"].endswith("4909-8807-060504030201/apply")
+
+
+UUID = "0f0e0d0c-0b0a-4909-8807-060504030201"
+
+
+@pytest.mark.parametrize("slug,place,why", [
+    ("rivalcorp", "Leeds", "names the employer 'Rivalcorp'"),        # another employer's posting linked in the ad
+    ("examplefoods", "", "no place to confirm"),                     # right employer, but no place to match
+])
+def test_reroute_never_switches_to_a_link_it_cannot_tie_to_the_job(acct, monkeypatch, capsys, slug, place, why):
+    desc = f"Similar roles: https://jobs.lever.co/{slug}/{UUID}"
+    url = "https://accounts.example/apply/81"
+    job_id = seed(acct, "Example Foods", "Management Accountant", url, desc=desc)
+    serve(monkeypatch, {f"{slug}/{UUID}": {"id": UUID, "text": "Management Accountant",
+                                           "hostedUrl": f"https://jobs.lever.co/{slug}/{UUID}",
+                                           "categories": {"location": place}}})
+    import jobkit.sources as sources
+    monkeypatch.setattr(sources, "probe_name", lambda name: [])
+    assert main(["reroute", job_id, "--json"]) == 0
+    result = out_json(capsys)["results"][0]
+    assert not result["switched"] and any(why in p for p in result["possible"]), result
+    assert Tracker(acct).get(job_id)["apply_url"] == url
 
 
 def test_reroute_ignores_jobs_on_sign_in_free_portals(acct, capsys):
@@ -303,6 +325,54 @@ def test_pause_refuses_a_reset_too_far_away(acct, capsys):
     far = (dt.datetime.now() + dt.timedelta(hours=20)).strftime("%Y-%m-%dT%H:%M")
     assert main(["run", "pause", "--until", far]) == 1
     assert "do not wait" in capsys.readouterr().out
+
+
+
+def test_an_unconfirmed_submit_keeps_counting_against_the_run(acct, capsys):
+    a = seed(acct, "Example Foods", "Management Accountant", "https://guest.example/jobs/11")
+    b = seed(acct, "Bright Kettle", "Financial Accountant", "https://guest.example/jobs/12")
+    c = seed(acct, "Quill Ledger", "Finance Analyst", "https://guest.example/jobs/13")
+    assert main(["run", "start", "--count", "2", "--parallel", "2"]) == 0
+    with runstate.edit(acct) as run:
+        run["claims"] = {a: {"lane_keys": [], "at": ""}, b: {"lane_keys": [], "at": ""}}
+    with Tracker(acct).edit() as ed:
+        ed.set_status(a, "submitting", force=True)
+        ed.set_status(b, "submitting", force=True)
+    until = (dt.datetime.now() + dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M")
+    assert main(["run", "pause", "--until", until]) == 0
+    assert main(["run", "resume"]) == 0                              # a: flagged, result unknown
+    assert main(["record", b, "flagged", "--reason", "submit unconfirmed: tab crashed"]) == 0
+    capsys.readouterr()
+    run = runstate.load(acct)
+    assert sorted(run["unconfirmed"]) == sorted([a, b]) and run["submitted"] == []
+    assert main(["run", "status"]) == 0 and "0 left" in capsys.readouterr().out
+    with runstate.edit(acct) as run:
+        run["claims"][c] = {"lane_keys": [], "at": ""}
+    capsys.readouterr()
+    main(["gate", c, "--json"])
+    assert any("count is reached (2 of 2)" in x for x in out_json(capsys)["blocks"])
+
+    assert main(["inbox", "log", a, "--kind", "received"]) == 0     # a receipt: now submitted, still counted
+    assert main(["record", b, "ready", "--not-clicked"]) == 0       # certainly not clicked: stops counting
+    run = runstate.load(acct)
+    assert run["submitted"] == [a] and run["unconfirmed"] == []
+    capsys.readouterr()
+    main(["gate", c, "--json"])
+    assert not any("count is reached" in x for x in out_json(capsys)["blocks"])
+
+
+def test_an_email_older_than_the_submit_proves_nothing_and_a_rejection_records_rejected(acct, capsys):
+    job_id = seed(acct, "Example Foods", "Management Accountant", "https://guest.example/jobs/14")
+    folder = folder_for(acct, Tracker(acct).get(job_id))
+    folder.submission.write_text("# Submission record\n\n## Submit started 2026-01-05 10:00\n- Gate: allow\n")
+    with Tracker(acct).edit() as ed:
+        ed.set_status(job_id, "flagged", force=True, code="other", reason="submit unconfirmed")
+    assert main(["inbox", "log", job_id, "--kind", "received", "--date", "2025-12-01"]) == 0
+    assert "proves nothing" in capsys.readouterr().out
+    assert Tracker(acct).get(job_id)["status"] == "flagged"         # an earlier application's email
+    assert main(["inbox", "log", job_id, "--kind", "rejection", "--date", "2026-01-09"]) == 0
+    row = Tracker(acct).get(job_id)
+    assert row["status"] == "rejected" and row["applied"] == "2026-01-05"
 
 
 # ---------------------------------------------------------------- 4. inbox follow-through

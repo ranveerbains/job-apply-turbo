@@ -32,17 +32,29 @@ def _upload_lines(folder) -> list:
     return lines
 
 
-def _release(ws, job_id: str, *, submitted: bool) -> str:
+def _release(ws, job_id: str, *, submitted: bool, unconfirmed: bool = False, not_clicked: bool = False) -> str:
+    """Settle a job in the run. `submitted`: it counts as submitted. `unconfirmed`: the Submit click may have
+    happened, so it keeps counting against the run's count. `not_clicked`: it certainly did not, so it stops."""
     run = runstate.load(ws)
     if not run or run.get("ended_at"):
         return ""
-    if not submitted and job_id not in (run.get("claims") or {}):
+    pending = job_id in (run.get("unconfirmed") or [])
+    if not submitted and job_id not in (run.get("claims") or {}) and not (not_clicked and pending):
         return ""
     with runstate.edit(ws) as run:
-        claimed = job_id in (run.get("claims") or {})
-        (run.get("claims") or {}).pop(job_id, None)
-        if submitted and claimed and job_id not in run["submitted"]:
+        claims = run.get("claims") or {}
+        claimed = job_id in claims
+        if not not_clicked:
+            claims.pop(job_id, None)
+        waiting = run.get("unconfirmed") or []
+        if submitted and (claimed or job_id in waiting) and job_id not in run["submitted"]:
             run["submitted"].append(job_id)
+        if (submitted or not_clicked) and job_id in waiting:
+            waiting.remove(job_id)
+        elif unconfirmed and claimed and job_id not in waiting and job_id not in run["submitted"]:
+            waiting.append(job_id)
+        if waiting or "unconfirmed" in run:
+            run["unconfirmed"] = waiting
     return run.get("id", "")
 
 
@@ -102,15 +114,18 @@ def run(args, ws) -> int:
             append_submission(folder, "Submit not clicked", [f"Note: {args.note}" if args.note else ""])
         with tracker.edit() as editor:
             row = editor.set_status(args.id, "ready")
+        if args.not_clicked:
+            _release(ws, args.id, submitted=False, not_clicked=True)
         emit(args, row, f"{args.id}: ready")
         return EXIT_OK
 
     if event in ("flagged", "skipped", "closed"):
         if event in ("flagged", "skipped") and not args.reason:
             raise CheckFailed(f"give --reason for {event}")
+        was_submitting = row["status"] == "submitting"
         with tracker.edit() as editor:
             row = editor.set_status(args.id, event, code=args.code or "", reason=args.reason or "")
-        _release(ws, args.id, submitted=False)
+        _release(ws, args.id, submitted=False, unconfirmed=was_submitting)   # a click that may have happened counts
         emit(args, row, f"{args.id}: {event}" + (f" ({args.reason})" if args.reason else ""))
         return EXIT_OK
 

@@ -40,7 +40,7 @@ def _split_claims(claims: dict, rows: list) -> tuple:
 
 
 def _remaining(run: dict, active: list, waiting: list) -> int:
-    done = len(run.get("submitted") or [])
+    done = len(runstate.used_ids(run))       # an unconfirmed submit may have gone through: it counts
     if run.get("submit_mode") != "auto":   # in ask/never a prepared job is a finished one
         done += len(waiting)
     return max(0, int(run["count"]) - done - len(active))
@@ -91,7 +91,9 @@ def _status(ws):
     pause = open_pause(run)
     data = dict(run, active=live, remaining=remaining, working=active, waiting=waiting, paused=bool(pause))
     text = (f"run {run['id']} {'active' if live else 'ended or expired'}: {len(run.get('submitted') or [])} of "
-            f"{run['count']} submitted, {len(active)} in progress, {len(waiting)} waiting for you, {remaining} left; "
+            f"{run['count']} submitted"
+            + (f" (+{len(run.get('unconfirmed') or [])} unconfirmed, counted)" if run.get("unconfirmed") else "")
+            + f", {len(active)} in progress, {len(waiting)} waiting for you, {remaining} left; "
             f"parallel {run['parallel']}, "
             f"desk={run['desk']}, submit={run['submit_mode']}")
     if pause:
@@ -268,7 +270,10 @@ def _resume(ws):
     if live:
         with runstate.edit(ws) as current:
             for job_id in flagged:
-                (current.get("claims") or {}).pop(job_id, None)
+                if (current.get("claims") or {}).pop(job_id, None) is not None:
+                    waiting = current.setdefault("unconfirmed", [])   # it may have gone through: still counts
+                    if job_id not in waiting and job_id not in (current.get("submitted") or []):
+                        waiting.append(job_id)
             open_pause(current)["resumed_at"] = now.isoformat()
     else:
         with runstate.hold(ws):

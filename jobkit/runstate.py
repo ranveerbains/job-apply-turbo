@@ -38,6 +38,12 @@ def active(ws) -> dict | None:
     return run if age < dt.timedelta(hours=MAX_AGE_HOURS) else None
 
 
+def used_ids(run: dict | None) -> set:
+    """Jobs that count against the run's count: submitted ones, and submits whose result is unknown."""
+    run = run or {}
+    return set(run.get("submitted") or []) | set(run.get("unconfirmed") or [])
+
+
 def is_practice_row(row: dict) -> bool:
     return str(row.get("source") or "") == "practice"
 

@@ -227,3 +227,12 @@ def test_claude_md_carries_the_fixed_rules():
         if re.match(r"^\d\. ", line):
             assert line in text, f"CLAUDE.md is missing: {line}"
     assert "/setup" in text and "setup-check" in text
+
+
+def test_skills_and_agents_never_write_state_files_by_hand():
+    """state/ belongs to ./jk: no instruction tells an agent to add to or edit a state file itself."""
+    bad = re.compile(r"\b(add|write|append|put|edit)\w*\s+(it|them|this|that|the \w+)?\s*(to|in|into)\s+"
+                     r"`(workspace/)?state/", re.I)
+    hits = [f"{path.name}: {m.group(0)}" for path in sorted(Path(ROOT, ".claude").rglob("*.md"))
+            for m in bad.finditer(" ".join(path.read_text(encoding="utf-8").split()))]
+    assert not hits, hits

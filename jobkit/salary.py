@@ -50,6 +50,26 @@ def parse_amounts(value) -> list:
     return out
 
 
+_MARK = (r"(?:[£€¥₹]|(?:\b(?:us|s|hk|a|c|nz))?\$|"
+         r"\b(?:usd|eur|gbp|sgd|hkd|aud|cad|nzd|inr|aed|chf|jpy|cny|rmb|myr|idr)\b)")
+_NUMBER = r"\d[\d,.]*\s?[kKmM]?\b"
+_PER = r"(?:\s*(?:per|a|an|/)\s*(?:annum|year|month|week|day|hour|yr|mo|hr)\b)?"
+AD_BAND = re.compile(rf"{_MARK}\s?{_NUMBER}(?:\s*(?:-|–|—|to)\s*(?:{_MARK}\s?)?{_NUMBER})?{_PER}", re.I)
+PAY_WORDS = re.compile(r"\b(?:salary|salaries|pay|compensation|remuneration|wages?|base|ote|package|"
+                       r"per (?:annum|year|month|week|day|hour)|an? (?:year|month|hour)|p\.?a\.?)(?![a-z])", re.I)
+
+
+def band_in_text(description) -> str:
+    """The first pay figure or band an ad states on a line about pay, or ''. Used to catch a band the
+    ad gives that jd.md does not record, so the salary rule never runs without it."""
+    for line in str(description or "").splitlines():
+        if PAY_WORDS.search(line):
+            match = AD_BAND.search(line)
+            if match:
+                return " ".join(match.group(0).split())
+    return ""
+
+
 def period_named(*texts) -> str | None:
     """The pay period a value or label names; the first text that names one wins."""
     for value in texts:

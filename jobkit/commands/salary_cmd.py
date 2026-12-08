@@ -16,7 +16,7 @@ Exit 0 enter the figure, 1 skip the job, 4 the user decides.
 from ..cli import emit
 from ..errors import CheckFailed, ConfigError
 from ..locking import locked
-from ..salary import PER_YEAR, convert, show
+from ..salary import PER_YEAR, band_in_text, convert, show
 from ..safety import JobContext
 
 EXIT = {"enter": 0, "skip": 1, "ask": 4}
@@ -70,6 +70,11 @@ def run(args, ws) -> int:
                      f"  company type: {d['company_type'] or 'not recorded'}"
                      + (f" ({d['company_type_from']})" if d["company_type_from"] else ""),
                      f"  posted band:  {d['band_text'] or 'none'}" + (f" ({d['band_from']})" if d["band_from"] else "")]
+    stated = "" if d["band_text"] else band_in_text(ctx.description)
+    data["band_in_ad"] = stated
+    if stated:
+        lines.append(f"  the ad states pay ({stated}) that jd.md does not record: run ./jk salary {ctx.id} "
+                     f"--band \"{stated}\" first (the gate asks until it is recorded)")
     if d.get("band"):
         lines.append(f"                = {show(d['band']['low'])} to {show(d['band']['high'])} {unit}")
     if d["source"]:

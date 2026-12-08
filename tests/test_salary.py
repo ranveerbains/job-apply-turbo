@@ -254,9 +254,34 @@ def test_gate_rejects_a_figure_the_rule_does_not_give(ready, capsys):
 def test_precheck_compares_each_kind_of_pay_field(ready, label, value, ok):
     ws, job_id, folder = ready
     dump = good_dump(job_id)
-    dump["fields"][9] = {"label": label, "type": "text", "required": False, "value": value}
+    kind = "select" if label == "Salary expectation" else "text"      # the range rows are dropdown options
+    dump["fields"][9] = {"label": label, "type": kind, "required": False, "value": value}
     fails = precheck(JobContext(ws, job_id), dump).fails
     assert (not fails) == ok, fails
+
+
+@pytest.mark.parametrize("value", ["60,000 - 115,000", "100,000-130,000", "115,000 to 120,000"])
+def test_a_typed_range_is_never_the_figure(ready, value):
+    """Only a dropdown option may be a range around the figure; typed text must be the figure itself."""
+    ws, job_id, folder = ready
+    dump = good_dump(job_id)
+    dump["fields"][9] = {"label": "Expected annual salary (CAD)", "type": "text", "required": True, "value": value}
+    assert any("salary rule gives 115,000" in f for f in precheck(JobContext(ws, job_id), dump).fails)
+
+
+def test_a_band_only_in_the_ad_text_makes_the_gate_ask(ready, capsys):
+    ws, job_id, folder = ready
+    meta, description = folder.read_jd()
+    set_config(ws, **{"salary.below_band": "skip"})
+    folder.write_jd(meta, description + "\nSalary: CAD 60,000 - 70,000 per year.\n")       # under the floor
+    code, out = gate_json(job_id, capsys)
+    assert code == 4 and any("the ad states pay (CAD 60,000 - 70,000 per year)" in a for a in out["asks"]), out
+    assert main(["salary", job_id, "--json"]) in (0, 1, 4)
+    assert json.loads(capsys.readouterr().out)["band_in_ad"] == "CAD 60,000 - 70,000 per year"
+    folder.write_jd(dict(meta, salary="CAD 60,000 - 70,000 per year"), description)   # recorded: the rule decides
+    code, out = gate_json(job_id, capsys)
+    assert not any("the ad states pay" in a for a in out["asks"])
+    assert code == 1 and any("below_band is skip" in b for b in out["blocks"]), out
 
 
 def test_minimum_field_without_a_floor_is_invented(ready):

@@ -58,7 +58,9 @@ logging the same email again without it closes it. Mark anything suspicious
 with `--suspicious`: it is shown in red and never counts as a receipt.
 
 A `received` email (or any reply but `other`) for a job flagged "submit
-unconfirmed" proves the application arrived: `log` records it as applied.
+unconfirmed" proves the application arrived: `log` records it as applied
+(rejected for a rejection). An email dated before the submit started proves
+nothing and leaves the flag.
 ## After the scan
 
 ```
@@ -91,8 +93,8 @@ Report and do nothing else when an email:
 - moves the process to a chat app with an "interview" by text only
 - offers a job the user never applied for, with pay that seems too high
 
-Say which email and why it looks wrong. Do not reply. Add it to
-`state/inbox.json` with `suspicious: true` and the reason in `action`.
+Say which email and why it looks wrong. Do not reply. Record it with
+`./jk inbox log [ID] --company "<employer>" --kind other --suspicious --action "<why>"`.
 
 ## Codes
 

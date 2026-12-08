@@ -18,6 +18,7 @@ from .salary import CURRENCIES, convert, parse_amounts, period_named
 from .tracker import APPLIED_STATUSES, Editor, Tracker, now
 
 RESTRICTED_BOXES = ("arbitration", "nda", "background_check", "signature", "fee")
+CHOICE_TYPES = ("select", "multiselect", "radio", "dropdown", "combobox")   # the form offers fixed options
 STANDARD_BOXES = ("privacy", "accuracy")
 BOX_KINDS = RESTRICTED_BOXES + STANDARD_BOXES + ("marketing", "other")
 REVIEW_KINDS = ("docs", "answers", "form")
@@ -451,7 +452,8 @@ def _check_work_rights(label: str, value: str, ctx: JobContext, out: Findings):
         out.fail(f"'{label}' answered '{value}' but config.yaml says {ctx.country} {topic}: {expected}")
 
 
-def _check_salary(label: str, value: str, ctx: JobContext, out: Findings, approved: bool = False):
+def _check_salary(label: str, value: str, ctx: JobContext, out: Findings, approved: bool = False,
+                  choice: bool = False):
     if not SALARY_FIELD.search(label) or _empty(value):
         return
     amounts = parse_amounts(value)
@@ -482,10 +484,11 @@ def _check_salary(label: str, value: str, ctx: JobContext, out: Findings, approv
         out.ask(f"'{label}' is {value}, over three times your expected {expected} {currency} per {period}: "
                 f"wrong period or currency?")
     if not approved:
-        _check_salary_rule(label, amounts, factor, ctx, out, value)
+        _check_salary_rule(label, amounts, factor, ctx, out, value, choice)
 
 
-def _check_salary_rule(label: str, amounts: list, factor: float, ctx: JobContext, out: Findings, value: str):
+def _check_salary_rule(label: str, amounts: list, factor: float, ctx: JobContext, out: Findings, value: str,
+                       choice: bool = False):
     """The figure must be the one `./jk salary` gives from the recorded inputs, unless the user approved it."""
     decision = ctx.salary_decision()
     kind = salary.field_kind(label)
@@ -510,10 +513,12 @@ def _check_salary_rule(label: str, amounts: list, factor: float, ctx: JobContext
     values = [v for v in values if v >= top / 5]           # drop a bonus %, a year
     slack = max(target * 0.005, factor)                     # whole-unit rounding after a period conversion
     low, high = min(values), max(values)
-    if low < high and low >= high / 2:                      # a range, e.g. a dropdown option
+    if choice and low < high and low >= high / 2:           # a dropdown option that is a range
         ok = low - slack <= target <= high + slack
-    else:
+    elif choice:
         ok = abs(high - target) <= slack
+    else:                                                   # typed: the figure itself, never a range around it
+        ok = all(abs(v - target) <= slack for v in values)
     if not ok:
         what = {"expected": "the salary rule gives", "minimum": "your floor is", "current": "your current pay is"}[kind]
         how = f" ({decision['reason']})" if kind == "expected" else ""
@@ -691,7 +696,8 @@ def precheck(ctx: JobContext, dump: dict | None = None) -> Findings:
             for name in other_companies_in(value, ctx):
                 out.fail(f"'{label}' mentions another company you track ('{name}'): a pre-filled or reused answer?")
         _check_work_rights(label, value, ctx, out)
-        _check_salary(label, value, ctx, out, approved=field.get("approved_by_user") is True)
+        _check_salary(label, value, ctx, out, approved=field.get("approved_by_user") is True,
+                      choice=str(field.get("type") or "").lower() in CHOICE_TYPES)
         _check_demographics(label, value, ctx, out)
     _check_boxes(dump, ctx, out)
 
@@ -772,9 +778,11 @@ def gate(ws, job_id: str) -> dict:
     else:
         others_submitting = [r["id"] for r in ctx.rows if r["status"] == "submitting" and r["id"] != job_id
                              and r["id"] in (run.get("claims") or {})]
-        used = len(set(run.get("submitted") or [])) + len(others_submitting)
+        used = len(runstate.used_ids(run)) + len(others_submitting)    # unconfirmed submits count
         if used >= int(run.get("count") or 0):
             blocks.append(f"the run's count is reached ({used} of {run.get('count')})")
+        if job_id in (run.get("unconfirmed") or []):
+            blocks.append(f"{job_id} has a submit with an unknown result in this run: never retried")
         if job_id in (run.get("submitted") or []):
             blocks.append(f"{job_id} was already submitted in this run")
         if job_id not in (run.get("claims") or {}):
@@ -816,6 +824,12 @@ def gate(ws, job_id: str) -> dict:
             asks.append(repost.advice(hit, job_id))
     # Employer and group caps count applications only: this job's own claim is not one
     blocks += [r["message"] for r in caps.check(config, ctx.company, ctx.rows, exclude_id=job_id) if r["blocked"]]
+    # Pay the ad states but jd.md does not record: the salary rule (and below_band) would run without it
+    if not any(str(ctx.meta.get(k) or "").strip() for k in ("salary_band", "salary")):
+        stated = salary.band_in_text(ctx.description)
+        if stated:
+            asks.append(f"the ad states pay ({stated}) but jd.md records no band: run ./jk salary {job_id} "
+                        f"--band \"{stated}\", then fill the figure it gives")
 
     # The portal: a `never` rule (including LinkedIn without browser mode) is never submitted by Claude
     from .portals import load_rules, lookup
