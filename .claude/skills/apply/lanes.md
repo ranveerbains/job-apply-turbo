@@ -80,6 +80,7 @@ Folder: workspace/applications/J0042_Acme_Analyst
 Apply URL: <from jd.md front matter>
 Desk: desk|away
 Playbook: docs/playbooks/<name>.md (from workspace/portals.yaml or packs/portals.yaml; generic if none)
+Session: about N minutes (only when the claim shows session_minutes)
 ```
 
 Report: zero or more question lines, then
@@ -117,3 +118,23 @@ Report: `J0042 | FORM PASS|FIX | issues N | note`
   `form_questions.json` when it reads the form.
 - `./jk build` exit 2: a config or spec problem. Read the message once; if the
   fix is in config, ask the user; otherwise send it to the doc-writer.
+
+## Usage limit
+
+When an agent's report or a tool says a usage limit is reached and when it
+resets, start no new work, then:
+
+1. `./jk run pause --until <reset time>` notes every lane: status, portal,
+   filled form, and any submit whose result is unknown. Exit 1 means the
+   run already waited once, or the reset is too far away: do not wait,
+   leave the tabs, `./jk run end` and report.
+2. Wait once for the time it prints: one background `sleep <seconds>`,
+   nothing else meanwhile. If the session itself stopped, continue from
+   here when it comes back.
+3. `./jk run resume`. A job that was `submitting` is now flagged "submit
+   unconfirmed". Never click its Submit again; its receipt email or the
+   user settles it.
+4. Re-check the signed-in tabs it lists (`tabs_context_mcp`): still signed
+   in, form values still there. A portal session that ran out means a new
+   sign-in (desk) and a fresh fill, or a flag (away).
+5. Carry on from the step each job reached (`./jk run status`).

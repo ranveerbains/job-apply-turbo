@@ -295,7 +295,7 @@ def _board_url(ats: str, slug: str) -> str:
             "ashby": f"https://jobs.ashbyhq.com/{slug}", "smartrecruiters": f"https://careers.smartrecruiters.com/{slug}",
             "recruitee": f"https://{slug}.recruitee.com", "workable": f"https://apply.workable.com/{slug}/",
             "teamtailor": f"{slug.rstrip('/')}/jobs", "workday": slug,
-            "pinpoint": f"https://{slug}.pinpointhq.com"}[ats]
+            "pinpoint": f"https://{slug}.pinpointhq.com", "eightfold": slug}[ats]
 
 
 PROBE_TOP_LOCATIONS = 3
@@ -376,6 +376,10 @@ def board_info(ats: str, slug: str, expect: str = ""):
             count = len(jobs)
             pairs = [(j.get("title"), _place((j.get("location") or {}).get("city") or (j.get("location") or {}).get("name"),
                                              (j.get("location") or {}).get("province"))) for j in jobs]
+        elif ats == "eightfold":
+            jobs = _ats.eightfold_list(slug)       # sitemap only: titles come from the job links
+            count = len(jobs)
+            pairs = [(j.title, j.location) for j in jobs]
         elif ats == "workday":
             host, tenant, site, api, public = _ats._workday_base(slug)
             data = net.post_json(f"{api}/jobs", {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""})

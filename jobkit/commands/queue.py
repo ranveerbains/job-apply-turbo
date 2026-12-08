@@ -13,6 +13,7 @@ def _public(entry: dict, position: int | None = None) -> dict:
            "score": entry["score"], "track_index": entry["track_index"], "posted": entry["posted"],
            "portal": entry["portal"].get("status"), "portal_match": entry["portal"].get("match", ""),
            "account": entry["portal"].get("account", ""), "playbook": entry["portal"].get("playbook", ""),
+           "session_minutes": entry["portal"].get("session_minutes"),
            "lane_keys": entry["lane_keys"], "apply_url": row.get("apply_url", "")}
     if position is not None:
         out["rank"] = position

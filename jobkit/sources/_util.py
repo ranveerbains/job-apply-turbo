@@ -390,3 +390,91 @@ def throttle(key: str, interval: float) -> None:
         _LAST_CALL[key] = time.monotonic() + max(wait, 0)
     if wait > 0:
         time.sleep(wait)
+
+
+# ---------------------------------------------------------------- robots.txt (RFC 9309)
+
+ROBOTS_AGENT = "jobkit"            # the product token of net.USER_AGENT
+_ROBOTS_LOCK = threading.Lock()
+_ROBOTS = {}                       # host -> list of (allow, pattern), or a refusal reason; kept for this process
+
+
+def robots_rules(text: str, agent: str = ROBOTS_AGENT) -> list:
+    """(allow, pattern) rules that apply to `agent`: its own group(s) if any name it, else the '*' group."""
+    groups, current, in_rules = [], None, False
+    for raw in (text or "").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        field, value = (x.strip() for x in line.split(":", 1))
+        field = field.lower()
+        if field == "user-agent":
+            if current is None or in_rules:
+                current, in_rules = {"agents": [], "rules": []}, False
+                groups.append(current)
+            current["agents"].append(value.lower())
+        elif field in ("allow", "disallow") and current is not None:
+            in_rules = True
+            if value or field == "allow":
+                current["rules"].append((field == "allow", value))
+    own = [g for g in groups if any(a != "*" and a and a in agent.lower() for a in g["agents"])]
+    chosen = own or [g for g in groups if "*" in g["agents"]]
+    return [rule for g in chosen for rule in g["rules"]]
+
+
+def _robots_match(pattern: str, path: str) -> bool:
+    if not pattern:
+        return False
+    regex = re.escape(pattern).replace(r"\*", ".*")
+    if regex.endswith(r"\$"):
+        regex = regex[:-2] + "$"
+    return re.match(regex, path) is not None
+
+
+def robots_permits(rules: list, path: str) -> bool:
+    """The longest matching rule decides; Allow wins a tie; no matching rule allows (RFC 9309)."""
+    best = None
+    for allow, pattern in rules:
+        if _robots_match(pattern, path):
+            length = len(pattern)
+            if best is None or length > best[0] or (length == best[0] and allow):
+                best = (length, allow)
+    return True if best is None else best[1]
+
+
+def robots_allows(url: str) -> tuple:
+    """(allowed, why) for this tool's user agent, from the host's robots.txt (read once per process).
+    No robots.txt (404, 410) allows; one that cannot be read, or answers 401 or 403, refuses."""
+    from .. import net
+    from ..errors import SourceError
+
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower().rstrip(".")
+    path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+    with _ROBOTS_LOCK:
+        cached = _ROBOTS.get(host)
+    if cached is None:
+        throttle(f"page:{host}", 1.0)
+        try:
+            with net.only_hosts(lambda h: h == host, f"the page's own host ({host})"):
+                cached = robots_rules(net.get_text(f"https://{host}/robots.txt", retries=0))
+        except SourceError as exc:
+            if exc.status in (404, 410):
+                cached = []
+            elif exc.status in (401, 403):
+                cached = f"robots.txt answered HTTP {exc.status}"
+            else:
+                return False, f"robots.txt could not be read ({exc})"   # not cached: may work next time
+        with _ROBOTS_LOCK:
+            _ROBOTS[host] = cached
+    if isinstance(cached, str):
+        return False, cached
+    if robots_permits(cached, path):
+        return True, "robots.txt allows" if cached else "no robots.txt rules for this tool"
+    return False, "robots.txt disallows this page"
+
+
+def forget_robots() -> None:
+    """Tests start from an empty robots.txt cache."""
+    with _ROBOTS_LOCK:
+        _ROBOTS.clear()

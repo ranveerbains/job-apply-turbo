@@ -29,8 +29,14 @@ Then:
 
 ```
 ./jk run start --count N --parallel P --desk desk|away
+./jk reroute --all
 ./jk queue --desk desk|away --top 20
 ```
+
+`reroute` looks for a sign-in-free copy of every job whose portal needs an
+account (a guest-apply board of the same employer, or an ATS link in the
+ad), and moves the apply link only when the employer, title and place
+clearly match. Jobs it cannot move stay as they are and wait for the desk.
 
 If `run.browser` is `none`, say that documents will be prepared and nothing
 will be submitted. If the browser is needed, load the Chrome tools (see
@@ -52,9 +58,10 @@ once); it never gives two lanes the same company or login portal.
 | # | Step | Who | Next |
 |---|---|---|---|
 | 1 | `./jk run next` | main | job id, or nothing left |
-| 2 | `./jk screen ID` | main | 0 go on; 1 `record ID skipped --code <code> --reason "<check>"` (code and check from the screen output); 4 ask (desk) or `record ID flagged --code <code> --reason "<question>"` (away) |
+| 2 | `./jk screen ID` | main | 0 go on; 1 `record ID skipped --code <code> --reason "<check>"` (code and check from the screen output); 4 ask (desk) or `record ID flagged --code <code> --reason "<question>"` (away). A portal ask: first `./jk reroute ID`, and if it switched, screen again |
 | 3 | live check, score if `score.json` is missing | researcher | closed: `record ID closed`; verdict skip: `record ID skipped` |
 | 4 | `./jk questions ID` | main | 0 writes `form_questions.json`; 4 the form-filler lists the questions later |
+| 4b | `./jk questions ID --missing`, only when the claim shows `session_minutes` | main | 0 go on; 4 ask the `NEEDS-ANSWER` lines now (desk) and save them, or `record ID flagged --code missing_answer` (away). The form opens only when nothing is left to ask |
 | 5 | analysis, documents, `answers_draft.md`, `build`, `check-writing` | doc-writer | Skip verdict: `record ID skipped`; FAIL: flag |
 | 6 | claims audit, quality scores, answers vet, `review --kind docs` and `--kind answers` | doc-reviewer (fresh) | FIX: back to doc-writer, at most 2 rewrite rounds, then flag |
 | 7 | fill the form in its own tab, write `form_dump.json`, `precheck` | form-filler | asks and missing answers: section 3 |
@@ -158,8 +165,9 @@ open. When the user later says they submitted it,
   row across lanes, stop browser work, finish documents, and tell the user.
 - If the context gets long or is compacted, `./jk run status` and
   `./jk tracker list --status claimed,ready` show where every lane is.
-- If a usage limit stops the session, nothing is lost: resume with
-  `./jk run status`.
+- A usage limit (an agent or tool says the limit is reached and when it
+  resets): follow "Usage limit" in `lanes.md`. Wait once; never retry a
+  submit whose result is unknown.
 
 ## 6. Finish
 

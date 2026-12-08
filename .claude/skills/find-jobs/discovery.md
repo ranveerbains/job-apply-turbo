@@ -79,6 +79,30 @@ board whose places and titles do not fit is a different firm.
 If the employer uses its own system (no supported ATS), the posting itself
 can still be added with `./jk add <job URL>`.
 
+## 4. Investor portfolio pages
+
+Investors publish public job pages for the companies they back. Each page
+the user listed in `sources.portfolio_pages` (or names in chat) is a source
+of employer names:
+
+```
+./jk discover --portfolio-pages
+./jk discover --portfolio <page URL>
+./jk discover --names-file <file>
+```
+
+- The page is read once, on its own host only, at one request a second, and
+  only when its robots.txt allows it. Nothing behind the page (no search API
+  the page's scripts call) is ever used.
+- Add a page to `sources.portfolio_pages` only after reading its terms of use;
+  a page whose terms forbid automated reading stays a manual board.
+- Each new name is looked up by name on the ATS APIs; boards with matching
+  jobs join the watchlist (`via` `discover:portfolio`). At most 30 names per
+  call, each at most once in 30 days; call again for the rest.
+- A page built by scripts, or one robots.txt disallows: read it in the
+  browser yourself, copy only the employer names into a text file, one per
+  line, and pass it with `--names-file`.
+
 ## Report
 
 One line: searches run, links read, boards checked, boards watched, matching

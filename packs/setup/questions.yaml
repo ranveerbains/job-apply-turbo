@@ -865,6 +865,19 @@ stages:
         type: confirm
         required: false
         ask_if: {key: inbox.enabled, truthy: true}
+      - id: history.inbox_follow_up
+        ask: >-
+          With the inbox connected, Claude can list applications that got no email at
+          all after a few days (the form may not have gone through) and add a
+          "follow up" task to ones with no reply. After how many days for each?
+          (Default 3 and 14.) Claude never sends a follow-up; you do.
+        why: A submit that silently failed is found while the job is still open, and quiet applications get a reminder.
+        save: config:inbox.silent_days
+        type: number
+        default: 3
+        required: false
+        ask_if: {key: inbox.enabled, truthy: true}
+        follow_up: Save the second number to inbox.follow_up_days (./jk setup-answer only records the first).
 
   - id: portals
     title: Accounts and job sites
@@ -988,6 +1001,19 @@ stages:
         save: config:sources.manual
         type: text
         required: false
+      - id: sources.portfolio_pages
+        ask: >-
+          Optional: any investor job pages to watch (a venture firm's or accelerator's
+          public page listing jobs at the companies it backs)? Claude reads each page
+          once per sweep, only if the site's robots.txt allows it, and looks up those
+          employers' own job boards.
+        why: Companies backed by the same investors often hire for the same kinds of roles, and their boards are then swept for free.
+        save: config:sources.portfolio_pages
+        type: text
+        required: false
+        follow_up: >-
+          Save each as {name, url} with an https link. Read the page's terms of use first;
+          a page whose terms forbid automated reading goes in sources.manual instead.
 
   - id: run
     title: How runs work

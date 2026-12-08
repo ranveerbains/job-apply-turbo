@@ -14,11 +14,11 @@ from .. import net
 from ..errors import SourceError
 from ..models import Job
 from ._util import (country_code, country_from_location, location_countries, employment_type, html_to_text, iso_date,
-                    job_from_ld, job_postings_ld, join_text, keep_since, one_country, plain,
-                    remote_from_text, salary_text, throttle, today)
+                    job_from_ld, job_postings_ld, join_text, keep_since, ld_expired, one_country, plain,
+                    remote_from_text, robots_allows, salary_text, throttle, today)
 
 ATS_NAMES = ("greenhouse", "lever", "ashby", "smartrecruiters", "recruitee", "workable", "teamtailor", "workday",
-             "pinpoint")
+             "pinpoint", "eightfold")
 # boards addressed by a short slug; teamtailor and workday by site URL
 SLUG_ATS = ("greenhouse", "lever", "ashby", "smartrecruiters", "recruitee", "workable", "pinpoint")
 
@@ -30,6 +30,7 @@ WORKDAY_MAX_SEARCHES = 8     # keyword searches per Workday site in one sweep
 # Workday rate-limits by caller across all its tenants, so every Workday site shares one pace.
 WORKDAY_THROTTLE = "workday"
 SMARTRECRUITERS_MAX_JOBS = 1000
+EIGHTFOLD_MAX_DETAILS = 40   # job pages read per Eightfold site in one sweep, one a second
 
 
 def _gone(exc: SourceError) -> bool:
@@ -145,6 +146,10 @@ def parse_url(url: str):
         segs = segs[1:] if segs and re.fullmatch(r"[a-z]{2}(-[A-Za-z]{2})?", segs[0]) else segs
         m = re.fullmatch(r"[0-9a-f-]{36}", segs[1]) if len(segs) >= 2 and segs[0] == "postings" else None
         return "pinpoint", slug, m.group(0) if m else ""
+    if host.endswith(".eightfold.ai") and host.count(".") == 2 and segs[:1] == ["careers"]:
+        slug = _eightfold_slug(host, (query.get("domain") or [""])[0])
+        m = re.fullmatch(r"(\d{5,})(?:-.*)?", segs[2]) if len(segs) >= 3 and segs[1] == "job" else None
+        return "eightfold", slug, m.group(1) if m else ""
     wd = _workday_parts(url)
     if wd:
         host, tenant, site, job_path = wd
@@ -680,6 +685,110 @@ def pinpoint_one(slug: str, job_id: str, company: str = ""):
             return _pinpoint_job(j, slug, company)
     return None
 
+# ---------------------------------------------------------------- Eightfold (the career site's sitemap)
+#
+# Eightfold career sites on *.eightfold.ai publish /careers/sitemap.xml, which their robots.txt
+# allows, and each job page carries a schema.org JobPosting. Only those two are read: never the
+# site's internal search API. Sites on an employer's own domain fall under that employer's terms
+# and are not read here. robots.txt is checked before every site, one request a second per host.
+
+
+def _eightfold_slug(host: str, domain: str = "") -> str:
+    domain = domain if re.fullmatch(r"[a-z0-9.-]{3,80}", domain or "") else ""
+    return f"https://{host}/careers" + (f"?domain={domain}" if domain else "")
+
+
+def _eightfold_site(slug: str):
+    parts = urlsplit(slug)
+    host = (parts.hostname or "").lower()
+    if parts.scheme != "https" or not host.endswith(".eightfold.ai") or host.count(".") != 2 or "@" in parts.netloc:
+        raise SourceError(f"not an Eightfold career site on eightfold.ai: {slug}")
+    domain = (parse_qs(parts.query).get("domain") or [""])[0]
+    return host, domain
+
+
+def _eightfold_get(url: str, host: str) -> str:
+    allowed, why = robots_allows(url)
+    if not allowed:
+        raise SourceError(f"{host}: {why}; not read")
+    throttle(f"page:{host}", SLOW_HOST_INTERVAL)
+    return net.get_text(url, headers={"Accept": "text/html,application/xml"})
+
+
+def _eightfold_title(path: str) -> str:
+    """Words of the job's URL slug ('1234-senior-analyst-leeds' -> 'Senior Analyst Leeds'). The place is part
+    of the slug, so this is only good enough to choose which job pages to read."""
+    tail = path.rstrip("/").rsplit("/", 1)[-1]
+    words = tail.split("-")[1:]
+    return " ".join(w.capitalize() for w in words if w)
+
+
+def eightfold_list(slug: str, company: str = "", keywords=None) -> list:
+    """Jobs from the sitemap. With `keywords` (track titles), the job pages whose slug matches one are read
+    for their exact title, place, date and description (at most EIGHTFOLD_MAX_DETAILS)."""
+    from ..text import matches_any
+    host, domain = _eightfold_site(slug)
+    suffix = f"?domain={domain}" if domain else ""
+    text = _eightfold_get(f"https://{host}/careers/sitemap.xml{suffix}", host)
+    try:
+        root = ET.fromstring(text.encode("utf-8"))
+    except ET.ParseError as exc:
+        raise SourceError(f"{host}: sitemap is not XML ({exc})")
+    name = _company(company, _slug_name((domain or host).split(".")[0]))
+    jobs = []
+    for node in root.iter():
+        if not node.tag.endswith("url"):
+            continue
+        loc = lastmod = ""
+        for child in node:
+            if child.tag.endswith("loc"):
+                loc = (child.text or "").strip()
+            elif child.tag.endswith("lastmod"):
+                lastmod = (child.text or "").strip()
+        parsed = parse_url(loc) if loc else None
+        if not parsed or parsed[0] != "eightfold" or not parsed[2]:
+            continue
+        path = urlsplit(loc).path
+        public = f"https://{host}{path}{suffix}"
+        jobs.append(Job(company=name, title=_eightfold_title(path), url=public, apply_url=public, source="eightfold",
+                        source_id=f"eightfold:{host}:{parsed[2]}", posted=iso_date(lastmod)))
+    words = [str(k).strip() for k in keywords or [] if str(k).strip()]
+    if not words:
+        return jobs
+    out, read = [], 0
+    for job in jobs:
+        if not matches_any(job.title, words):
+            continue
+        if read < EIGHTFOLD_MAX_DETAILS:
+            read += 1
+            try:
+                detail = eightfold_one(slug, job.source_id.rsplit(":", 1)[1], name, url=job.url)
+            except SourceError:
+                detail = job
+            out.append(detail or job)
+        else:
+            out.append(job)
+    return out
+
+
+def eightfold_one(slug: str, job_id: str, company: str = "", url: str = ""):
+    host, domain = _eightfold_site(slug)
+    url = url or f"https://{host}/careers/job/{job_id}" + (f"?domain={domain}" if domain else "")
+    try:
+        page = _eightfold_get(url, host)
+    except SourceError as exc:
+        if _gone(exc):
+            return None
+        raise
+    postings = job_postings_ld(page)
+    if not postings or ld_expired(postings[0]):
+        return None
+    job = job_from_ld(postings[0], url, source="eightfold")
+    job.url = job.apply_url = url
+    job.source_id = f"eightfold:{host}:{job_id}"
+    job.company = _company(company, job.company)
+    return job
+
 # ---------------------------------------------------------------- dispatch
 
 _LIST = {"greenhouse": greenhouse_list, "lever": lever_list, "ashby": ashby_list,
@@ -687,7 +796,7 @@ _LIST = {"greenhouse": greenhouse_list, "lever": lever_list, "ashby": ashby_list
          "teamtailor": teamtailor_list, "pinpoint": pinpoint_list}
 _ONE = {"greenhouse": greenhouse_one, "lever": lever_one, "ashby": ashby_one,
         "smartrecruiters": smartrecruiters_one, "recruitee": recruitee_one, "workable": workable_one,
-        "teamtailor": teamtailor_one, "workday": workday_one, "pinpoint": pinpoint_one}
+        "teamtailor": teamtailor_one, "workday": workday_one, "pinpoint": pinpoint_one, "eightfold": eightfold_one}
 
 
 def list_board(ats: str, slug: str, company: str = "", since: str | None = None, keywords=None) -> list:
@@ -697,6 +806,8 @@ def list_board(ats: str, slug: str, company: str = "", since: str | None = None,
         raise SourceError(f"{ats}: no board given")
     if ats == "workday":
         jobs = workday_list(slug, company, since, keywords)
+    elif ats == "eightfold":
+        jobs = eightfold_list(slug, company, keywords)
     else:
         jobs = _LIST[ats](slug, company)
     return [j for j in jobs if j.title and keep_since(j, since)]

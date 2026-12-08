@@ -45,13 +45,36 @@ recorded video, chat screening), `task` (form, documents), `interview`,
 
 Count per job, not per email (see the track skill).
 
-Add every job email to `workspace/state/inbox.json` (format in
-`docs/contracts.md`), newest first, and set `last_scan` to today. Keep the
-items from earlier scans; update an item rather than adding it twice. Set
-`job` to the tracker ID, `open: true` while the user still has to do
-something, and write `summary` and `action` as one short sentence each in your
-own words: no quoted email text, links or codes. The dashboard shows these
-items and highlights open and suspicious ones.
+Record every job email with the command, never by editing the file:
+
+```
+./jk inbox log ID --kind received|assessment|task|interview|offer|rejection|other --date YYYY-MM-DD --summary "one short sentence" [--action "what the user must do" --due YYYY-MM-DD --open] [--suspicious]
+```
+
+Without a matching row, leave out `ID` and give `--company` (and `--role` if
+known). Write `--summary` and `--action` in your own words: no quoted email
+text, links or codes. `--open` means the user still has to do something;
+logging the same email again without it closes it. Mark anything suspicious
+with `--suspicious`: it is shown in red and never counts as a receipt.
+
+A `received` email (or any reply but `other`) for a job flagged "submit
+unconfirmed" proves the application arrived: `log` records it as applied.
+## After the scan
+
+```
+./jk inbox scanned
+./jk inbox check
+```
+
+`check` reports, and the report to the user includes:
+
+- applications with no email at all `inbox.silent_days` after applying: the
+  submit may have failed silently. Suggest the user checks the portal's own
+  list of applications (or the spam folder). Never apply again on your own.
+- submits still unconfirmed, waiting for a receipt.
+- applications with no reply for `inbox.follow_up_days`: it sets the next
+  action "Follow up" due today. The user decides whether to write; Claude
+  never sends, drafts into Gmail or replies.
 
 An email about an application that is not in the tracker: list it for the
 user and offer to add it.

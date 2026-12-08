@@ -114,13 +114,22 @@ here is a question for you, never a guess.
 | Key | Meaning |
 |---|---|
 | `industries` | Tags that pick company boards from `packs/ats_boards.csv`, for example `consumer` (shops, food and travel brands), `saas` (companies selling software online), `fintech` (banking apps, payment companies), `healthcare` (hospitals, clinics, health-tech). Setup fills them from your field |
-| `boards` | Extra company boards: `{company, ats, slug}`, where `ats` is greenhouse, lever, ashby, smartrecruiters, recruitee, workable or teamtailor |
+| `boards` | Extra company boards: `{company, ats, slug}`, where `ats` is greenhouse, lever, ashby, smartrecruiters, recruitee, workable, teamtailor or eightfold (`slug` is the career site link on `eightfold.ai`, such as `https://example.eightfold.ai/careers`) |
 | `workday` | Workday career sites: `{company, url}` |
 | `apis` | `mycareersfuture` (Singapore), `adzuna`, `reed` (UK), `nhsjobs` (NHS Jobs, England and Wales): `true` to use. Adzuna and Reed need keys in `secrets.env`; the other two need none |
 | `rss` | Job feeds: `{name, url, company}`. `company` names the employer for an employer's own feed, whose items carry none. Read in `standard` and `deep` sweeps |
 | `linkedin` | `mode`: `"off"`, `links` (default) or `browser`; `keywords`; `geo_ids` per country |
 | `alert_emails` | `true` to read job-alert emails through a Gmail connector, read-only. Setup turns it on only if you connect Gmail, after showing you ready-made searches (each region pack board's `search_url`) to switch alerts on |
 | `manual` | Boards you browse yourself: `{name, url}` |
+| `portfolio_pages` | Public job pages of investors (venture firms, accelerators) listing jobs at the companies they back: `{name, url}`, `https` only. Standard and deep sweeps read each page once (only if its robots.txt allows it), take the employers' names and look up their own boards; boards with matching jobs join the watchlist. Add only pages whose terms you have read and that do not forbid automated reading |
+
+Large-employer systems: Eightfold career sites on `eightfold.ai` are read from their published
+sitemap (robots.txt is checked on every run). Oracle Recruiting Cloud, SAP SuccessFactors, iCIMS and
+Jibe are not read by a script: Oracle's and iCIMS's terms forbid automated access, SuccessFactors
+career hosts disallow it in robots.txt, the employer-domain sites of all of them fall under each
+employer's own terms, and their listing APIs are internal. Put such boards in `manual` (or let
+`/find-jobs` search them through the browser), and `./jk reroute` looks for a guest-apply copy of
+each job found there.
 
 Employers you add with `./jk probe "<name>" --add` go to
 `state/watchlist.csv` and are swept with the rest.
@@ -220,8 +229,11 @@ salary:
 
 ### inbox
 
-`enabled: true` lets `/track` read job emails through a Gmail connector,
-read-only, and adds the replies it finds to the dashboard. Off by default.
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `false` | Lets `/track` read job emails through a Gmail connector, read-only, and shows the replies on the dashboard |
+| `silent_days` | `3` | An application with no email at all after this many days is listed as a possible silent failure (the form may not have gone through) |
+| `follow_up_days` | `14` | An application with no reply for this many days gets the next action "Follow up". You send any follow-up yourself; Claude never sends email |
 
 ### guard
 
@@ -273,6 +285,7 @@ portals:
     lanes: serial        # parallel | serial_by_host | serial
     account: required    # none | optional | required
     playbook: linkedin-easy-apply
+    session_minutes: 20  # optional: the form is lost after about this long
     note: "do not use"
 ```
 
@@ -280,6 +293,9 @@ portals:
   `desk`: needs you present, held for desk runs. `never`: not used.
 - `serial_by_host`: one application at a time on that host, for portals with
   a shared login or emailed codes. `serial`: one at a time across the run.
+- `session_minutes`: for portals whose signed-in form times out. Every
+  question you need to answer is asked before the form is opened, and the
+  form is filled in one pass.
 
 ## secrets.env
 

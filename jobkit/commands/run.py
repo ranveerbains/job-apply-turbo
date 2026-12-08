@@ -5,6 +5,8 @@
     run next [--n K]      claim the next K jobs: no two claims share a company or a serial portal
     run release ID        back to the backlog, only if it is still claimed
     run end               release every open claim and close the run
+    run pause --until T   a usage limit stopped work: note every lane's state and how long to wait (once per run)
+    run resume            after the wait: flag any submit whose result is unknown, list the tabs to re-check
 
 Claims are made while both state/run.json and the tracker are locked, so two
 agents asking at once never get the same job, company or portal lane.
@@ -16,8 +18,15 @@ from .. import runstate
 from ..cli import emit
 from ..config import MAX_PARALLEL, load_config
 from ..errors import CheckFailed, ConfigError, EXIT_FAIL
+from ..jobfolder import folder_for
+from ..portals import load_rules, lookup
 from ..queueing import Context, rank, screen
+from ..safety import unresolved_submit
 from ..tracker import Tracker
+from .inbox import UNCONFIRMED
+
+MAX_PAUSE_HOURS = 12          # a reset further away than this ends the run instead
+PAUSE_MARGIN_SECONDS = 60     # wait a little past the stated reset
 
 ACTIVE = ("claimed", "submitting")   # statuses that occupy a working lane
 
@@ -79,11 +88,14 @@ def _status(ws):
     claims = run.get("claims") or {}
     active, waiting = _split_claims(claims, Tracker(ws).rows())
     remaining = _remaining(run, active, waiting)
-    data = dict(run, active=live, remaining=remaining, working=active, waiting=waiting)
+    pause = open_pause(run)
+    data = dict(run, active=live, remaining=remaining, working=active, waiting=waiting, paused=bool(pause))
     text = (f"run {run['id']} {'active' if live else 'ended or expired'}: {len(run.get('submitted') or [])} of "
             f"{run['count']} submitted, {len(active)} in progress, {len(waiting)} waiting for you, {remaining} left; "
             f"parallel {run['parallel']}, "
             f"desk={run['desk']}, submit={run['submit_mode']}")
+    if pause:
+        text += f"\npaused since {pause.get('at')} ({pause.get('reason')}) until {pause.get('until')}: ./jk run resume"
     for job_id, claim in claims.items():
         text += f"\n  {job_id} claimed {claim.get('at', '')} lanes {' '.join(claim.get('lane_keys') or [])}"
     return data, text
@@ -92,6 +104,10 @@ def _status(ws):
 def _next(args, ws, cfg):
     if not runstate.active(ws):
         raise CheckFailed("no active run. Start one with ./jk run start --count N")
+    pause = open_pause(runstate.load(ws))
+    if pause:
+        return ({"claimed": [], "passed": [], "reason": "paused"},
+                f"nothing claimed: the run is paused until {pause.get('until')}. Run ./jk run resume after the wait")
     claimed, passed = [], []
     with runstate.edit(ws) as run:
         claims = run.setdefault("claims", {})
@@ -133,7 +149,7 @@ def _next(args, ws, cfg):
                 claimed.append({"id": row["id"], "company": row["company"], "role": row["role"],
                                 "folder": row.get("folder", ""), "apply_url": row.get("apply_url", ""),
                                 "portal": entry["portal"].get("status"), "playbook": entry["portal"].get("playbook", ""),
-                                "lane_keys": keys})
+                                "session_minutes": entry["portal"].get("session_minutes"), "lane_keys": keys})
             passed += [{"id": e["row"]["id"], "why": e["hidden"]} for e in hidden]
     lines = [f"claimed {len(claimed)}:"] + [f"  {c['id']} {c['company']} | {c['role']} ({c['portal']}) {c['folder']}"
                                            for c in claimed]
@@ -141,6 +157,145 @@ def _next(args, ws, cfg):
         lines.append(f"passed over {len(passed)}:")
         lines += [f"  {p['id']}: {p['why']}" for p in passed[:20]]
     return {"claimed": claimed, "passed": passed}, "\n".join(lines)
+
+
+def open_pause(run) -> dict | None:
+    """The pause the run is in, or None."""
+    pauses = (run or {}).get("pauses") or []
+    return pauses[-1] if pauses and not pauses[-1].get("resumed_at") else None
+
+
+def _parse_until(value: str, now: dt.datetime) -> dt.datetime:
+    """A reset time: ISO date-time, or HH:MM (today, or tomorrow when that time has passed)."""
+    value = (value or "").strip()
+    try:
+        if len(value) <= 5 and ":" in value:
+            hour, minute = (int(x) for x in value.split(":"))
+            when = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+            return when if when > now else when + dt.timedelta(days=1)
+        when = dt.datetime.fromisoformat(value)
+    except ValueError:
+        raise ConfigError(f"--until must be HH:MM or YYYY-MM-DDTHH:MM (got {value!r})")
+    if when.tzinfo:
+        when = when.astimezone().replace(tzinfo=None)
+    return when
+
+
+def _lanes(ws, run: dict, rows: list) -> list:
+    """Every claimed job with its status, portal and what is on disk, for the pause note."""
+    rules = load_rules(ws)
+    by_id = {r["id"]: r for r in rows}
+    lanes = []
+    for job_id in (run.get("claims") or {}):
+        row = by_id.get(job_id)
+        if not row:
+            continue
+        rule = lookup(str(row.get("apply_url") or ""), rules)
+        filled = unknown = False
+        try:
+            folder = folder_for(ws, row)
+            filled, unknown = folder.form_dump.exists(), unresolved_submit(folder)
+        except CheckFailed:
+            pass
+        lanes.append({"id": job_id, "company": row.get("company"), "role": row.get("role"), "status": row["status"],
+                      "portal": rule.get("match") or "unknown", "needs_sign_in": rule.get("account") == "required",
+                      "session_minutes": rule.get("session_minutes"), "form_filled": filled,
+                      "submit_unknown": row["status"] == "submitting" or unknown})
+    return lanes
+
+
+def _pause(args, ws):
+    now = dt.datetime.now().replace(microsecond=0)
+    if not args.until:
+        raise ConfigError("give --until with the reset time the limit message stated (HH:MM or YYYY-MM-DDTHH:MM)")
+    until = _parse_until(args.until, now)
+    with runstate.edit(ws) as run:
+        if runstate.active(ws) is None:
+            raise CheckFailed("the run has expired. End it with ./jk run end and report")
+        pauses = run.setdefault("pauses", [])
+        waited = any(p.get("resumed_at") for p in pauses)
+        lanes = _lanes(ws, run, Tracker(ws).rows())
+        entry = {"at": now.isoformat(), "until": until.isoformat(), "reason": args.reason or "usage limit",
+                 "lanes": lanes, "wait": not waited}
+        if open_pause(run):
+            pauses[-1] = dict(entry, wait=open_pause(run).get("wait", True))
+        else:
+            pauses.append(entry)
+        entry = pauses[-1]
+        started = dt.datetime.fromisoformat(run["started_at"])
+    seconds = max(0, int((until - now).total_seconds())) + PAUSE_MARGIN_SECONDS
+    expires = started + dt.timedelta(hours=runstate.MAX_AGE_HOURS)
+    lines = [f"paused at {entry['at']}: {entry['reason']}; reset {entry['until']}"]
+    for lane in lanes:
+        lines.append(f"  {lane['id']} {lane['company']} | {lane['role']}: {lane['status']}, portal {lane['portal']}"
+                     + (", form filled" if lane["form_filled"] else "")
+                     + (", SUBMIT RESULT UNKNOWN: never retried" if lane["submit_unknown"] else ""))
+    data = {"pause": entry, "wait_seconds": seconds, "wait": entry["wait"]}
+    if not entry["wait"]:
+        lines.append("this run already waited once for a limit: do not wait again. Leave the tabs open, "
+                     "run ./jk run end and report where each job stands.")
+        return data, "\n".join(lines), EXIT_FAIL
+    if until > now + dt.timedelta(hours=MAX_PAUSE_HOURS) or until >= expires:
+        data["wait"] = False
+        lines.append(f"the reset is too far away for this run (it expires {expires.isoformat()}): do not wait. "
+                     "Leave the tabs open, run ./jk run end and report.")
+        return data, "\n".join(lines), EXIT_FAIL
+    lines.append(f"wait once: about {seconds // 60} minutes ({seconds} seconds), then ./jk run resume")
+    return data, "\n".join(lines), 0
+
+
+def _resume(ws):
+    run = runstate.load(ws)
+    pause = open_pause(run)
+    if not pause:
+        return {"resumed": False}, "the run is not paused", 0
+    now = dt.datetime.now().replace(microsecond=0)
+    paused_for = (now - dt.datetime.fromisoformat(pause["at"])).total_seconds() / 60
+    flagged = []
+    rows = Tracker(ws).rows()
+    lanes = _lanes(ws, run, rows)
+    for lane in lanes:
+        if lane["status"] != "submitting":
+            continue
+        # The Submit click may or may not have happened: never retried. An emailed receipt clears it
+        # (./jk inbox log ID --kind received).
+        with Tracker(ws).edit() as editor:
+            editor.set_status(lane["id"], "flagged", code="other",
+                              reason=f"{UNCONFIRMED}: a usage limit stopped the session after submit-start")
+        flagged.append(lane["id"])
+    live = runstate.active(ws) is not None
+    if live:
+        with runstate.edit(ws) as current:
+            for job_id in flagged:
+                (current.get("claims") or {}).pop(job_id, None)
+            open_pause(current)["resumed_at"] = now.isoformat()
+    else:
+        with runstate.hold(ws):
+            current = runstate.load(ws)
+            open_pause(current)["resumed_at"] = now.isoformat()
+            runstate._write(ws, current)
+    lines = [f"resumed after {int(paused_for)} minutes" + ("" if live else "; the run has expired: run ./jk run end, "
+                                                           "then start a new run if the user wants more")]
+    for job_id in flagged:
+        lines.append(f"  {job_id}: flagged '{UNCONFIRMED}'. Never click Submit again; an emailed receipt or the "
+                     "user settles it")
+    checks = []
+    for lane in lanes:
+        if lane["id"] in flagged:
+            continue
+        expired = bool(lane["session_minutes"]) and paused_for >= lane["session_minutes"]
+        if lane["form_filled"] and expired:
+            what = "the portal session has run out: after the user signs in again, fill the form again from scratch"
+        elif lane["needs_sign_in"]:
+            what = "check the tab is still signed in and the form still holds its values"
+        elif lane["form_filled"]:
+            what = "check the tab still holds the filled form; refill it if the page reloaded"
+        else:
+            what = "no form open yet: carry on from the step it reached"
+        checks.append({"id": lane["id"], "status": lane["status"], "check": what})
+        lines.append(f"  {lane['id']} {lane['status']}: {what}")
+    return {"resumed": True, "paused_minutes": int(paused_for), "flagged": flagged, "checks": checks,
+            "run_active": live}, "\n".join(lines), 0
 
 
 def _release_row(ws, job_id: str) -> bool:
@@ -201,6 +356,14 @@ def run(args, ws) -> int:
         data, text = _next(args, ws, load_config(ws))
         emit(args, data, text)
         return 0 if data["claimed"] else EXIT_FAIL
+    elif args.action == "pause":
+        data, text, code = _pause(args, ws)
+        emit(args, data, text)
+        return code
+    elif args.action == "resume":
+        data, text, code = _resume(ws)
+        emit(args, data, text)
+        return code
     elif args.action == "release":
         if not args.id:
             raise ConfigError("give the job id to release")
@@ -213,7 +376,7 @@ def run(args, ws) -> int:
 
 def register(subparsers, common):
     parser = subparsers.add_parser("run", parents=[common], help="start, claim from and end an apply run")
-    parser.add_argument("action", choices=["start", "status", "next", "release", "end"])
+    parser.add_argument("action", choices=["start", "status", "next", "release", "end", "pause", "resume"])
     parser.add_argument("id", nargs="?", help="job id for release")
     parser.add_argument("--count", type=int, help="applications this run may submit (default run.default_count)")
     parser.add_argument("--parallel", type=int, help=f"agents at once, 1 to {MAX_PARALLEL} (default run.parallel)")
@@ -223,4 +386,6 @@ def register(subparsers, common):
     parser.add_argument("--practice", action="store_true",
                         help="with start: a practice run that claims only jobs from ./jk practice seed")
     parser.add_argument("--n", type=int, default=1, help="jobs to claim with next")
+    parser.add_argument("--until", help="with pause: the reset time the limit message gave, HH:MM or YYYY-MM-DDTHH:MM")
+    parser.add_argument("--reason", help="with pause: what stopped the run (default: usage limit)")
     parser.set_defaults(func=run)

@@ -67,7 +67,10 @@ def test_portals_shape():
     assert portals
     seen = set()
     for p in portals:
-        assert set(p) == {"match", "status", "lanes", "account", "playbook", "note"}, p
+        assert {"match", "status", "lanes", "account", "playbook", "note"} <= set(p), p
+        assert set(p) <= {"match", "status", "lanes", "account", "playbook", "note", "session_minutes"}, p
+        if "session_minutes" in p:
+            assert isinstance(p["session_minutes"], int) and 1 <= p["session_minutes"] <= 240, p
         assert p["match"] and p["match"] not in seen, p
         seen.add(p["match"])
         assert p["status"] in ("ok", "try", "desk", "never"), p
