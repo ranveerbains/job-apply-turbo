@@ -60,7 +60,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `discover --urls-file F [--leads-file F] [--via search\|alerts\|manual] [--depth D] [--days N] [--max-boards N]` / `discover --portfolio URL [--portfolio-pages] [--names-file F] [--max-names N]` / `discover --status` | turn web-search links and `Company \| Role \| Place` leads into boards on a supported ATS, run them through the sweep filters (a sweep run of its own) and add boards with a matching job to the watchlist. Calls only ATS hosts. `--portfolio` first reads one public investor-portfolio jobs page (after its robots.txt, on its own host only, one request a second) for employer names and ATS links; `--names-file` takes names copied by hand. Names are probed by name on the ATS APIs, at most `--max-names` per call (default 30), each at most once in 30 days (`via` `portfolio`). 0, 1 every board failed, 2 |
 | `sweep [--depth quick\|standard\|deep] [--days N] [--explain] [--workers N] [--only ats:slug,...]` | fetch, dedupe, filter, prescore. Writes `state/sweeps/<run>/` with a `coverage` block (boards for agents, manual boards, useful API keys). 1 if every source failed or is retired; 0 with coverage guidance when no scripted source covers the user |
 | `score REF --file F` | validate and store a score. REF is a job id or a candidate id (`c0001`, or `<run>/c0001`) |
-| `add URL` / `add --from-sweep [RUN] [--pick c1,c2] [--min-score N] [--scored] [--per-company N]` / `add --jd-file F --company C --role R [--url U] [--closes DATE]` | create tracker rows and folders (`--closes` also with a URL); notes carry "same text as ..." flags. 1 duplicate or closed, 4 unreadable link |
+| `add URL` / `add --from-sweep [RUN] [--pick c1,c2] [--min-score N] [--scored] [--per-company N]` / `add --jd-file F --company C --role R [--url U] [--closes DATE]` | create tracker rows and folders (`--closes` also with a URL; a posted date and employment type the ad states are read when the source gives none); notes carry "same text as ..." flags. 1 duplicate or closed, 4 unreadable link |
 | `queue [--desk away\|desk] [--top N] [--closing]` | ranked backlog with portal status, lane key and closing date; `--closing` lists only jobs closing within 7 days |
 | `reroute ID... \| --all [--dry-run]` | for backlog, flagged or parked jobs on a portal that needs an account: look for the same posting on a sign-in-free route (ATS links in the description or source page, then the employer's guest-apply boards by name) and switch `apply_url` only on one clear match (same employer, same title, same place, portal rule `account: none`). 0 |
 | `screen ID` | duplicate (a reworded title of an application blocks; a plausibly similar one asks until `distinct_from` names it), same text (another employer's ad: ask, or a note while the other job is only queued), employer and group caps, years, eligibility, location, closing date passed (block), title (matches no track title: ask, unless a scorer placed it on a track), score, portal. 0 ok, 1 blocked, 4 needs the user |
@@ -72,7 +72,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `inbox scanned [--date D]` / `inbox log [ID] --kind KIND [--date D]` / `inbox check [--silent-days N] [--follow-up-days N] [--dry-run]` | record the read-only inbox scan in `state/inbox.json`. `log` with any kind but `other`, dated on or after the last submit start, turns an unconfirmed submit into `applied` (`rejected` for a rejection); an earlier email proves nothing. `check` lists applied jobs with no email after `inbox.silent_days`, unconfirmed submits, and sets a follow-up `next_action` after `inbox.follow_up_days` without email. Never sends. 0 |
 | `build ID` / `build --base [--track T] [--out DIR]` | render documents, trim to page limits, check the PDF text. With `own_docx`, 3 when no PDF converter is found. 0, 1, 2, 3 |
 | `own-template status\|map\|outline\|check\|approve` | the user's own .docx: `map [--file F] [--write-resume] [--force]` proposes `own_docx_map.yaml` (1 with reasons for a layout it refuses); `outline` numbers the paragraphs; `check [--track T]` validates the map, round trip, writing and a preview PDF; `approve` records the user's yes. `status` is 1 when no converter is found |
-| `check-writing FILE... [--kind resume\|letter\|answers]` | AI-writing tells, never-claim and confidential terms. 0, 1 |
+| `check-writing FILE... [--kind resume\|letter\|answers]` | AI-writing tells, never-claim and confidential terms. With `documents.resume: own_docx`, a resume's style hits already in the user's template are theirs, as in `build` and `gate`. 0, 1 |
 | `salary ID [--period year\|month\|hour] [--band TEXT] [--company-type T --why TEXT]` | the pay figure a form gets for this job (`jobkit/salary.py`), with the track, company type, band and row it came from. `--band` and `--company-type` record those inputs in `jd.md`. 0 enter it, 1 skip the job, 4 the user decides |
 | `precheck ID` | check `form_dump.json` against config and the job. 0, 1, 2 |
 | `review ID --kind docs\|answers\|form --verdict pass\|fail [--notes TEXT]` | record a reviewer verdict bound to file hashes |
@@ -98,7 +98,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 |---|---|---|
 | `jd.md` | `add`, `salary` | YAML front matter (`id company role location country apply_url source_url source posted employment_type salary closes`, and from `./jk salary`: `salary_band`, `company_type`, `company_type_why`) then the description |
 | `score.json` | `score` | see below |
-| `analysis.md` | doc-writer | fit verdict, requirement table, likely interview questions |
+| `fit.md` | doc-writer | fit verdict, requirement table, likely interview questions (folders written before this name have `analysis.md`; it is read the same way) |
 | `spec.json` | doc-writer | what to render |
 | `changes.md` | doc-writer, `build` | choices, claim sources, check results |
 | `<prefix>_Resume.pdf/.docx`, `<prefix>_CoverLetter_<Company>.pdf/.docx`, `<prefix>_Statement_<Company>.pdf/.docx` | `build` | names from `JobFolder.doc_names` |
@@ -195,6 +195,8 @@ sections:                     # order is the default display order
   - {id: skills, title: Skills, type: skills, groups: [{label: Systems, items: [SAP]}]}
   - {id: about, title: Interests, type: text, text: "..."}
 chips: [Month-end close, Payroll]   # own_docx chip grid only: the approved pool, the template's own first
+template_fixes:               # own_docx only: wording in the template that every build changes
+  - {find: "Leads the payroll", replace: "Led the payroll"}    # e.g. a past role still in the present tense
 tracks:                       # keyed by config tracks[].id
   main:
     headline: "..."
@@ -248,7 +250,8 @@ Limit: 500 characters
 ```
 Every field on the form is listed, including pre-filled and empty optional ones.
 `arbitration`, `nda`, `background_check`, `signature` and `fee` boxes may be
-checked only with `approved_by_user: true`. The one exception: with
+checked only with `approved_by_user: true`, and so may `marketing` boxes while
+`forms.marketing_consent` is false. The one exception: with
 `forms.nda_boxes: agree`, a box or field that is only an NDA or confidentiality
 term needs no approval. The same applies to a field whose
 label is one of those (a consent dropdown, a typed signature): agreeing in it

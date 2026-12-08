@@ -89,6 +89,38 @@ def from_text(text: str, *, country: str = "", today=None) -> str:
     return ""
 
 
+# The wording that introduces the date an ad was posted.
+_POSTED_CUE = re.compile(
+    r"\b(?:date posted|posted(?: on| date)?|posting date|date published|published(?: on)?|date listed|listed on)"
+    r"\s*(?:is|on|:|-|–)?\s*(?:on\s+)?" + _WEEKDAY + _DATE, re.I)
+_POSTED_AGO = re.compile(r"\bposted\s*(?::|-|–)?\s*(?:(today)|(yesterday)|(\d{1,3})\s+(day|week)s?\s+ago)", re.I)
+
+
+def posted_from_text(text: str, *, country: str = "", today=None) -> str:
+    """The date an ad says it was posted ("Posted: 2 September 2026", "Date posted 2026-09-02",
+    "Posted 3 days ago"), or ''. Never a date after today."""
+    today = _today(today)
+    for match in _POSTED_CUE.finditer(text or ""):
+        date = _date(match, country, today)
+        if date and date > today and not (match.group("dy") or match.group("mdy") or match.group("iy")
+                                          or match.group("ny")):
+            try:
+                date = date.replace(year=date.year - 1)        # "posted 20 December" read in January
+            except ValueError:
+                date = None
+        if date and date <= today:
+            return date.isoformat()
+    match = _POSTED_AGO.search(text or "")
+    if match:
+        if match.group(1):
+            return today.isoformat()
+        if match.group(2):
+            return (today - dt.timedelta(days=1)).isoformat()
+        days = int(match.group(3)) * (7 if match.group(4).lower() == "week" else 1)
+        return (today - dt.timedelta(days=days)).isoformat()
+    return ""
+
+
 def days_left(closes, today=None) -> int | None:
     try:
         return (dt.date.fromisoformat(str(closes or "")[:10]) - _today(today)).days

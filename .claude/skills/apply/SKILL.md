@@ -100,7 +100,7 @@ What to do:
   doc-reviewer vets the answers, then SendMessage the same form-filler (it
   still holds the tab) to paste it.
 - `ASK-BOX`: never ticked by an agent. At the desk, show the exact label and
-  ask. Arbitration, waiver, NDA and background-check boxes: if the user says
+  ask. Arbitration, waiver, NDA, background-check and marketing boxes: if the user says
   yes for this job, the main session ticks the box on the page itself and sets
   `approved_by_user: true` for it in `form_dump.json`. Signature and fee items
   the user completes in the tab themselves. Away: flag with code `legal`.

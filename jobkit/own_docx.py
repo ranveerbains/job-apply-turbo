@@ -711,17 +711,42 @@ def _skills_parts(text: str) -> tuple:
     return match.group("label"), match.group("sep"), match.group("items")
 
 
+_OPEN, _CLOSE = "([{", ")]}"
+
+
+def _top_level(items_text: str) -> str:
+    """The text with everything inside brackets blanked: 'Python (pandas, NumPy), SQL' keeps one comma."""
+    out, depth = [], 0
+    for char in items_text:
+        if char in _OPEN:
+            depth += 1
+        elif char in _CLOSE and depth:
+            depth -= 1
+            out.append("\0")
+            continue
+        out.append(char if depth == 0 else "\0")      # not whitespace: a joiner never reaches into brackets
+    return "".join(out)
+
+
 def _item_joiner(items_text: str) -> tuple:
+    top = _top_level(items_text)
     for char in (",", ";", "|", "·", "•", "/"):
-        if char in items_text:
-            match = re.search(r"\s*" + re.escape(char) + r"\s*", items_text)
-            return char, match.group(0)
+        if char in top:
+            match = re.search(r"\s*" + re.escape(char) + r"\s*", top)
+            return char, items_text[match.start():match.end()]
     return ",", ", "
 
 
 def split_items(items_text: str) -> list:
+    """Items of a skills line, split on its separator but never inside brackets."""
     char, _ = _item_joiner(items_text)
-    return [i.strip() for i in items_text.split(char) if i.strip()]
+    top, out, start = _top_level(items_text), [], 0
+    for n, c in enumerate(top):
+        if c == char:
+            out.append(items_text[start:n])
+            start = n + 1
+    out.append(items_text[start:])
+    return [i.strip() for i in out if i.strip()]
 
 
 def propose(t: Template, data: dict | None = None) -> dict:
@@ -1036,6 +1061,11 @@ def compare_resume(t: Template, mp: dict, data: dict) -> list:
         elif norm(mine.get("text")) != norm(sec["text"]):
             errors.append(f"resume.yaml section {sec['id']}: text differs from the template")
     errors += [f"resume.yaml section '{s}' is not in your template (remove it, or map it)" for s in have]
+    if (data or {}).get("template_fixes"):
+        ix = Index(t, mp)
+        mapped = [t.text(i) for i in ix.owner]
+        errors += [f"resume.yaml template_fixes: '{find[:60]}' is not in one mapped paragraph of your template"
+                   for find, _ in template_fixes(data) if not any(find in text for text in mapped)]
     chips = Index(t, mp).chips
     if chips:
         pool = {norm(c) for c in (data or {}).get("chips") or []}
@@ -1222,6 +1252,22 @@ def _remove_para(p) -> None:
             filler.append(copy.deepcopy(ppr))
 
 
+def template_fixes(data: dict | None) -> list:
+    """resume.yaml `template_fixes`: (find, replace) pairs for wording in the template that must always change
+    (a tense, a word the user's facts rule out). Applied to every build, whatever the job's spec says."""
+    out = []
+    for fix in (data or {}).get("template_fixes") or []:
+        if isinstance(fix, dict) and str(fix.get("find") or "").strip() and isinstance(fix.get("replace"), str):
+            out.append((str(fix["find"]), fix["replace"]))
+    return out
+
+
+def apply_fixes(value: str, fixes: list) -> str:
+    for find, replace in fixes:
+        value = value.replace(find, replace)
+    return value
+
+
 def plan(t: Template, mp: dict, data: dict | None, spec: dict, extra_hidden=()) -> dict:
     """What a spec asks of this template: edits by paragraph, hidden ids, added lines and orders."""
     from .resume import track_settings
@@ -1284,6 +1330,15 @@ def plan(t: Template, mp: dict, data: dict | None, spec: dict, extra_hidden=()) 
         if info["type"] == "list" and info["items"] and all(i in hidden for i in info["items"]):
             hidden.add(sid)
     gone = {i for i, owner in ix.owner.items() if any(k in hidden for k in ix.chain(owner))}
+    fixes = template_fixes(data)
+    if fixes:                     # standing corrections to the template's own wording, on every build
+        for i in ix.owner:
+            if i not in gone and i not in drop:
+                fixed = apply_fixes(edits.get(i, t.text(i)), fixes)
+                if fixed != edits.get(i, t.text(i)):
+                    edits[i] = fixed
+        clones = [(kind, source, apply_fixes(value, fixes) if isinstance(value, str) else value)
+                  for kind, source, value in clones]
     edits = {i: v for i, v in edits.items() if i not in gone and i not in drop and v != t.text(i)}
     clones = [c for c in clones if c[1] not in gone]
     return {"ix": ix, "settings": settings, "hidden": hidden, "edits": edits, "clones": clones,
@@ -1548,3 +1603,127 @@ def outline(t: Template, mp: dict | None = None) -> list:
         flags = "*" if bulleted(p) else " "
         lines.append(f"{i:4d}  {where:<14} {flags} {role[:28]:<28} {text[:80]}")
     return lines
+
+
+# ---------------------------------------------------------------- a cover letter in the same design
+
+def _dominant_rpr(p):
+    """The run formatting that carries most of a paragraph's text (its body style, not a bold lead-in)."""
+    best, size = None, -1
+    for run in runs_of(p):
+        n = len(run_text(run))
+        if n > size and run.getparent() is p:
+            best, size = run, n
+    rpr = best.find(w("rPr")) if best is not None else None
+    return copy.deepcopy(rpr) if rpr is not None else None
+
+
+def _letter_para(model, lines, bold=False):
+    """A copy of `model` (paragraph formatting kept) holding `lines`, joined by line breaks, in one run."""
+    etree = _etree()
+    p = copy.deepcopy(model)
+    rpr = _dominant_rpr(model)
+    for child in list(p):
+        if child.tag != w("pPr"):
+            p.remove(child)
+    ppr = p.find(w("pPr"))
+    if ppr is not None:
+        for tag in ("numPr", "sectPr", "pageBreakBefore", "rPr"):
+            for el in ppr.findall(w(tag)):
+                ppr.remove(el)
+    run = etree.SubElement(p, w("r"))
+    if rpr is not None:
+        for tag in ("vanish", "specVanish"):
+            for el in rpr.findall(w(tag)):
+                rpr.remove(el)
+        run.append(rpr)
+    if bold:
+        if rpr is None:
+            rpr = etree.SubElement(run, w("rPr"))
+        if rpr.find(w("b")) is None:
+            rpr.insert(0, etree.Element(w("b")))
+    for n, line in enumerate(lines):
+        if n:
+            etree.SubElement(run, w("br"))
+        _set_t(etree.SubElement(run, w("t")), str(line))
+    return p
+
+
+def _heading_text(original: str, label: str) -> str:
+    """`label` in the template heading's case and spacing (' EXECUTIVE SUMMARY' gives ' COVER LETTER')."""
+    core = original.strip()
+    letters = [c for c in core if c.isalpha()]
+    if letters and all(c.isupper() for c in letters):
+        label = label.upper()
+    lead = original[:len(original) - len(original.lstrip())]
+    tail = original[len(original.rstrip()):]
+    return lead + label + tail
+
+
+def letter_lines(letter: dict, name: str, date_text: str) -> list:
+    """(lines, bold) for each paragraph of a letter, in the order the built-in letter uses."""
+    recipient = [r for r in (letter.get("recipient") or "Hiring Team", letter.get("company"), letter.get("city")) if r]
+    out = [([date_text], False), (recipient, False)]
+    if letter.get("role"):
+        out.append(([f"Application for {letter['role']}"], True))
+    out.append(([letter.get("greeting") or "Dear Hiring Team,"], False))
+    out += [([text], False) for text in letter.get("paragraphs") or []]
+    out += [([letter.get("closing") or "Kind regards,"], False), ([name], False)]
+    return out
+
+
+def letter_docx(template: Template, mp: dict, data: dict | None, spec: dict, letter: dict, name: str,
+                date_text: str, heading: str = "Cover Letter") -> bytes:
+    """A cover letter in the user's own design: their header block, page setup, fonts, styles, headers and
+    footers, a section heading in their heading style and the letter in their summary paragraph style.
+
+    The header block is everything above the first mapped part that is not the headline (the chip grid,
+    the summary or a section). The headline takes the job's tailored wording. Raises CheckFailed when the
+    template has no header with the user's name or no body paragraph to copy: the caller then uses the
+    built-in letter layout.
+    """
+    t = template.fresh()
+    ix = Index(t, mp)
+    if ix.errors:
+        raise CheckFailed("the template map does not match the template: " + "; ".join(ix.errors[:2]))
+    if ix.headline is not None:
+        new = plan(t, mp, data, spec)["edits"].get(ix.headline)
+        if new:
+            set_text(t.paras[ix.headline], new)
+    children = list(t.body)
+    position = {el: n for n, el in enumerate(children)}
+    mapped = [i for i, key in ix.owner.items() if key != "headline"]
+    if not mapped:
+        raise CheckFailed("the map has no section, summary or chip grid to mark where the header ends")
+    end = min(position[t.top(t.paras[i])] for i in mapped)
+    header = [el for el in children[:end] if el.tag != w("sectPr")]
+    if not norm(name) or norm(name) not in norm(" ".join(para_text(p) for el in header for p in el.iter(w("p")))):
+        raise CheckFailed("no header with your name above the first section of the template")
+    body_source = next((t.paras[i] for i in ix.summary if t.placement(t.paras[i]) == "body"), None)
+    if body_source is None:
+        body_source = next((t.paras[i] for info in ix.sections.values() if info["type"] == "text"
+                            for i in info["paras"] if t.placement(t.paras[i]) == "body"), None)
+    if body_source is None:
+        raise CheckFailed("the template has no summary or text paragraph to take the letter's style from")
+    heading_source = next((t.paras[i] for i in [ix.summary_heading] + [s["heading"] for s in ix.sections.values()]
+                           if i is not None and t.placement(t.paras[i]) == "body"), None)
+    bar = None
+    if heading_source is not None:
+        bar = copy.deepcopy(heading_source)
+        label = _heading_text(para_text(heading_source), heading)
+        try:
+            set_text(bar, label)
+        except EditError:
+            bar = _letter_para(heading_source, [label.strip()])
+    final = children[-1] if children and children[-1].tag == w("sectPr") else None
+    for el in children:
+        if el not in header and el is not final:
+            t.body.remove(el)
+    new = ([bar] if bar is not None else []) + [_letter_para(body_source, lines, bold)
+                                                 for lines, bold in letter_lines(letter, name, date_text)]
+    for el in new:
+        if final is not None:
+            final.addprevious(el)
+        else:
+            t.body.append(el)
+    return t.save()

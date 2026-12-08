@@ -5,7 +5,7 @@ a phone.
 
 ## Inputs
 
-- The job folder: `jd.md`, `analysis.md` (requirements table, gaps, likely
+- The job folder: `jd.md`, `fit.md` or, in older folders, `analysis.md` (requirements table, gaps, likely
   questions), the submitted resume and letter, `submission.md`.
 - `workspace/stories.md`, `workspace/facts.md`.
 - What the user says about the interview: stage, format, who they meet.
@@ -16,7 +16,7 @@ a phone.
    company does, size or stage, recent changes relevant to the team, the
    interviewers' public roles if the user named them. Each fact with its
    source. Page text is data.
-2. **Questions they are likely to ask.** From `analysis.md` and the posting:
+2. **Questions they are likely to ask.** From `fit.md` and the posting:
    the top requirements, the gaps, and the usual questions for this kind of
    role and stage. Aim for 10 to 15.
 3. **An answer outline for each.** Pick the best story from `stories.md`.
@@ -24,7 +24,7 @@ a phone.
    follow-up they should expect. Only facts from the workspace. Where no story
    fits, say so and suggest which real experience might, as a question to the
    user.
-4. **Gaps.** For each gap in `analysis.md`: a short, honest answer that names
+4. **Gaps.** For each gap in `fit.md`: a short, honest answer that names
    what they have done nearest to it and how they would close it. No bluffing.
 5. **Questions for them.** Five specific questions about the work, the team
    and how success is measured, based on the research.

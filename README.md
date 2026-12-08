@@ -177,7 +177,8 @@ checks filled forms and decides whether a job may be submitted. Skills call
   LibreOffice; some layouts are refused); or your own PDF sent unchanged.
   Cover letters and answers are tailored in all three.
 - In your own Word design, a grid of skill tags is also tailored per job, using
-  only skills you have listed.
+  only skills you have listed, and the cover letter reuses your header, fonts
+  and page setup.
 - Taking a fact back makes earlier document reviews stale, so withdrawn claims
   are not sent.
 - A cover letter, and a selection-criteria statement when the job asks.
@@ -351,7 +352,7 @@ https://example.org/jobs/123".
 ### /tailor
 
 **What it does.** Works on one job folder. It writes a fit analysis
-(`analysis.md`: verdict, a table of each requirement with the fact that meets
+(`fit.md`: verdict, a table of each requirement with the fact that meets
 it, gaps, likely interview questions), then a `spec.json` that tells
 `./jk build` how to order and word your resume for this job, a cover letter,
 a selection-criteria statement when the posting asks for one, and drafts of

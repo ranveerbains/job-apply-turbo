@@ -36,7 +36,7 @@ not claim it: list it under "Ask the user" in `changes.md` as a question
 
 ## Steps
 
-1. **Fit analysis** in the job folder's `analysis.md`, using
+1. **Fit analysis** in the job folder's `fit.md`, using
    `fit-template.md` in this folder. The verdict is Apply, Apply with caveats, or Skip. Skip stops
    here: report it with a reason code.
 2. **Resume spec** in `spec.json`, following `spec.md` in this folder.
@@ -103,7 +103,7 @@ The standards hold the detail. The ones that matter most:
 - No company praise, no reciting the company's launches or news, no mission
   lines. If a company detail is used at all, it is the user's own reason for
   wanting this job, said from their side.
-- No gaps or weaknesses in the letter or answers. Gaps go in `analysis.md`.
+- No gaps or weaknesses in the letter or answers. Gaps go in `fit.md`.
 - No lessons, morals or "what this taught me" lines. No explaining how a
   system works: say what the user did and what changed.
 - Work that has not shipped is described as built or in testing, not as live.

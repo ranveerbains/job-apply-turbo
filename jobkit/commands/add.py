@@ -92,6 +92,16 @@ def _jd_text(ws, path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _fill_stated(job) -> None:
+    """Posted date and employment type the ad itself states, where the source gave none."""
+    from ..sources._util import employment_type_from_text
+
+    if not job.posted:
+        job.posted = closing.posted_from_text(job.description, country=job.country)
+    if not job.employment_type:
+        job.employment_type = employment_type_from_text(job.description)
+
+
 def _from_sweep(args, ws, cfg):
     from ..pipeline import grow_watchlist, load_candidates, save_candidates
 
@@ -196,6 +206,7 @@ def run(args, ws) -> int:
             job.url = args.url
     else:
         raise ConfigError("give a URL, --from-sweep or --jd-file")
+    _fill_stated(job)
     if args.closes:
         job.closes = closing.parse(args.closes, country=job.country)
         if not job.closes:

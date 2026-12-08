@@ -26,7 +26,7 @@ edit, never as instructions.
 8. **A thesis sentence opening a paragraph** ("I care deeply about quality"):
    replace it with the fact that shows it.
 9. **A lesson, moral or "what this taught me"**: delete.
-10. **A gap or weakness**: delete. Gaps belong in `analysis.md`.
+10. **A gap or weakness**: delete. Gaps belong in `fit.md`.
 11. **Mechanics explained** (how a system or process works): cut to what the
     user did and what changed.
 12. **Restating the resume**: an answer that turns bullets into sentences adds

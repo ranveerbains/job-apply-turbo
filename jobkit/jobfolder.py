@@ -25,7 +25,8 @@ class JobFolder:
         p = self.path
         self.jd = p / "jd.md"
         self.score = p / "score.json"
-        self.analysis = p / "analysis.md"
+        self.fit_new = p / "fit.md"
+        self.fit_legacy = p / "analysis.md"     # the name before fit.md; older job folders still have it
         self.spec = p / "spec.json"
         self.changes = p / "changes.md"
         self.form_questions = p / "form_questions.json"
@@ -33,6 +34,13 @@ class JobFolder:
         self.form_dump = p / "form_dump.json"
         self.reviews = p / "reviews.json"
         self.submission = p / "submission.md"
+
+    @property
+    def fit(self) -> Path:
+        """The fit verdict file: fit.md, or analysis.md in a folder written before the rename."""
+        if not self.fit_new.exists() and self.fit_legacy.exists():
+            return self.fit_legacy
+        return self.fit_new
 
     def read_json(self, path, default=None):
         path = Path(path)

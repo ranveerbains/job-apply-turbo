@@ -642,3 +642,93 @@ def test_chips_are_refused_with_the_built_in_template(persona, capsys):
     write_spec(folder, {"track": "management", "chips": ["Payroll"]})
     assert main(["build", row["id"]]) == 2
     assert "only your own Word template" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- the cover letter in the user's design
+
+LETTER = {"greeting": "Dear Hiring Team,", "closing": "Kind regards,",
+          "paragraphs": ["I close the month on time and keep the depot managers informed.",
+                         "I would like to talk about your month-end timetable."]}
+
+
+def test_the_letter_reuses_the_templates_header_heading_style_and_footer(persona, converter, capsys):
+    ws = own_workspace(persona, simple_cv())
+    _setup(ws, capsys)
+    assert main(["own-template", "approve"]) == 0
+    row, folder = add(ws, country="GB")
+    write_spec(folder, {"track": "management", "headline": "Management accountant, month-end close",
+                        "letter": LETTER})
+    folder.changes.write_text("", encoding="utf-8")
+    assert main(["build", row["id"]]) == 0, capsys.readouterr()
+    made = (folder.path / "TomWhitfield_CoverLetter_ExampleWidgets.docx").read_bytes()
+    lines = texts(made)
+    assert lines[:3] == [NAME, "Management accountant, month-end close", f"{EMAIL} | Leeds"]
+    assert "COVER LETTER" in lines and "References on request" in lines     # heading in the template's case
+    assert not {"PROFILE", "EXPERIENCE", "SKILLS"} & set(lines)
+    assert "I close the month on time and keep the depot managers informed." in lines
+    t, original = own_docx.Template(made), own_docx.Template(simple_cv())
+    name = next(p for p in t.paras if own_docx.para_text(p) == NAME)
+    assert own_docx.xml_bytes(name) == own_docx.xml_bytes(original.paras[0])      # their name, as designed
+    assert t.body.find(own_docx.w("sectPr")) is not None
+    pdf = folder.path / "TomWhitfield_CoverLetter_ExampleWidgets.pdf"
+    assert "COVER LETTER" in writing.read_text(pdf)
+    assert "built-in layout" not in folder.changes.read_text(encoding="utf-8")
+
+
+def test_the_letter_falls_back_to_the_built_in_layout_with_a_reason(persona, converter, capsys):
+    def nameless(doc):              # the name sits below the first section: no header block to reuse
+        doc.paragraphs[0].runs[0].text = "Curriculum vitae"
+        doc.add_paragraph(NAME)
+    ws = own_workspace(persona, simple_cv(nameless))
+    _setup(ws, capsys)
+    assert main(["own-template", "approve"]) == 0
+    row, folder = add(ws, country="GB")
+    write_spec(folder, {"track": "management", "letter": LETTER})
+    folder.changes.write_text("", encoding="utf-8")
+    main(["build", row["id"]])
+    changes = folder.changes.read_text(encoding="utf-8")
+    assert "WARN cover letter: built-in layout used" in changes and "no header with your name" in changes
+    assert (folder.path / "TomWhitfield_CoverLetter_ExampleWidgets.pdf").exists()
+    assert "Curriculum vitae" not in texts((folder.path / "TomWhitfield_CoverLetter_ExampleWidgets.docx").read_bytes())
+
+
+def test_check_writing_on_a_resume_allows_the_users_own_template_wording(persona, tmp_path, capsys):
+    theirs = "Prepared the pack — every month"          # an em dash, a hard hit, written by the user
+    ws = own_workspace(persona, simple_cv(lambda d: d.add_paragraph(theirs)))
+    resume_txt = tmp_path / "resume.txt"
+    resume_txt.write_text(f"{NAME}\n{theirs}\n", encoding="utf-8")
+    assert main(["check-writing", "--kind", "resume", str(resume_txt)]) == 0, capsys.readouterr().out
+    resume_txt.write_text(f"{NAME}\n{theirs}\nA new line — with a dash.\n", encoding="utf-8")
+    assert main(["check-writing", "--kind", "resume", str(resume_txt)]) == 1
+    letter = tmp_path / "letter.txt"
+    letter.write_text(theirs, encoding="utf-8")
+    assert main(["check-writing", "--kind", "letter", str(letter)]) == 1   # only resumes get the allowance
+    set_config(ws, **{"documents.resume": "tailored"})
+    resume_txt.write_text(theirs, encoding="utf-8")
+    assert main(["check-writing", "--kind", "resume", str(resume_txt)]) == 1
+
+
+def test_skills_items_are_not_split_inside_brackets():
+    assert own_docx.split_items("Python (pandas, NumPy), SQL, Excel") == ["Python (pandas, NumPy)", "SQL", "Excel"]
+    assert own_docx.split_items("Sage (payroll; ledgers) / Xero") == ["Sage (payroll; ledgers)", "Xero"]
+    assert own_docx.split_items("Excel, Power BI") == ["Excel", "Power BI"]
+    assert own_docx._item_joiner("Python (pandas, NumPy), SQL") == (",", ", ")
+    assert own_docx._skills_text("Technical: Python (pandas, NumPy), SQL", "Technical", ["SQL", "Python (pandas, NumPy)"]) \
+        == "Technical: SQL, Python (pandas, NumPy)"
+
+
+def test_template_fixes_change_the_templates_wording_on_every_build():
+    t = own_docx.Template(simple_cv())
+    mp = own_docx.propose(t)
+    data = {"sections": own_docx.resume_sections(t, mp),
+            "template_fixes": [{"find": "Reconciled 14 balance sheet", "replace": "Reconciled 14 balance-sheet"},
+                               {"find": "Pennyworth and Gale\tSep", "replace": "Pennyworth & Gale\tSep"}]}
+    assert own_docx.compare_resume(t, mp, data) == []
+    for spec in ({"track": None}, {"track": None, "headline": "Accountant"}):
+        lines = texts(own_docx.render(t, mp, data, spec).data)
+        assert "Reconciled 14 balance-sheet accounts" in lines
+        assert "Accounts Assistant, Pennyworth & Gale\tSep 2022 - Feb 2024" in lines
+    data["template_fixes"].append({"find": "Ran the payroll", "replace": "Run the payroll"})
+    assert any("Ran the payroll" in e for e in own_docx.compare_resume(t, mp, data))
+    from jobkit.resume import validate_resume
+    assert validate_resume({"sections": [], "template_fixes": [{"find": "x"}]})

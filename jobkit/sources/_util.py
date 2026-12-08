@@ -234,6 +234,19 @@ def employment_type(value) -> str:
 
 
 
+_TYPE_LINE = re.compile(r"^[\s*•#>|_-]*(?:employment(?:\s+type)?|(?:job|contract|work|position|role|engagement)"
+                        r"\s+type)[*_\s]*[:|–-]\s*(.+)$", re.I | re.M)
+
+
+def employment_type_from_text(text) -> str:
+    """The employment type an ad states on a labelled line ("Employment type: Full-time"), or ''."""
+    for match in _TYPE_LINE.finditer(str(text or "")):
+        kind = employment_type(match.group(1)[:80])
+        if kind:
+            return kind
+    return ""
+
+
 def remote_from_text(*values):
     """True if any value says remote, else None (silence is not 'on-site')."""
     for value in values:

@@ -11,7 +11,7 @@ its folder, and the round (1 or 2).
 
 ## Read
 
-- In the folder: `jd.md`, `analysis.md`, `spec.json`, `changes.md`,
+- In the folder: `jd.md`, `fit.md` (`analysis.md` in older folders), `spec.json`, `changes.md`,
   `answers_draft.md` if present, `form_questions.json` if present. Read the
   rendered PDFs with `./jk cv-text <file>`.
 - `workspace/facts.md`, `workspace/resume.yaml`, `workspace/answers.yaml`,

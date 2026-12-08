@@ -67,6 +67,11 @@ def validate_resume(data: dict) -> list:
     problem = _chips_problem(data.get("chips"))
     if problem:
         errors.append(problem)
+    fixes = data.get("template_fixes")
+    if fixes is not None and (not isinstance(fixes, list) or not all(
+            isinstance(f, dict) and str(f.get("find") or "").strip() and isinstance(f.get("replace"), str)
+            for f in fixes)):
+        errors.append("template_fixes must be a list of {find: <text in your template>, replace: <text>}")
     return errors
 
 

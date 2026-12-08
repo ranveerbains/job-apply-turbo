@@ -58,7 +58,9 @@ A key missing from `config.yaml` has its default: `forms.demographics: decline`,
   generic option (company website, job board, other). Never a named site the
   user did not use.
 - **Marketing and talent-pool consent**: tick only if `forms.marketing_consent`
-  is true. If the box is required to apply, tick it and note it.
+  is true. When it is false and the box is required to apply, leave it
+  unticked and report `ASK-BOX: marketing | <label>`: the user decides, and
+  `./jk precheck` fails a ticked marketing box while the setting is false.
 - **Cover letter**: upload the letter PDF if there is a slot and
   `documents.cover_letter` is `always` or `when_accepted`. A letter text box
   and no upload slot: paste the letter text. No slot at all: note "no letter
@@ -105,7 +107,7 @@ Every checkbox goes into `form_dump.json` with its full label and one `kind`.
 | kind | Rule |
 |---|---|
 | `privacy`, `accuracy` | Tick when required and `forms.legal_boxes` is `tick_required_standard`. Otherwise `ASK-BOX`. |
-| `marketing` | As in "Marketing" above. |
+| `marketing` | Tick only when `forms.marketing_consent` is true. Otherwise leave it unticked; if it is required, `ASK-BOX`. |
 | `nda` | `forms.nda_boxes` is `agree` and the box is only an NDA or confidentiality term: tick it and report it. `ask`, or anything bundled with it (arbitration, waiver, background check, signature, fee, non-compete, rights to your work): `ASK-BOX`. |
 | `arbitration`, `background_check`, `signature`, `fee` | Never ticked by an agent. Report `ASK-BOX`. A box that bundles one of these with privacy or accuracy text takes the stricter kind. |
 | `other` | Tick only when required and the label is a plain acknowledgement (for example "I have read the job description"). Anything else: `ASK-BOX`. |

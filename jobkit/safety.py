@@ -162,6 +162,16 @@ class JobContext:
             return []
         return [e.get("org") for s in data.get("sections") or [] for e in s.get("entries") or [] if e.get("org")]
 
+    def own_text(self) -> str:
+        """resume.yaml and facts.md as written: names in them are the user's own (an employer, a tool they use)."""
+        out = []
+        for path in (self.ws.resume, self.ws.facts):
+            try:
+                out.append(path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError):
+                pass
+        return "\n".join(out)
+
 
 def text_country(value) -> str:
     return "NO" if value is False else str(value or "").upper()
@@ -260,14 +270,33 @@ def base_domain(host: str) -> str:
 
 
 def _tenant(url: str) -> str:
-    parts = urlsplit(url)
+    parts = urlsplit(url if "://" in (url or "") else "https://" + (url or ""))
     query = parse_qs(parts.query)
     if query.get("for"):
         return query["for"][0].lower()
     segments = [s for s in parts.path.split("/") if s]
     if segments and segments[0] in ("embed", "v1", "boards"):
         segments = segments[1:]
+    if base_domain(parts.hostname or "") == "workable.com" and segments[:1] == ["j"]:
+        return ""                 # a Workable short link (/j/<code>) names the job, not the company
     return segments[0].lower() if segments else ""
+
+
+def _workable_code(url: str) -> str:
+    """The job code in a Workable link: apply.workable.com/j/<code> or /<company>/j/<code>/apply/."""
+    segments = [s for s in urlsplit(url if "://" in (url or "") else "https://" + (url or "")).path.split("/") if s]
+    for i, segment in enumerate(segments[:-1]):
+        if segment == "j" and i <= 1:
+            return segments[i + 1].lower()
+    return ""
+
+
+def _same_tenant(form_url: str, job_url: str, domain: str) -> bool:
+    mine, theirs = _tenant(form_url), _tenant(job_url)
+    if domain == "workable.com" and not (mine and theirs):
+        code = _workable_code(job_url)        # a short link has no company: the job code must match instead
+        return bool(code) and code == _workable_code(form_url)
+    return mine == theirs
 
 
 def same_site(form_url: str, job_urls) -> bool:
@@ -285,7 +314,7 @@ def same_site(form_url: str, job_urls) -> bool:
             continue
         if domain in MULTI_TENANT_HOST and other_host != host:
             continue
-        if domain in MULTI_TENANT_PATH and _tenant(form_url) != _tenant(job_url):
+        if domain in MULTI_TENANT_PATH and not _same_tenant(form_url, job_url, domain):
             continue
         return True
     return False
@@ -304,15 +333,22 @@ def company_patterns(name: str):
 
 
 def other_companies_in(value: str, ctx: JobContext) -> list:
+    """Tracker companies named in `value`, other than this job's company and names from the user's own files."""
     exempt = [ctx.company] + ctx.resume_orgs()
+    own = None
     found = []
     for row in ctx.rows:
         name = str(row.get("company") or "")
-        if not name or row["id"] == ctx.id or any(text.same_company(name, e) for e in exempt if e):
+        if not name or row["id"] == ctx.id or name in found or any(text.same_company(name, e) for e in exempt if e):
             continue
         regex = company_patterns(name)
-        if regex and regex.search(value or "") and name not in found:
-            found.append(name)
+        if not (regex and regex.search(value or "")):
+            continue
+        if own is None:
+            own = ctx.own_text()
+        if regex.search(own):       # their employer or a tool they use, even when the resume has no `org` field
+            continue
+        found.append(name)
     return found
 
 
@@ -577,8 +613,9 @@ def _check_boxes(dump: dict, ctx: JobContext, out: Findings):
             elif required and not checked:
                 out.ask(f"required {kind} box needs the user's decision: '{label}'")
         elif kind == "marketing":
-            if checked and not marketing_ok:
-                out.fail(f"marketing box ticked but forms.marketing_consent is false: '{label}'")
+            if checked and not (marketing_ok or approved):
+                out.fail(f"marketing box ticked but forms.marketing_consent is false and the user did not "
+                         f"approve it for this job: '{label}'")
             elif required and not checked:
                 out.ask(f"required box bundles marketing consent: '{label}'")
         elif kind in STANDARD_BOXES:
@@ -615,7 +652,7 @@ def _check_consent_field(field: dict, label: str, value: str, ctx: JobContext, o
         out.fail(f"'{label[:90]}' is a signature: only the user signs")
     elif kind in RESTRICTED_BOXES and agreed and not approved and not standing:
         out.fail(f"{kind} accepted in '{label[:90]}' without the user's approval")
-    elif kind == "marketing" and agreed and not ctx.config.get("forms.marketing_consent"):
+    elif kind == "marketing" and agreed and not approved and not ctx.config.get("forms.marketing_consent"):
         out.fail(f"marketing accepted in '{label[:90]}' but forms.marketing_consent is false")
 
 

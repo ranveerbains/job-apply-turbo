@@ -95,6 +95,27 @@ def _own_resume(ws, config, data, spec, docx_out: Path, pdf_out: Path, max_pages
         hidden.append(trims.pop(0))
 
 
+def _own_letter(ws, config, data, spec, letter, date_text, docx_out: Path, pdf_out: Path, warns) -> str | None:
+    """The letter in the user's own Word design (header, page setup, fonts, footer). None, with a warning,
+    when that cannot be made: the caller then uses the built-in layout."""
+    try:
+        problem = own_docx.approval_problem(ws, config)
+        if problem:
+            raise ConfigError(problem)
+        if not docx_pdf.find():
+            raise EnvError(docx_pdf.NO_CONVERTER)
+        template = own_docx.Template.open(own_docx.template_path(ws, config))
+        made = own_docx.letter_docx(template, own_docx.load_map(ws), data, spec, letter, config.full_name,
+                                    date_text)
+        docx_out.write_bytes(made)
+        return docx_pdf.convert(docx_out, pdf_out)
+    except (CheckFailed, ConfigError, EnvError, OSError) as exc:
+        for path in (docx_out, pdf_out):
+            path.unlink(missing_ok=True)
+        warns.append(f"cover letter: built-in layout used, not your Word design ({str(exc)[:160]})")
+        return None
+
+
 def _all_text(config, data, spec) -> str:
     parts = [config.full_name, " ".join(resume.contact_parts(config)), str(spec.get("headline") or ""),
              " ".join(spec.get("summary") or []), " ".join((spec.get("rewrite") or {}).values())]
@@ -252,10 +273,17 @@ def build_job(args, ws) -> int:
         if not same_company(letter["company"], ctx.company):
             fails.append(f"the letter is addressed to '{letter['company']}', but this job is at '{ctx.company}'")
         date_text = resume.letter_date(config.get("documents.spelling") or "en-GB")
-        pdf = render_pdf.letter_pdf(model, letter, paper, fonts, date_text)
         path = folder.path / names["letter_pdf"]
-        path.write_bytes(pdf)
-        render_docx.letter_docx(model, letter, paper, date_text, folder.path / names["letter_docx"])
+        letter_docx = folder.path / names["letter_docx"]
+        design = None
+        if own:
+            design = _own_letter(ws, config, data, spec, letter, date_text, letter_docx, path, warns)
+        if design:
+            pdf = path.read_bytes()
+        else:
+            pdf = render_pdf.letter_pdf(model, letter, paper, fonts, date_text)
+            path.write_bytes(pdf)
+            render_docx.letter_docx(model, letter, paper, date_text, letter_docx)
         done += [path.name, names["letter_docx"]]
         pages["letter"] = render_pdf.page_count(pdf)
         if pages["letter"] > max_pages.get("letter", 1):

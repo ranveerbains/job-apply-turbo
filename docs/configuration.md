@@ -172,6 +172,21 @@ example dates in one column, the job in the other) is fine. Text the map
 marks `static` (a grid of skill chips, a table of awards) is kept exactly as
 it is: it moves and hides with its section but cannot be reworded.
 
+Wording in your file that must change on every build (a past role still in
+the present tense, a word your facts rule out) goes in `resume.yaml`
+`template_fixes` as `{find, replace}` pairs. They apply to every mapped
+paragraph, entry lines included, whatever the job's spec says, and a fix
+whose text is no longer in the template stops the build until it is updated.
+
+The cover letter is made from the same file: your header block (everything
+above the chip grid, summary or first section, with the job's headline),
+page setup, fonts, styles, headers and footers are kept, a "Cover Letter"
+heading takes the style and case of your first section heading, and the
+letter text takes the style of your summary paragraph. When that cannot be
+done (no header with your name above the first section, no summary or text
+paragraph, the template not approved, no converter), the build uses the
+built-in letter layout and says why in a warning.
+
 The PDF is made by Microsoft Word (macOS, Windows) or LibreOffice (any
 system), found automatically; `./jk doctor` and `./jk own-template status`
 say which. `JOBKIT_DOCX_CONVERTER=word`, `libreoffice` or the path of a

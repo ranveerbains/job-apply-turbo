@@ -5,13 +5,26 @@ from pathlib import Path
 from ..cli import emit
 from ..config import load_config
 from ..errors import EXIT_FAIL, EXIT_OK, EXIT_USAGE
-from .. import writing
+from .. import own_docx, writing
+
+
+def _own_template_text(ws, config) -> str | None:
+    """The user's own resume template wording, when they use one: build and gate treat its style as theirs."""
+    if config is None or config.get("documents.resume") != "own_docx":
+        return None
+    template = own_docx.template_path(ws, config)
+    try:
+        return own_docx.docx_text(template.read_bytes()) if template.is_file() else None
+    except Exception:           # an unreadable template: check the text without the allowance
+        return None
 
 
 def run(args, ws) -> int:
-    guard = {}
+    guard, config = {}, None
     if ws.config.exists():
-        guard = load_config(ws, strict=False).get("guard") or {}
+        config = load_config(ws, strict=False)
+        guard = config.get("guard") or {}
+    own_text = _own_template_text(ws, config)
     rules = writing.load_rules()
     results, lines, failed = [], [], False
     if rules.get("missing"):
@@ -25,7 +38,8 @@ def run(args, ws) -> int:
         body = writing.read_text(path)
         if kind == "answers" or path.name == "answers_draft.md":
             body = writing.answers_only(body)
-        result = writing.check_text(body, kind, rules=rules, guard=guard)
+        result = writing.check_text(body, kind, rules=rules, guard=guard,
+                                    own_text=own_text if kind == "resume" else None)
         result["file"] = str(path)
         results.append(result)
         failed |= not result["ok"]

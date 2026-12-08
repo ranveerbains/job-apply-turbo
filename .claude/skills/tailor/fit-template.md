@@ -1,6 +1,6 @@
-# Template for a job's analysis.md
+# Template for a job's fit.md
 
-Write the full fit analysis into the job folder's `analysis.md`, not a
+Write the full fit analysis into the job folder's `fit.md`, not a
 summary. It is for the user and for the reviewers; nothing here goes into the
 letter unless it is a sourced fact.
 
