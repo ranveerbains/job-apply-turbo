@@ -288,20 +288,25 @@ def chips(doc):
         cell.paragraphs[0].text = text
 
 
-def test_a_grid_of_chips_is_kept_as_static_and_still_moves_and_hides():
+def test_a_grid_of_chips_under_a_heading_becomes_chips_and_still_moves_and_hides():
     t = own_docx.Template(simple_cv(chips))
     mp = own_docx.propose(t)
     assert own_docx.validate_map(t, mp) == []
     grid = mp["sections"][-1]
-    assert grid["type"] == "static" and len(grid["static"]) == 4
-    data = {"sections": own_docx.resume_sections(t, mp)}
+    assert grid["type"] == "static" and not grid["static"] and len(mp["chips"]["paras"]) == 4
+    data = {"sections": own_docx.resume_sections(t, mp), "chips": own_docx.template_chips(t, mp)}
     assert own_docx.compare_resume(t, mp, data) == []
     assert own_docx.spec_errors(t, mp, {"rewrite": {grid["id"]: "x"}})
+    swapped = own_docx.render(t, mp, data, {"track": None, "chips": ["Cash flow", "Forecasting", "Audit support",
+                                                                     "VAT returns"]})
+    assert ["Cash flow", "Forecasting", "Audit support", "VAT returns"] == \
+        [line for line in texts(swapped.data) if line in ("Cash flow", "Forecasting", "Audit support", "VAT returns")]
     moved = own_docx.render(t, mp, data, {"track": None, "section_order": [grid["id"]]})
     lines = texts(moved.data)
     assert lines.index("STRENGTHS") < lines.index("EXPERIENCE") < lines.index("CERTIFICATIONS")
     assert own_docx.Template(moved.data).body.find(own_docx.w("tbl")) is not None
-    hidden = own_docx.render(t, mp, data, {"track": None, "hide": [grid["id"]]})
+    hidden = own_docx.render(t, mp, data, {"track": None, "hide": [grid["id"]], "chips": ["Cash flow", "Payroll",
+                                                                                        "Audit support", "Tax"]})
     assert "Forecasting" not in texts(hidden.data)
     assert own_docx.Template(hidden.data).body.find(own_docx.w("tbl")) is None
 
@@ -499,3 +504,141 @@ def test_the_users_own_style_is_not_blocked_but_new_style_hits_and_banned_terms_
     assert not writing.check_text(theirs + " More – dashes.", "resume", rules=rules, own_text=theirs)["ok"]
     banned = writing.check_text(theirs, "resume", rules=rules, own_text=theirs, guard={"never_claim": ["Acme"]})
     assert not banned["ok"]
+
+
+# ---------------------------------------------------------------- a chip grid in the header
+
+CHIPS = ["Month-end close", "Variance analysis", "Sage and Excel", "Audit support", "Payroll", "Budgeting"]
+
+
+def header_chips_cv() -> bytes:
+    """Name, headline, contact, then a 3x2 table of chips (a bold bullet run and a plain run each), then sections."""
+    from docx.shared import Pt
+    doc = _doc()
+    doc.add_paragraph().add_run(NAME).bold = True
+    doc.add_paragraph("Management accountant")
+    doc.add_paragraph(f"{EMAIL} | Leeds")
+    table = doc.add_table(rows=3, cols=2)
+    for cell, text in zip([c for row in table.rows for c in row.cells], CHIPS):
+        lead = cell.paragraphs[0].add_run("\u25cf ")
+        lead.bold = True
+        run = cell.paragraphs[0].add_run(text)
+        run.font.size = Pt(9)
+    _heading(doc, "PROFILE")
+    doc.add_paragraph("Accountant who closes the month on time.")
+    _heading(doc, "EXPERIENCE")
+    _bold_lead(doc, "Assistant Management Accountant", ", Harbourside Logistics\tMar 2024 - Present")
+    for text in ("Prepared the monthly management pack for 6 depots", "Reconciled 14 balance sheet accounts"):
+        doc.add_paragraph(text, style="List Bullet")
+    _heading(doc, "SKILLS")
+    _bold_lead(doc, "Systems:", " Sage, Excel, Power BI, Xero")
+    return _bytes(doc)
+
+
+def _chip_setup():
+    t = own_docx.Template(header_chips_cv())
+    mp = own_docx.propose(t)
+    data = {"sections": own_docx.resume_sections(t, mp), "chips": own_docx.template_chips(t, mp) + ["Forecasting"]}
+    return t, mp, data
+
+
+def test_a_header_chip_grid_is_proposed_and_each_cell_is_swapped_in_place():
+    t, mp, data = _chip_setup()
+    assert own_docx.validate_map(t, mp) == []
+    assert mp["headline"] == {"p": 1} and len(mp["chips"]["paras"]) == 6
+    assert own_docx.template_chips(t, mp) == CHIPS
+    assert own_docx.compare_resume(t, mp, data) == []
+    new = ["Forecasting", "Variance analysis", "Xero", "Audit support", "Payroll", "Budgeting"]
+    assert own_docx.spec_errors(t, mp, {"chips": new}) == []
+    out = own_docx.render(t, mp, data, {"track": None, "chips": new})
+    # same cells, same order of cells, the bullet run and the text run keep their formatting
+    assert [line for line in texts(out.data) if line.startswith("\u25cf ")] == ["\u25cf " + c for c in new]
+    assert runs(out.data, "\u25cf Forecasting") == [("\u25cf ", True), ("Forecasting", False)]
+    after = own_docx.Template(out.data)
+    size = [r.find(f"{own_docx.w('rPr')}/{own_docx.w('sz')}") for r in own_docx.runs_of(after.paras[mp["chips"]["paras"][0]])]
+    assert size[1] is not None and size[1].get(own_docx.w("val")) == "18"
+    # nothing else on the page changed: every other paragraph is byte for byte the template's
+    chip_set = set(mp["chips"]["paras"])
+    assert [own_docx.xml_bytes(p) for i, p in enumerate(after.paras) if i not in chip_set] == \
+        [own_docx.xml_bytes(p) for i, p in enumerate(t.paras) if i not in chip_set]
+    assert len(after.body.findall(own_docx.w("tbl"))) == 1
+
+
+def test_chips_must_fill_every_cell_and_fit_their_column():
+    t, mp, data = _chip_setup()
+    assert any("exactly 6" in e for e in own_docx.spec_errors(t, mp, {"chips": CHIPS[:5]}))
+    long = ["A much longer chip than any here"] + CHIPS[1:]
+    assert any("could wrap" in e for e in own_docx.spec_errors(t, mp, {"chips": long}))
+    # equal columns share one budget: the longest chip anywhere (17) may go in any cell
+    assert own_docx.chip_budget(t, own_docx.Index(t, mp)) == [17] * 6
+    # a narrower first column keeps its own, shorter budget
+    from docx import Document
+    from docx.shared import Inches
+    doc = Document(io.BytesIO(header_chips_cv()))
+    for cell in doc.tables[0].columns[0].cells:
+        cell.width = Inches(1.2)
+    narrow = own_docx.Template(_bytes(doc))
+    nmp = own_docx.propose(narrow)
+    assert own_docx.chip_budget(narrow, own_docx.Index(narrow, nmp)) == [15, 17, 15, 17, 15, 17]
+    assert any("'Variance analysis'" in e for e in own_docx.spec_errors(
+        narrow, nmp, {"chips": ["Variance analysis", "Month-end close"] + CHIPS[2:]}))
+    assert any("list of short texts" in e for e in own_docx.spec_errors(t, mp, {"chips": "Payroll"}))
+    plain = own_docx.Template(simple_cv())
+    assert any("no chip grid" in e for e in own_docx.spec_errors(plain, own_docx.propose(plain), {"chips": CHIPS}))
+    from jobkit import resume
+    assert any("twice" in e for e in resume._chips_problem(CHIPS[:5] + ["payroll"]).split(";"))
+
+
+def test_every_chip_is_backed_by_resume_yaml_or_facts():
+    from jobkit import resume
+    t, mp, data = _chip_setup()
+    data["tracks"] = {"management": {"chips": ["Cash forecasting"] + CHIPS[1:]}}
+    spec = {"chips": ["Forecasting", "Cash forecasting", "Power BI", "Audit support", "Payroll", "IFRS 16"]}
+    facts = "- [skill] IFRS 16 lease accounting at Harbourside (2025)"
+    fails, _ = resume.claim_checks(spec, data, facts, notes="")
+    # pool, a track's chips and a skills item pass; a facts.md chip needs its source in changes.md
+    assert fails == ["chip 'IFRS 16' comes from facts.md but changes.md does not give its source"]
+    assert resume.claim_checks(spec, data, facts, notes="IFRS 16: facts.md skill line")[0] == []
+    spec["chips"][5] = "Treasury"
+    assert resume.claim_checks(spec, data, facts, notes="")[0] == \
+        ["chip 'Treasury' is not in resume.yaml (chips, a track's chips, skills) or facts.md"]
+
+
+def test_track_chips_apply_when_the_spec_has_none_and_must_match_the_grid():
+    t, mp, data = _chip_setup()
+    track = ["Forecasting"] + CHIPS[1:]
+    data["tracks"] = {"management": {"chips": track}}
+    out = own_docx.render(t, mp, data, {"track": "management"})
+    assert "\u25cf Forecasting" in texts(out.data) and "\u25cf Month-end close" not in texts(out.data)
+    data["tracks"]["management"]["chips"] = track[:4]
+    assert any("chips has 4" in e for e in own_docx.compare_resume(t, mp, data))
+    data["tracks"]["management"]["chips"] = track
+    data["chips"] = ["Forecasting"]
+    assert any("Month-end close" in e for e in own_docx.compare_resume(t, mp, data))
+
+
+def test_chips_end_to_end_in_a_job_build(persona, converter, capsys):
+    ws = own_workspace(persona, header_chips_cv())
+    assert main(["own-template", "map", "--write-resume"]) == 0
+    assert load_yaml(ws.resume)["chips"] == CHIPS
+    capsys.readouterr()
+    assert main(["own-template", "check"]) == 0, capsys.readouterr().out
+    assert main(["own-template", "approve"]) == 0
+    row, folder = add(ws, country="GB")
+    new = ["Payroll", "Variance analysis", "Sage and Excel", "Audit support", "Month-end close", "Budgeting"]
+    write_spec(folder, {"track": "management", "chips": new})
+    folder.changes.write_text("", encoding="utf-8")
+    assert main(["build", row["id"]]) == 0, capsys.readouterr()
+    lines = texts((folder.path / "TomWhitfield_Resume.docx").read_bytes())
+    assert [line for line in lines if line.startswith("\u25cf ")] == ["\u25cf " + c for c in new]
+    write_spec(folder, {"track": "management", "chips": ["Treasury"] + new[1:]})
+    assert main(["build", row["id"]]) == 1
+    assert "chip 'Treasury'" in folder.changes.read_text(encoding="utf-8")
+
+
+def test_chips_are_refused_with_the_built_in_template(persona, capsys):
+    ws = persona("accountant")
+    row, folder = add(ws, country="GB")
+    write_spec(folder, {"track": "management", "chips": ["Payroll"]})
+    assert main(["build", row["id"]]) == 2
+    assert "only your own Word template" in capsys.readouterr().out

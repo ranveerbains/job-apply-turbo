@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from . import caps, own_docx, provenance, repost, runstate, salary, text, writing
 from .config import load_config, load_yaml
+from .dedupe import TrackerIndex, distinct_ids
 from .errors import CheckFailed
 from .jobfolder import folder_for, sha256
 from .locking import locked
@@ -541,10 +542,13 @@ def _check_demographics(label: str, value: str, ctx: JobContext, out: Findings):
     wanted = answers.get(category)
     if category == "race" and not wanted:
         wanted = answers.get("ethnicity")
-    if not wanted:
+    # One wording, or a list of wordings the user accepts for the category (option names differ by country)
+    wordings = [str(w) for w in (wanted if isinstance(wanted, list) else [wanted]) if w and str(w).strip()]
+    if not wordings:
         out.fail(f"'{label}' answered '{value}' but forms.demographic_answers has no '{category}'")
-    elif f" {text.normalize(str(wanted))} " not in f" {text.normalize(value)} ":  # whole words: "Man" is not in "Woman"
-        out.fail(f"'{label}' answered '{value}' but forms.demographic_answers.{category} is '{wanted}'")
+    elif not any(f" {text.normalize(w)} " in f" {text.normalize(value)} " for w in wordings):  # whole words: "Man" is not in "Woman"
+        shown = " or ".join(f"'{w}'" for w in wordings)
+        out.fail(f"'{label}' answered '{value}' but forms.demographic_answers.{category} is {shown}")
 
 
 def _check_boxes(dump: dict, ctx: JobContext, out: Findings):
@@ -805,16 +809,21 @@ def gate(ws, job_id: str) -> dict:
                           "did not happen")
 
     # Duplicates, exclusions and the company cap
-    for other in ctx.rows:
-        if other["id"] == job_id or other["status"] not in APPLIED_STATUSES:
-            continue
-        same_url = text.urls_match(other.get("apply_url"), row.get("apply_url"))
-        if same_url or (text.same_company(other["company"], ctx.company) and
-                        text.title_similarity(other["role"], ctx.role, str(row.get("location") or "")) == "same"):
+    # A clear duplicate blocks; a plausible one (a reworded or re-levelled title) asks, until the user
+    # records that the two are different jobs (distinct_from).
+    applied = TrackerIndex([r for r in ctx.rows if r["id"] != job_id and r["status"] in APPLIED_STATUSES])
+    for other in applied.rows:
+        if text.urls_match(other.get("apply_url"), row.get("apply_url")):
             blocks.append(f"duplicate: already applied as {other['id']} ({other['company']} | {other['role']})")
-        elif text.same_company(other["company"], ctx.company) and \
-                text.title_similarity(other["role"], ctx.role) == "similar":
-            warns.append(f"similar role already applied: {other['id']} ({other['role']})")
+    verdict = applied.fuzzy(ctx.company, ctx.role, str(row.get("location") or ""), job_id,
+                            distinct_ids(row, ctx.rows))
+    if verdict.duplicate:
+        dup = verdict.duplicate
+        blocks.append(f"duplicate: already applied as {dup.row_id} ({dup.company} | {dup.role})")
+    for match in verdict.similar:
+        asks.append(f"similar role already applied: {match.row_id} ({match.role}). The same job? If so skip "
+                    f"this one; if not, ./jk tracker set {job_id} distinct_from={match.row_id}")
+    blocks = list(dict.fromkeys(blocks))
     for name in config.get("targets.exclude_companies") or []:
         if text.same_company(name, ctx.company):
             blocks.append(f"{ctx.company} is in targets.exclude_companies")

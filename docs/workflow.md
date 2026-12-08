@@ -34,10 +34,13 @@ in [contracts.md](contracts.md).
    APIs and feeds. A failing source is recorded and never stops the sweep; a
    board that returns "not found" three sweeps in a row is retired.
 2. **Remove duplicates** within the sweep and against the tracker: the same
-   source id, the same link, or the same company with the same title. A
-   similar title at the same company is flagged for a closer look, never
-   dropped, since the same job often has different titles on different
-   boards.
+   source id, the same link, or the same company with the same title. "The
+   same title" ignores word order, plurals, common abbreviations, reference
+   codes and place decorations ("Analyst, Payroll (Leeds)" is "Payroll
+   Analyst"). A plausibly similar title (a level only one side names, a team
+   or qualifier added, one title in two named places) is flagged for a closer
+   look, never dropped; screen and the gate ask about it when you applied to
+   the other one, until you say they are different jobs.
 3. **Filter** on your settings: excluded titles, seniority words, years asked
    for, places and remote countries, employment types, excluded employers,
    and sponsorship wording when you need sponsorship in that country.

@@ -24,6 +24,14 @@ the track in `resume.yaml`.
 - `skills`: groups and items, each one backed by a bullet or a `facts.md`
   line, and each answering something in the posting. Record the item to
   posting-line pairs in `changes.md`. Leave a skill off rather than stretch.
+- `chips` (own Word template with a mapped chip grid only): exactly one short
+  text per cell, in cell order, each no longer than the longest chip now in
+  a cell that wide (`./jk build` names any that is too long). Take them from `resume.yaml` `chips` (the user's approved pool)
+  or the track's `chips` first; a chip from a `facts.md` line needs that line
+  named in `changes.md`. Swap only chips the posting gives a reason for, keep
+  one per area (no near-duplicates), never a phrase copied from the ad that
+  the user's material does not back. Left out, the track's chips (or the
+  template's own) stay.
 - `trim_order`: ids to hide one at a time if the resume is over
   `documents.max_pages.resume`. Least relevant first: optional sections, then
   older or unrelated entries, then weaker bullets. Never the entries or

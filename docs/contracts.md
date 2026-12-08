@@ -63,7 +63,7 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `add URL` / `add --from-sweep [RUN] [--pick c1,c2] [--min-score N] [--scored] [--per-company N]` / `add --jd-file F --company C --role R [--url U] [--closes DATE]` | create tracker rows and folders (`--closes` also with a URL); notes carry "same text as ..." flags. 1 duplicate or closed, 4 unreadable link |
 | `queue [--desk away\|desk] [--top N] [--closing]` | ranked backlog with portal status, lane key and closing date; `--closing` lists only jobs closing within 7 days |
 | `reroute ID... \| --all [--dry-run]` | for backlog, flagged or parked jobs on a portal that needs an account: look for the same posting on a sign-in-free route (ATS links in the description or source page, then the employer's guest-apply boards by name) and switch `apply_url` only on one clear match (same employer, same title, same place, portal rule `account: none`). 0 |
-| `screen ID` | duplicate, same text (another employer's ad: ask, or a note while the other job is only queued), employer and group caps, years, eligibility, location, closing date passed (block), title (matches no track title: ask, unless a scorer placed it on a track), score, portal. 0 ok, 1 blocked, 4 needs the user |
+| `screen ID` | duplicate (a reworded title of an application blocks; a plausibly similar one asks until `distinct_from` names it), same text (another employer's ad: ask, or a note while the other job is only queued), employer and group caps, years, eligibility, location, closing date passed (block), title (matches no track title: ask, unless a scorer placed it on a track), score, portal. 0 ok, 1 blocked, 4 needs the user |
 | `run start --count N [--parallel P] [--desk away\|desk] [--practice]` / `run status` / `run next [--n K]` / `run release ID` / `run end` / `run pause --until HH:MM [--reason TEXT]` / `run resume` | the apply run. `next` claims jobs so no two lanes share a company or login portal. `pause` (a usage limit) notes every lane and says how long to wait: once per run, 1 when the run already waited or the reset is too far away. `resume` flags every `submitting` job "submit unconfirmed" (never retried) and lists the tabs to re-check |
 | `recheck [--status backlog,parked] [--limit N]` | close postings that are gone |
 | `import-history FILE [--map company=Col,role=Col,date=Col,url=Col]` | seed the tracker with past applications (status `applied`) |
@@ -118,6 +118,7 @@ version: 1
 template: uploads/my-cv.docx
 headline: {p: 1}                       # p = paragraph number in document order (./jk own-template outline)
 summary: {heading: 3, paras: [4]}
+chips: {paras: [20, 21, 22, 23]}       # optional: a chip grid, one short paragraph per cell, in cell order
 sections:                              # ids and types as in resume.yaml; static = kept as it is
   - {id: experience, heading: 5, type: entries,
      entries: [{id: acme, lines: [6], bullets: [{id: acme_1, p: 7}]}], static: []}
@@ -130,7 +131,12 @@ stops: []                              # paragraphs where the section before the
 A section runs from its heading to the next heading, headline, summary or stop.
 Every paragraph with text inside a section is mapped exactly once. `resume.yaml`
 holds the same ids and text (`own-template map --write-resume` writes it);
-builds refuse a template or map changed since `approve`.
+builds refuse a template or map changed since `approve`. `chips` may sit outside any
+section (a header table) or inside one (then it moves and hides with it); `map` proposes
+it for a table of two or more columns and four or more cells with one short line each.
+A job's chips replace the words of each cell only: the same cells in the same order,
+each run's formatting kept, no chip longer than the longest one now in a cell as narrow or
+narrower (the same column when the file gives no widths).
 
 ### score.json
 ```json
@@ -188,21 +194,26 @@ sections:                     # order is the default display order
   - {id: certs, title: Certifications, type: list, items: [{id: c1, text: "..."}]}
   - {id: skills, title: Skills, type: skills, groups: [{label: Systems, items: [SAP]}]}
   - {id: about, title: Interests, type: text, text: "..."}
+chips: [Month-end close, Payroll]   # own_docx chip grid only: the approved pool, the template's own first
 tracks:                       # keyed by config tracks[].id
   main:
     headline: "..."
     summary: ["..."]
+    chips: []                 # own_docx: one per cell; empty keeps the template's
     section_order: [experience, skills, certs]
     bullet_order: {acme: [acme_1]}
     hide: []
 ```
-All ids are unique across the file. The header comes from `config.person`.
+All ids are unique across the file. The header comes from `config.person`. A chip in a
+spec must be in `chips`, a track's `chips`, a skills item, or a `facts.md` line named in
+`changes.md` (`build` fails otherwise).
 
 ### spec.json
 ```json
 {"track": "main", "headline": "", "summary": [], "section_order": [],
  "bullet_order": {}, "hide": [], "rewrite": {"acme_1": "same facts, new wording"},
- "skills": {"Systems": ["SAP", "Excel"]}, "trim_order": ["bullet or entry or section id"],
+ "skills": {"Systems": ["SAP", "Excel"]}, "chips": ["one per chip cell (own_docx)"],
+ "trim_order": ["bullet or entry or section id"],
  "letter": {"company": "", "role": "", "city": "", "greeting": "Dear Hiring Team,",
             "paragraphs": ["..."], "closing": "Kind regards,"},
  "statement": {"title": "Selection criteria", "sections": [{"criterion": "", "response": ""}]}}
@@ -275,6 +286,17 @@ the sweep saw (`state/excluded_ads.json`, last 300). A match is flagged in `add`
 flags, asked by `screen` and asked by the gate when the other job was applied to, skipped,
 flagged, parked, closed or is at an excluded employer. The tracker `distinct_from` column (comma-separated ids)
 records the user's "these are different jobs"; that pair is not raised again.
+
+### Titles at one employer
+`text.role_match` compares two titles at the same employer after setting aside word order, plurals,
+abbreviations (`Sr`, `Ops`), filler, gender marks, years, reference codes and place decorations (a bracket,
+a part after " - ", " | " or ", ", or trailing words made only of places from the region packs, the country
+list and the tracker's locations). `same`: the same words, and not two different places named; `add`
+refuses it (exit 1, `--force` adds it), the sweep drops it, screen and the gate block it when the other job
+was applied to. `similar`: a level only one side names, one or two words before or after the other title
+(kept together, so "Product Marketing Manager" is not "Product Manager"), one different word in a long
+title, or one title in two named places; it is an `add` and sweep flag, and screen and the gate ask about it
+when the other job was applied to. `distinct_from` silences a `similar` pair, never a `same` one.
 
 ## Other state files
 - `state/watchlist.csv`: `company,ats,slug,added,via`. `via` is `probe`, `sweep`, `discover:search`, `discover:alerts`, `discover:manual` or `discover:portfolio`.

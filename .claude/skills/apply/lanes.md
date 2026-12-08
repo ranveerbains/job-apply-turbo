@@ -116,7 +116,9 @@ Report: `J0042 | FORM PASS|FIX | issues N | note`
   the answer, run `screen` again. Away: flag. `same_text` (the ad repeats
   another employer's ad): if the user says it is the same posting,
   `record ID skipped --code duplicate`; if not, `./jk tracker set ID
-  distinct_from=<the other id>`.
+  distinct_from=<the other id>`. `similar` (a reworded or re-levelled title
+  of a job already applied to) is answered the same way. Only the user
+  answers either; away, flag the job.
 - `./jk questions` exit 4: nothing to do; the form-filler writes
   `form_questions.json` when it reads the form.
 - `./jk build` exit 2: a config or spec problem. Read the message once; if the

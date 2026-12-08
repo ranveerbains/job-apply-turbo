@@ -106,6 +106,7 @@ def _all_text(config, data, spec) -> str:
                   for k in ("title", "org", "location")]
     for value in (spec.get("skills") or {}).items():
         parts.append(f"{value[0]} {' '.join(value[1] or [])}")
+    parts += [str(c) for c in spec.get("chips") or []]
     letter, statement = spec.get("letter") or {}, spec.get("statement") or {}
     parts += [str(v) for k, v in letter.items() if isinstance(v, str)] + list(letter.get("paragraphs") or [])
     parts.append(str(statement.get("title") or ""))
@@ -164,6 +165,8 @@ def build_job(args, ws) -> int:
         raise ConfigError("spec.json must be a JSON object")
     if not fixed:
         errors = resume.validate_spec(spec, data, config)
+        if spec.get("chips") and not own:
+            errors.append("chips: only your own Word template (documents.resume: own_docx) has a chip grid")
         if own and not errors:
             mp = own_docx.load_map(ws)
             errors = own_docx.spec_errors(own_docx.Template.open(own_docx.template_path(ws, config)), mp, spec)

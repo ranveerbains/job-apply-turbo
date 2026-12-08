@@ -154,6 +154,14 @@ def validate(data: dict) -> list:
         value = cfg.get(key)
         if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 365:
             errors.append(f"{key} must be a whole number of days from 1 to 365")
+    answers = cfg.get("forms.demographic_answers")
+    if not isinstance(answers, dict):
+        errors.append("forms.demographic_answers must map a category to a wording or a list of wordings")
+    else:
+        for key, value in answers.items():
+            values = value if isinstance(value, list) else [value]
+            if not values or any(not isinstance(v, str) or not v.strip() for v in values):
+                errors.append(f"forms.demographic_answers.{key} must be a wording or a list of wordings")
     pages = cfg.get("sources.portfolio_pages")
     if not isinstance(pages, list) or any(not isinstance(p, dict) or not str(p.get("url") or "").startswith("https://")
                                           for p in pages):

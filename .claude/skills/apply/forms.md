@@ -52,7 +52,8 @@ A key missing from `config.yaml` has its default: `forms.demographics: decline`,
   decline`, choose the decline or "prefer not to say" option; if there is
   none and the question is optional, leave it blank; if it is required with no
   decline option, `NEEDS-ANSWER`. With `provide`, use
-  `forms.demographic_answers` only.
+  `forms.demographic_answers` only. A category with a list holds every wording
+  the user accepts: pick the option that matches one of them; none matches, ask.
 - **"How did you hear about us"**: `forms.source_answer`, or the closest
   generic option (company website, job board, other). Never a named site the
   user did not use.

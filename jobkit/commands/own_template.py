@@ -74,6 +74,10 @@ def make_map(args, ws) -> int:
             ws.backups.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ws.resume, ws.backups / "resume.before-own-template.yaml")
         data = {"sections": own_docx.resume_sections(t, mp), "tracks": existing.get("tracks") or {}}
+        chips = own_docx.template_chips(t, mp)
+        if chips:     # the template's chips first, then any the user already approved
+            seen = {own_docx.norm(c) for c in chips}
+            data["chips"] = chips + [c for c in existing.get("chips") or [] if own_docx.norm(c) not in seen]
         _seed_tracks(t, mp, data, config)
         pruned = _prune_tracks(data)
         dump_yaml(ws.resume, data)
@@ -177,7 +181,7 @@ def run_checks(ws, config, track=None, preview=True) -> dict:
     # Each editable paragraph takes a reworded first and last word without losing its formatting.
     ix = own_docx.Index(t, mp)
     targets = [i for i, owner in ix.owner.items() if ix.kind.get(owner) in
-               ("headline", "summary", "bullet", "item", "line", "text")]
+               ("headline", "summary", "bullet", "item", "line", "text", "chip")]
     for i in sorted(targets):
         warn = _probe(t, i)
         if warn:

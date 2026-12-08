@@ -110,8 +110,12 @@ For `own_docx`, save the .docx path in `documents.own_docx`
 2. Check the map against `./jk own-template outline` with the user: is the
    headline the right line, is each section, entry and bullet where they
    expect? Fix ids and paragraph numbers in `own_docx_map.yaml` (format in
-   docs/contracts.md); a chip grid or table you cannot map as lines becomes
-   `static`. After any map edit, re-run `map --write-resume --force` only if
+   docs/contracts.md). A grid of short skill tags (one per table cell, in
+   the header or under its own heading) is proposed as `chips`; check the
+   cells are in the order the user reads them. `resume.yaml` `chips` is the
+   pool of approved chips (the template's own first): add others only from
+   the user's words or `facts.md`, and per-track sets under `tracks.<id>.chips`
+   (one per cell). A table you cannot map as lines or chips becomes `static`. After any map edit, re-run `map --write-resume --force` only if
    you want ids regenerated; otherwise update `resume.yaml` to the same ids.
    Fill each entry's `org`, `start` and `end` in `resume.yaml` from its line.
 3. `./jk resume-check`, then `./jk own-template check`. Fix every FAIL

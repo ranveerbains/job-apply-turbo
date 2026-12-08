@@ -183,7 +183,7 @@ say which. `JOBKIT_DOCX_CONVERTER=word`, `libreoffice` or the path of a
 | Key | Default | Meaning |
 |---|---|---|
 | `demographics` | `decline` | `decline` picks "prefer not to say" everywhere. `provide` uses `demographic_answers` only. Setup always asks you this, with no option pre-selected, and saves only your own answer |
-| `demographic_answers` | `{}` | Your answers by category, used only with `provide` |
+| `demographic_answers` | `{}` | Your answers by category, used only with `provide`. A category may hold a list of wordings you accept, because option names differ by country (`race: [Asian, Indian]`): a form answer must match one of them |
 | `marketing_consent` | `false` | Whether marketing and talent-pool boxes may be ticked |
 | `legal_boxes` | `ask` | `ask`, or `tick_required_standard` to tick required privacy and accuracy boxes without asking. Arbitration, background-check, signature and fee boxes are never ticked for you either way |
 | `nda_boxes` | `ask` | `ask`, or `agree` to accept plain NDA and confidentiality boxes without asking (you are told which). One that needs a signature, or is bundled with arbitration, a waiver, a background check, a fee, a non-compete or rights to your work, still asks |

@@ -3,7 +3,10 @@
 Ordering rules: ids listed in `section_order` or `bullet_order` come first in
 that order; anything not listed follows in file order. Use `hide` to drop
 something. `rewrite` replaces the text of a bullet, list item or text section.
-`skills` replaces the groups of the skills section.
+`skills` replaces the groups of the skills section. `chips` replaces the
+words of a chip grid in the user's own Word template (one per cell); every
+chip must be in resume.yaml (`chips`, a track's `chips`, a skills item) or
+facts.md.
 """
 
 import copy
@@ -58,7 +61,24 @@ def validate_resume(data: dict) -> list:
         for sid in (track or {}).get("section_order") or []:
             if sid not in seen:
                 errors.append(f"track {track_id}: unknown section '{sid}'")
+        problem = _chips_problem((track or {}).get("chips"))
+        if problem:
+            errors.append(f"track {track_id}: {problem}")
+    problem = _chips_problem(data.get("chips"))
+    if problem:
+        errors.append(problem)
     return errors
+
+
+def _chips_problem(chips) -> str:
+    if chips is None:
+        return ""
+    if not isinstance(chips, list) or any(not isinstance(c, str) or not c.strip() or "\n" in c or "\t" in c
+                                          for c in chips):
+        return "chips must be a list of one-line texts"
+    if len({" ".join(c.split()).casefold() for c in chips}) != len(chips):
+        return "chips lists the same chip twice"
+    return ""
 
 
 def index(data: dict) -> dict:
@@ -109,6 +129,9 @@ def validate_spec(spec: dict, data: dict, config) -> list:
     skills = spec.get("skills")
     if skills is not None and not isinstance(skills, dict):
         errors.append("skills must map a group label to a list of skills")
+    problem = _chips_problem(spec.get("chips"))
+    if problem:
+        errors.append(problem)
     return errors
 
 
@@ -134,7 +157,7 @@ def date_range(entry: dict, spelling: str = "en-GB") -> str:
 def track_settings(data: dict, spec: dict) -> dict:
     track = (data.get("tracks") or {}).get(spec.get("track")) or {}
     merged = {}
-    for key in ("headline", "summary", "section_order", "bullet_order", "hide"):
+    for key in ("headline", "summary", "section_order", "bullet_order", "hide", "chips"):
         value = spec.get(key)
         merged[key] = value if value else copy.deepcopy(track.get(key))
     merged["hide"] = list(dict.fromkeys(list(track.get("hide") or []) + list(spec.get("hide") or [])))
@@ -243,6 +266,14 @@ def phrase_in(phrase: str, corpus: str) -> bool:
     return f" {' '.join(words)} " in f" {textmod.normalize(corpus)} "
 
 
+def known_chips(data: dict) -> set:
+    """Chip texts resume.yaml already holds: its chip pool, every track's chips and every skills item."""
+    out = {textmod.normalize(c) for c in data.get("chips") or []}
+    for track in (data.get("tracks") or {}).values():
+        out |= {textmod.normalize(c) for c in (track or {}).get("chips") or []} if isinstance(track, dict) else set()
+    return out | resume_skills(data)
+
+
 def resume_skills(data: dict) -> set:
     out = set()
     for section in data["sections"]:
@@ -290,6 +321,14 @@ def claim_checks(spec: dict, data: dict, facts: str, notes: str) -> tuple:
                 fails.append(f"skill '{skill}' is not in resume.yaml or facts.md")
             elif not phrase_in(skill, notes):
                 fails.append(f"skill '{skill}' comes from facts.md but changes.md does not give its source")
+    chips = known_chips(data)
+    for chip in spec.get("chips") or []:
+        if textmod.normalize(chip) in chips:
+            continue
+        if not phrase_in(chip, facts):
+            fails.append(f"chip '{chip}' is not in resume.yaml (chips, a track's chips, skills) or facts.md")
+        elif not phrase_in(chip, notes):
+            fails.append(f"chip '{chip}' comes from facts.md but changes.md does not give its source")
     return fails, warns
 
 
@@ -332,8 +371,12 @@ def source_check(data: dict, corpus: str) -> tuple:
             if missing:
                 flags.append(f"{section['id']}: '{value[:70]}' has numbers not in uploads or facts.md: "
                              f"{', '.join(sorted(missing))}")
+    for value in data.get("chips") or []:
+        missing = numbers(value) - corpus_numbers
+        if missing:
+            flags.append(f"chips: '{value[:70]}' has numbers not in uploads or facts.md: {', '.join(sorted(missing))}")
     for track_id, track in (data.get("tracks") or {}).items():
-        for value in [track.get("headline", "")] + list(track.get("summary") or []):
+        for value in [track.get("headline", "")] + list(track.get("summary") or []) + list(track.get("chips") or []):
             missing = numbers(value) - corpus_numbers
             if missing:
                 flags.append(f"track {track_id}: '{value[:70]}' has numbers not in sources: {', '.join(sorted(missing))}")

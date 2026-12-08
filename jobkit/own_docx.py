@@ -10,6 +10,9 @@ template uses) is then applied to a fresh copy of the template:
   inside the run that held them, so fonts, colours and bold lead-ins around
   them stay. An edit that would delete a tab, line break, link, field or
   picture is refused.
+- A chip grid (short skill tags, often a table in the header) can be mapped
+  as `chips`: a job's spec swaps the words in each cell, never the number of
+  cells, their order in the file or their formatting.
 - Every edit targets exactly one mapped paragraph. Every other paragraph is
   left byte-identical, and every file in the .docx but `word/document.xml`
   is copied unchanged.
@@ -321,9 +324,22 @@ class Index:
         self.headline = None
         self.summary = []
         self.summary_heading = None
+        self.chips = []          # paragraph indexes of the chip grid, in document order
         self._build()
         if not self.errors:
             self._attach_statics()
+            self._attach_chips()
+
+    def _attach_chips(self):
+        """A chip grid inside a section's block goes (and hides) with that section."""
+        t, stops = self.t, self.boundaries()
+        for sid, info in self.sections.items():
+            if info["heading"] is None or t.paras[info["heading"]].getparent() is not t.body:
+                continue
+            members = set(block(t, t.paras[info["heading"]], stops))
+            for n, i in enumerate(self.chips):
+                if t.top(t.paras[i]) in members:
+                    self.parent[f"chips:{n + 1}"] = sid
 
     def _attach_statics(self):
         """A static paragraph inside an entry's rows or paragraphs belongs to that entry."""
@@ -373,6 +389,14 @@ class Index:
             if i is not None:
                 self.summary.append(i)
                 self._claim(i, "summary", "summary", None)
+        chips = mp.get("chips")
+        if chips is not None and (not isinstance(chips, dict) or not isinstance(chips.get("paras"), list)):
+            self.errors.append("chips needs a 'paras' list (the chip paragraphs in document order)")
+        for n, value in enumerate((chips or {}).get("paras") or [] if isinstance(chips, dict) else []):
+            i = self._para(value, f"chip {n + 1}")
+            if i is not None:
+                self.chips.append(i)
+                self._claim(i, f"chips:{n + 1}", "chip", None)
         ids = set()
 
         def new_id(value, where):
@@ -558,6 +582,9 @@ def validate_map(t: Template, mp: dict) -> list:
                           "can be tailored")
         if _ppr(p, "framePr") is not None:
             errors.append(f"paragraph {i} ({key}) is a positioned frame: make it a normal paragraph")
+    for n, i in enumerate(ix.chips):
+        if not logical(t.text(i)):
+            errors.append(f"chip {n + 1} (paragraph {i}) has no text")
     for sid, info in ix.sections.items():
         if info["heading"] is None:
             errors.append(f"section {sid} has no heading paragraph")
@@ -714,6 +741,10 @@ def propose(t: Template, data: dict | None = None) -> dict:
     old = _old_ids(data)
     mp = {"version": 1}
     head = [p for p in body_paras[:] if t.index[p] < first and para_text(p).strip()]
+    grid = _chip_grid(t, head)
+    if grid:
+        mp["chips"] = {"paras": [t.index[p] for p in grid]}
+        head = [p for p in head if p not in grid]
     for p in head[1:]:
         text = para_text(p).strip()
         if re.search(r"@|https?://|www\.|\d{5,}|linkedin", text, re.I) or len(text.split()) > 15:
@@ -770,8 +801,83 @@ def propose(t: Template, data: dict | None = None) -> dict:
         if kind in ("list", "skills") and not (sec.get("items") or sec.get("lines")):
             sec = {"id": sid, "title": title, "heading": t.index[heading], "type": "static", "static": static}
         sections.append(sec)
+    if "chips" not in mp:      # a section that is only a chip grid: its chips become editable
+        for sec in sections:
+            members = [t.paras[i] for i in sec.get("static") or []]
+            grid = _chip_grid(t, members) if sec["type"] == "static" else []
+            if grid and len(grid) == len(members):
+                mp["chips"] = {"paras": [t.index[p] for p in grid]}
+                sec["static"] = []
+                break
     mp["sections"] = sections
     return mp
+
+
+CONTACT = re.compile(r"@|https?://|www\.|\d{5,}|linkedin|github", re.I)
+
+
+def _chip_grid(t: Template, paras) -> list:
+    """Paragraphs of the first table among `paras` that looks like a chip grid: two or more columns,
+    four or more cells, one short line in each cell (no contact details)."""
+    tables = []
+    for p in paras:
+        if t.placement(p) == "cell" and t.top(p) not in tables:
+            tables.append(t.top(p))
+    for table in tables:
+        cells = [c for row in table if row.tag == w("tr") for c in row if c.tag == w("tc")]
+        if len(cells) < 4 or not any(len([c for c in row if c.tag == w("tc")]) > 1 for row in table
+                                     if row.tag == w("tr")):
+            continue
+        out = []
+        for cell in cells:
+            lines = [p for p in cell.iter(w("p")) if para_text(p).strip()]
+            if len(lines) != 1:
+                break
+            text = logical(para_text(lines[0]))
+            if not text or len(text) > 45 or len(text.split()) > 6 or CONTACT.search(text):
+                break
+            out.append(lines[0])
+        else:
+            return out
+    return []
+
+
+def _cell_width(t: Template, p):
+    """(cell width in twentieths of a point or None, (table, column)) for a paragraph in a table cell."""
+    row = t.row(p)
+    if row is None:
+        return None, None
+    cells = [c for c in row if c.tag == w("tc")]
+    cell = next((c for c in cells if p in c.iter(w("p"))), None)
+    col = cells.index(cell) if cell is not None else -1
+    width = cell.find(f"{w('tcPr')}/{w('tcW')}") if cell is not None else None
+    if width is not None and (width.get(w("type")) or "dxa") == "dxa" and str(width.get(w("w")) or "").isdigit():
+        return int(width.get(w("w"))), (t.top(p), col)
+    grid = [g.get(w("w")) for g in t.top(p).iter(w("gridCol"))]
+    if 0 <= col < len(grid) and str(grid[col] or "").isdigit():
+        return int(grid[col]), (t.top(p), col)
+    return None, (t.top(p), col)
+
+
+def chip_budget(t: Template, ix: "Index") -> list:
+    """Per chip, the most characters it may hold, so a new chip does not wrap and move the rest of the page:
+    the longest chip now in a cell no wider than its own (same column when widths are unknown; the whole
+    grid outside a table)."""
+    info = [(len(logical(t.text(i))), *_cell_width(t, t.paras[i])) for i in ix.chips]
+    out = []
+    for length, width, column in info:
+        if width is not None:
+            out.append(max(n for n, other, _ in info if other is not None and other <= width))
+        elif column is not None:
+            out.append(max(n for n, _, col in info if col == column))
+        else:
+            out.append(max(n for n, _, col in info if col is None))
+    return out
+
+
+def template_chips(t: Template, mp: dict) -> list:
+    """The chips the template holds now, without bullet characters."""
+    return [logical(t.text(i)) for i in Index(t, mp).chips]
 
 
 def _multi_cell(t: Template, p) -> bool:
@@ -930,6 +1036,17 @@ def compare_resume(t: Template, mp: dict, data: dict) -> list:
         elif norm(mine.get("text")) != norm(sec["text"]):
             errors.append(f"resume.yaml section {sec['id']}: text differs from the template")
     errors += [f"resume.yaml section '{s}' is not in your template (remove it, or map it)" for s in have]
+    chips = Index(t, mp).chips
+    if chips:
+        pool = {norm(c) for c in (data or {}).get("chips") or []}
+        errors += [f"resume.yaml chips does not list your template's chip '{c}'"
+                   for c in template_chips(t, mp) if norm(c) not in pool]
+        for track_id, block_ in ((data or {}).get("tracks") or {}).items():
+            mine = (block_ or {}).get("chips") if isinstance(block_, dict) else None
+            if mine and len(mine) != len(chips):
+                errors.append(f"resume.yaml track {track_id}: chips has {len(mine)}, your template has {len(chips)}")
+    elif any(isinstance(b, dict) and b.get("chips") for b in ((data or {}).get("tracks") or {}).values()):
+        errors.append("resume.yaml tracks set chips, but your template has no chip grid mapped")
     return errors
 
 
@@ -1125,6 +1242,13 @@ def plan(t: Template, mp: dict, data: dict | None, spec: dict, extra_hidden=()) 
             edits.update(zip(ix.summary, summary))
             drop |= set(ix.summary[len(summary):])
             clones += [("summary", ix.summary[-1], value) for value in summary[len(ix.summary):]]
+    chips = [str(c) for c in settings.get("chips") or []]
+    if chips and ix.chips:
+        if len(chips) != len(ix.chips):
+            raise ConfigError(f"chips: {len(chips)} given, your template has {len(ix.chips)} chip cells")
+        for i, chip in zip(ix.chips, chips):
+            original = t.text(i)
+            edits[i] = glyph_lead(original) + chip + original[len(original.rstrip()):]
     for key, new in (spec.get("rewrite") or {}).items():
         if key in ix.bullets or key in ix.items:
             i = (ix.bullets.get(key) or ix.items.get(key))["p"]
@@ -1327,12 +1451,31 @@ def spec_errors(t: Template, mp: dict, spec: dict) -> list:
                           "leave skills out)")
         elif not isinstance(spec["skills"], dict):
             errors.append("skills must map a label to a list")
+    errors += chip_errors(t, ix, spec.get("chips"))
     for key in list(spec.get("hide") or []) + list(spec.get("trim_order") or []):
         if key not in ix.kind:
             errors.append(f"hide/trim_order: '{key}' is not in your template's map")
     for key in spec.get("section_order") or []:
         if key not in ix.sections:
             errors.append(f"section_order: '{key}' is not a section of your template")
+    return errors
+
+
+def chip_errors(t: Template, ix: "Index", chips) -> list:
+    """Why a chip list cannot go into this template's grid: same number of cells, each fits its column."""
+    if chips is None:
+        return []
+    if not ix.chips:
+        return ["chips: your template has no chip grid mapped (leave chips out, or map it in own_docx_map.yaml)"]
+    if not isinstance(chips, list) or any(not isinstance(c, str) or not c.strip() for c in chips):
+        return ["chips must be a list of short texts"]
+    errors = []
+    if len(chips) != len(ix.chips):
+        errors.append(f"chips: give exactly {len(ix.chips)} (one per cell of your grid), not {len(chips)}")
+    for chip, budget in zip(chips, chip_budget(t, ix)):
+        if len(chip.strip()) > budget:
+            errors.append(f"chips: '{chip}' is {len(chip.strip())} characters; the longest chip now in a cell that "
+                          f"wide is {budget}, so it could wrap and move the page")
     return errors
 
 

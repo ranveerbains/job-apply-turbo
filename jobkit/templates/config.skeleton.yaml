@@ -58,7 +58,7 @@ documents:
 
 forms:
   demographics: decline        # decline | provide
-  demographic_answers: {}      # used only with "provide"
+  demographic_answers: {}      # used only with "provide"; a category may list wordings: {race: [Asian, Indian]}
   marketing_consent: false
   legal_boxes: ask             # ask | tick_required_standard (privacy and accuracy boxes only)
   nda_boxes: ask               # ask | agree (plain NDA and confidentiality boxes)

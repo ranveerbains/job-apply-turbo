@@ -47,7 +47,9 @@ government employment; when a form bundles them, read its wording and ask.
 
 Diversity answers: if they choose `provide`, ask category by category
 (`forms.demographic_answers`), accept "prefer not to say" for any one, and
-record sub-types and what to tick when several options are allowed. Never
+record sub-types and what to tick when several options are allowed. Option
+names differ by country, so a category may hold a list of the wordings they
+accept (`race: [Asian, Indian]`); record only wordings they gave. Never
 push or comment. Nothing is defaulted: until they answer, every diversity
 field on a form goes to them.
 

@@ -321,6 +321,26 @@ def test_demographics_provide_policy(ready):
     assert any("no 'veteran'" in f for f in precheck(JobContext(ws, job_id), dump).fails)
 
 
+def test_demographic_answers_accept_a_list_of_wordings(ready):
+    ws, job_id, folder = ready
+    set_config(ws, **{"forms.demographics": "provide",
+                      "forms.demographic_answers": {"gender": ["Man", "Male"]}})
+    dump = good_dump(job_id)
+    for value in ("Man", "Male"):
+        dump["fields"][11]["value"] = value
+        assert not precheck(JobContext(ws, job_id), dump).fails, value
+    dump["fields"][11]["value"] = "Female"
+    fails = precheck(JobContext(ws, job_id), dump).fails
+    assert any("'Man' or 'Male'" in f for f in fails)
+    from jobkit.config import DEFAULTS, prepare, validate
+    bad = prepare({"forms": {"demographic_answers": {"gender": ["Man", ""], "race": 3}}})
+    errors = validate(bad)
+    assert any("demographic_answers.gender" in e for e in errors) and any("demographic_answers.race" in e for e in errors)
+    assert not [e for e in validate(prepare({"forms": {"demographic_answers": {"race": ["A", "B"]}}}))
+                if "demographic" in e]
+    assert DEFAULTS["forms"]["demographic_answers"] == {}
+
+
 def test_legal_boxes_ask_mode(ready, capsys):
     ws, job_id, folder = ready
     set_config(ws, **{"forms.legal_boxes": "ask"})

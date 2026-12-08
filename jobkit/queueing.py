@@ -10,7 +10,7 @@ date has passed are not queued.
 import datetime as dt
 
 from . import caps, closing, repost
-from .dedupe import TrackerIndex
+from .dedupe import TrackerIndex, distinct_ids
 from .filters import Filters
 from .jobfolder import folder_for
 from .models import Job
@@ -166,7 +166,7 @@ def screen(ctx: Context, row: dict, rows, run=None, desk: str | None = None) -> 
         add("status", "block", f"status is {status}", "other")
     others = [r for r in rows if r.get("id") != row.get("id")]
     index = TrackerIndex(others)
-    verdict = index.check(row_job(row))
+    verdict = index.check(row_job(row), distinct=distinct_ids(row, rows))
     if verdict.duplicate:
         dup = verdict.duplicate
         if dup.status in APPLIED_STATUSES:
@@ -177,7 +177,11 @@ def screen(ctx: Context, row: dict, rows, run=None, desk: str | None = None) -> 
             add("duplicate", "ask", f"the same role is also tracked: {dup.label()}", "duplicate")
     for match in verdict.similar:
         level = "ask" if match.status in APPLIED_STATUSES else "note"
-        add("similar", level, match.label(), "duplicate")
+        detail = match.label()
+        if level == "ask":
+            detail += (f". The same job? If so skip this one; if not, ./jk tracker set {row.get('id')} "
+                       f"distinct_from={match.row_id}")
+        add("similar", level, detail, "duplicate")
     if not verdict.duplicate and not verdict.similar:
         add("duplicate", "ok")
     for hit in repost.hits_for(ctx.reposts(rows), row, entry["description"], rows)[:3]:
