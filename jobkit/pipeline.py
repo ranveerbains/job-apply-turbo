@@ -680,7 +680,7 @@ def resolve_candidate(ws, ref: str):
 # -- discovery: boards found by web search or job-alert emails --------------------
 
 DISCOVER_MAX_BOARDS = 60      # boards checked per ./jk discover call
-DISCOVER_VIAS = ("search", "alerts", "manual")
+DISCOVER_VIAS = ("search", "alerts", "manual", "portfolio")
 
 
 def discover_state_path(ws) -> Path:
@@ -802,7 +802,10 @@ def run_discovery(ws, cfg, *, urls=(), leads=(), via: str = "search", depth: str
         if entry["status"] != "checked":
             continue
         cands = by_key.get(entry["board"], [])
-        if any(_role_matches(c["job"].get("title", ""), entry["role"]) for c in cands):
+        if not entry.get("role"):          # a name only (portfolio pages): the board is what counts
+            entry["status"] = (f"board watched, {len(cands)} matching jobs" if cands
+                               else "board has no jobs matching your titles and places; not watched")
+        elif any(_role_matches(c["job"].get("title", ""), entry["role"]) for c in cands):
             entry["status"] = "role found"
         elif cands:
             entry["status"] = "board watched; this role was not among your matching jobs"

@@ -22,6 +22,12 @@ user is at the desk or away, and the playbook to read.
   `answers_draft.md`, and the PDF names (`./jk build` wrote them).
 - `workspace/facts.md` and `workspace/resume.yaml` when a field needs them.
 
+When the prompt has a `Session:` line, the portal drops a signed-in form after
+about that many minutes. Every known answer was gathered before you started:
+fill in one pass, keep reads and screenshots few, and never leave the form
+waiting. A question nobody answered goes in your report as `NEEDS-ANSWER`
+while you fill the rest.
+
 If the browser tools are not loaded, load them with one ToolSearch call. If
 the browser is not connected, stop with `BLOCKED browser not connected`.
 

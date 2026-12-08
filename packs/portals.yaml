@@ -11,6 +11,8 @@
 #          serial          one at a time across the whole run
 # account  none | optional | required
 # playbook docs/playbooks/<name>.md
+# session_minutes  optional: about how long a signed-in form lasts before the draft is lost. Set only
+#          from what was seen. With it, every answer is collected before the form tab opens.
 #
 # "Seen once" in a note means a single observation. Confirm it before relying on it.
 # More specific matches are listed before broader ones.
@@ -66,12 +68,14 @@ portals:
     lanes: serial_by_host
     account: required
     playbook: workday
+    session_minutes: 25
     note: "Account per employer. The user signs in; sessions drop after about 25 minutes. Terms boxes can bundle arbitration."
   - match: myworkdaysite.com
     status: desk
     lanes: serial_by_host
     account: required
     playbook: workday
+    session_minutes: 25
     note: "Alternative Workday host. Same rules as myworkdayjobs.com."
   - match: icims.com
     status: desk
@@ -84,6 +88,7 @@ portals:
     lanes: serial_by_host
     account: required
     playbook: oracle
+    session_minutes: 20
     note: "Oracle Recruiting Cloud. Email, terms and emailed code gate; drafts are lost after about 20 minutes; may ask for a typed e-signature."
   - match: taleo.net
     status: desk
@@ -96,7 +101,7 @@ portals:
     lanes: serial_by_host
     account: required
     playbook: successfactors
-    note: "SAP SuccessFactors (.com and .eu hosts). Candidate account; short session time-outs."
+    note: "SAP SuccessFactors (.com and .eu hosts). Candidate account; short session time-outs (length not measured: add session_minutes in workspace/portals.yaml once seen)."
   - match: rec.pro.ukg.net
     status: desk
     lanes: serial_by_host
@@ -122,6 +127,7 @@ portals:
     lanes: serial_by_host
     account: required
     playbook: mycareersfuture
+    session_minutes: 20
     note: "Singapore government board. Singpass login is the user's alone; the session ends after about 20 idle minutes."
   - match: jobs.nhs.uk
     status: desk

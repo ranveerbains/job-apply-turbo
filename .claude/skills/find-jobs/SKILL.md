@@ -112,6 +112,12 @@ Use `--pick c0003,c0011` instead when the user wants to choose. Without
     otherwise it becomes a search link for the user.
   - `access: manual` boards and `sources.manual` are never fetched: give the
     user ready-made search links.
+- Investor portfolio pages, when `sources.portfolio_pages` is not empty:
+  `./jk discover --portfolio-pages` reads each public page once (only if its
+  robots.txt allows), probes up to 30 new employer names on the ATS APIs and
+  watches the boards with matching jobs. A page it may not read: open it in
+  the browser yourself, copy the employer names into a file, one per line,
+  and run `./jk discover --names-file <file>`. See `discovery.md`.
 - Deep only: ask the `scout` agent (or a researcher) to find employers in the
   user's fields and places that hire for their titles. For each new employer,
   `./jk probe "<Name>"` finds its board; read its `where:` and `e.g.:` lines
@@ -153,6 +159,9 @@ employer's site and ATS again; found means update the apply URL with
 `./jk tracker set ID apply_url=<url>` and `./jk tracker status ID backlog`.
 
 ## Report
+
+First `./jk reroute --all`: jobs on portals that need an account get a
+sign-in-free link when the same posting is open on a guest-apply board.
 
 Keep it short:
 

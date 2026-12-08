@@ -52,7 +52,9 @@ Only when `inbox.enabled` is true and a Gmail connector is connected. Steps
 and safety rules are in `inbox.md`. In short: read-only, job emails only, never
 reply or send, never follow links, report anything that asks for money, ID
 documents or bank details, or comes from a domain that does not match the
-company.
+company. Each job email is logged with `./jk inbox log ID --kind KIND`, the scan
+with `./jk inbox scanned`, and `./jk inbox check` then lists applications that
+may have failed silently and sets follow-up tasks. Nothing is ever sent.
 
 ## Dashboard
 

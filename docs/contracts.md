@@ -34,7 +34,7 @@ workspace/         created by `./jk init`, gitignored, holds every piece of user
 | `uploads/`, `writing_samples/` | the user's own files; `writing_samples/approved_*.md` are letters and answers they rewrote or approved | user (Claude adds `approved_*`) |
 | `tracker.xlsx` | one row per job (`jobkit/tracker.py`) | `./jk` only |
 | `applications/<ID>_<Company>_<Role>/` | one folder per job | see below |
-| `state/` | `run.json`, `sources.json`, `watchlist.csv`, `sweeps/`, `backups/` | `./jk` |
+| `state/` | `run.json`, `sources.json`, `watchlist.csv`, `discover.json`, `portfolio.json`, `inbox.json`, `sweeps/`, `backups/` | `./jk` |
 | `reports/` | `dashboard.html` | `./jk dashboard` |
 
 ## Commands
@@ -55,17 +55,19 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 | `cv-text FILE` | extract text from PDF, DOCX, MD or TXT. 4 if there is no text (scanned) |
 | `resume-check` | flag numbers, employers and dates in `resume.yaml` not found in uploads or facts. 0, 1 |
 | `probe NAME\|URL ... [--add]` | find company job boards, each with its open-job count, three most common locations and two sample titles; `--add` appends to `state/watchlist.csv`. 4 if none |
-| `discover --urls-file F [--leads-file F] [--via search\|alerts\|manual] [--depth D] [--days N] [--max-boards N]` / `discover --status` | turn web-search links and `Company \| Role \| Place` leads into boards on a supported ATS, run them through the sweep filters (a sweep run of its own) and add boards with a matching job to the watchlist. Calls only ATS hosts. 0, 1 every board failed, 2 |
+| `discover --urls-file F [--leads-file F] [--via search\|alerts\|manual] [--depth D] [--days N] [--max-boards N]` / `discover --portfolio URL [--portfolio-pages] [--names-file F] [--max-names N]` / `discover --status` | turn web-search links and `Company \| Role \| Place` leads into boards on a supported ATS, run them through the sweep filters (a sweep run of its own) and add boards with a matching job to the watchlist. Calls only ATS hosts. `--portfolio` first reads one public investor-portfolio jobs page (after its robots.txt, on its own host only, one request a second) for employer names and ATS links; `--names-file` takes names copied by hand. Names are probed by name on the ATS APIs, at most `--max-names` per call (default 30), each at most once in 30 days (`via` `portfolio`). 0, 1 every board failed, 2 |
 | `sweep [--depth quick\|standard\|deep] [--days N] [--explain] [--workers N] [--only ats:slug,...]` | fetch, dedupe, filter, prescore. Writes `state/sweeps/<run>/` with a `coverage` block (boards for agents, manual boards, useful API keys). 1 if every source failed or is retired; 0 with coverage guidance when no scripted source covers the user |
 | `score REF --file F` | validate and store a score. REF is a job id or a candidate id (`c0001`, or `<run>/c0001`) |
 | `add URL` / `add --from-sweep [RUN] [--pick c1,c2] [--min-score N] [--scored] [--per-company N]` / `add --jd-file F --company C --role R [--url U]` | create tracker rows and folders. 1 duplicate or closed, 4 unreadable link |
 | `queue [--desk away\|desk] [--top N]` | ranked backlog with portal status and lane key |
+| `reroute ID... \| --all [--dry-run]` | for backlog, flagged or parked jobs on a portal that needs an account: look for the same posting on a sign-in-free route (ATS links in the description or source page, then the employer's guest-apply boards by name) and switch `apply_url` only on one clear match (same employer, same title, same place, portal rule `account: none`). 0 |
 | `screen ID` | duplicate, cap, years, eligibility, location, title (matches no track title: ask, unless a scorer placed it on a track), score, portal. 0 ok, 1 blocked, 4 needs the user |
-| `run start --count N [--parallel P] [--desk away\|desk] [--practice]` / `run status` / `run next [--n K]` / `run release ID` / `run end` | the apply run. `next` claims jobs so no two lanes share a company or login portal |
+| `run start --count N [--parallel P] [--desk away\|desk] [--practice]` / `run status` / `run next [--n K]` / `run release ID` / `run end` / `run pause --until HH:MM [--reason TEXT]` / `run resume` | the apply run. `next` claims jobs so no two lanes share a company or login portal. `pause` (a usage limit) notes every lane and says how long to wait: once per run, 1 when the run already waited or the reset is too far away. `resume` flags every `submitting` job "submit unconfirmed" (never retried) and lists the tabs to re-check |
 | `recheck [--status backlog,parked] [--limit N]` | close postings that are gone |
 | `import-history FILE [--map company=Col,role=Col,date=Col,url=Col]` | seed the tracker with past applications (status `applied`) |
 | `sources` | source health and which sources lead to applications and interviews |
-| `questions ID\|URL` | list an application form's questions without a browser. 4 if unsupported |
+| `questions ID\|URL` / `questions ID --missing` | list an application form's questions without a browser. 4 if unsupported. `--missing`: questions with no saved answer, from the form, `form_questions.json` or earlier forms on the same host; 0 none, 4 some required ones need the user |
+| `inbox scanned [--date D]` / `inbox log ID --kind KIND [--date D]` / `inbox check [--silent-days N] [--follow-up-days N] [--dry-run]` | record the read-only inbox scan in `state/inbox.json`. `log` with any kind but `other` turns an unconfirmed submit into `applied`. `check` lists applied jobs with no email after `inbox.silent_days`, unconfirmed submits, and sets a follow-up `next_action` after `inbox.follow_up_days` without email. Never sends. 0 |
 | `build ID` / `build --base [--track T] [--out DIR]` | render documents, trim to page limits, check the PDF text. 0, 1, 2 |
 | `check-writing FILE... [--kind resume\|letter\|answers]` | AI-writing tells, never-claim and confidential terms. 0, 1 |
 | `precheck ID` | check `form_dump.json` against config and the job. 0, 1, 2 |
@@ -83,6 +85,8 @@ Exit codes: 0 ok, 1 check failed or blocked, 2 usage or config error,
 - `submit-start` holds the `run.json` lock from the gate until the row is `submitting`, so parallel lanes cannot exceed the run's count.
 - The gate blocks while `submission.md` has more `Submit started` than `Submit not clicked` entries, however the row got back to `claimed` or `ready`.
 - `record ID submitted` is also accepted from `flagged`, once an email or the user confirms an unconfirmed submission.
+- `inbox log ID --kind received` (or any reply but `other`) does the same for a job that is `submitting` or flagged with an unresolved submit; the applied date is the day the submit started.
+- `run resume` flags every `submitting` job with the reason "submit unconfirmed"; nothing retries it.
 
 ## Job folder
 
@@ -205,7 +209,9 @@ Hashed files: `docs` covers every rendered PDF and DOCX and `spec.json`; `answer
 counts, and only while its hashes still match.
 
 ## Other state files
-- `state/watchlist.csv`: `company,ats,slug,added,via`. `via` is `probe`, `sweep`, `discover:search`, `discover:alerts` or `discover:manual`.
+- `state/watchlist.csv`: `company,ats,slug,added,via`. `via` is `probe`, `sweep`, `discover:search`, `discover:alerts`, `discover:manual` or `discover:portfolio`.
+- `state/portfolio.json`: `pages{url: {ok, names, links, robots, error, last}}`, `probed{company key: YYYY-MM-DD}`.
+- `state/inbox.json`: `last_scan`, `tracking_since` (first scan; the silent check covers jobs applied since), `jobs{ID: {receipt, last_email, kinds{kind: count}}}`.
 - `state/discover.json`: per `via`, the last discover run: `last, links, leads, boards_checked, boards_watched, run`.
 - `state/sources.json`: per source key, last success, last count, consecutive failures, retired flag. Keys are `ats:slug`, `workday:<url>`, `api:<name>`, `rss:<name>`.
 
@@ -213,7 +219,9 @@ counts, and only while its hashes still match.
 When a command needs both, it locks `state/run.json` (`runstate.edit`) first, then the tracker (`Tracker.edit`). Never the other way round.
 
 ## Run state: `state/run.json` (`jobkit/runstate.py`)
-`id, started_at, count, parallel, desk, submit_mode, practice, submitted[], claims{job_id: {lane_keys[], at}}, ended_at`.
+`id, started_at, count, parallel, desk, submit_mode, practice, submitted[], claims{job_id: {lane_keys[], at}}, ended_at`,
+and after a usage limit `pauses[]`: `{at, until, reason, wait, resumed_at, lanes[{id, status, portal, needs_sign_in,
+session_minutes, form_filled, submit_unknown}]}`. `run next` claims nothing while the last pause has no `resumed_at`.
 A `practice` run claims and submits only rows with source `practice`; other runs never claim them.
 With `run.browser: none` the run's `submit_mode` is `never`. A `ready` job keeps its claim but not a lane;
 in `ask` and `never` runs it counts towards `count`. `run release` leaves `ready` jobs claimed.
@@ -224,9 +232,10 @@ to submit; with no active run the gate blocks.
 
 `jobkit/sources/__init__.py` provides:
 ```python
-ATS_NAMES = ("greenhouse", "lever", "ashby", "smartrecruiters", "recruitee", "workable", "teamtailor", "workday", "pinpoint")
+ATS_NAMES = ("greenhouse", "lever", "ashby", "smartrecruiters", "recruitee", "workable", "teamtailor", "workday", "pinpoint", "eightfold")
 def fetch_board(ats: str, slug: str, *, company: str = "", since: str | None = None, keywords=None) -> list[Job]
-    # for workday and teamtailor, slug is the careers site URL; workday with keywords searches the site per keyword
+    # for workday, teamtailor and eightfold, slug is the careers site URL; workday with keywords searches the site per keyword;
+    # eightfold reads /careers/sitemap.xml on *.eightfold.ai and, with keywords, the matching job pages' JSON-LD
 def fetch_search(name: str, query: SearchQuery, *, secrets: dict) -> list[Job]   # mycareersfuture, adzuna, reed, nhsjobs, rss
 def fetch_detail(job: Job) -> Job                 # fill description and anything missing
 def read_url(url: str) -> Job                     # any job link; raises NeedsHuman
@@ -236,7 +245,10 @@ def probe_name(name: str) -> list[BoardCandidate]     # by name only; calls ATS 
 def detect_board(url: str) -> tuple[str, str] | None   # (ats, slug) from a job link
 ```
 `jobkit/sources/discover.py`: `ats_host(host)` (the only hosts `discover` may call),
-`board_from_url(url)`, `urls_in(text)`, `parse_leads(text)`. `net.only_hosts(predicate)` makes
+`board_from_url(url)`, `urls_in(text)`, `parse_leads(text)`. `jobkit/sources/portfolio.py`: `read_page(url)`,
+`names_from_page(page)`, `names_from_text(text)`. `jobkit/sources/_util.py`: `robots_allows(url)` (RFC 9309,
+longest match, user-agent token `jobkit`). `jobkit/reroute.py`: `find_routes`, `decide`, `form_link`.
+`jobkit/known_answers.py`: `missing_report(questions, patterns)`. `net.only_hosts(predicate)` makes
 every request and redirect inside it refuse any other host.
 Failures raise `SourceError`. All network access uses `jobkit.net`, which fetches only public
 http(s) addresses (no `file://`, localhost or private networks, also after redirects;
@@ -315,9 +327,11 @@ portals:
     lanes: serial_by_host           # parallel | serial_by_host | serial
     account: required               # none | optional | required
     playbook: workday               # docs/playbooks/<name>.md
+    session_minutes: 25             # optional, 1 to 240: how long a signed-in form lasts
     note: ""
 ```
-`desk` portals need the user present and are skipped when the run is `away`.
+`desk` portals need the user present and are skipped when the run is `away`. With `session_minutes`,
+every answer is collected (`./jk questions ID --missing`) before the form tab opens.
 
 ### `packs/writing_rules.yaml`
 ```yaml

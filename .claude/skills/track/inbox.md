@@ -45,6 +45,33 @@ recorded video, chat screening), `task` (form, documents), `interview`,
 
 Count per job, not per email (see the track skill).
 
+Log every job email you matched to a row, with the email's date:
+
+```
+./jk inbox log ID --kind received|assessment|task|interview|offer|rejection|other --date YYYY-MM-DD
+```
+
+A `received` email (or any reply but `other`) for a job flagged "submit
+unconfirmed" proves the application arrived: `log` records it as applied.
+Never pass email text in `--note`; a few words of your own at most.
+
+## After the scan
+
+```
+./jk inbox scanned
+./jk inbox check
+```
+
+`check` reports, and the report to the user includes:
+
+- applications with no email at all `inbox.silent_days` after applying: the
+  submit may have failed silently. Suggest the user checks the portal's own
+  list of applications (or the spam folder). Never apply again on your own.
+- submits still unconfirmed, waiting for a receipt.
+- applications with no reply for `inbox.follow_up_days`: it sets the next
+  action "Follow up" due today. The user decides whether to write; Claude
+  never sends, drafts into Gmail or replies.
+
 An email about an application that is not in the tracker: list it for the
 user and offer to add it.
 

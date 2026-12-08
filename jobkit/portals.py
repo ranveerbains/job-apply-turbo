@@ -14,7 +14,9 @@ from .text import company_key
 STATUSES = ("ok", "try", "desk", "never")
 LANES = ("parallel", "serial_by_host", "serial")
 ACCOUNTS = ("none", "optional", "required")
-DEFAULT = {"match": "", "status": "try", "lanes": "parallel", "account": "", "playbook": "", "note": "unknown portal"}
+DEFAULT = {"match": "", "status": "try", "lanes": "parallel", "account": "", "playbook": "", "note": "unknown portal",
+           "session_minutes": None}
+MAX_SESSION_MINUTES = 240
 ACCOUNT_ORDER = {"none": 0, "optional": 1, "": 2, "required": 3}
 STATUS_ORDER = {"ok": 0, "try": 1, "desk": 2, "never": 3}
 
@@ -32,9 +34,36 @@ def _rules_from(path, origin: str) -> list:
             rule["status"] = "try"
         if rule["lanes"] not in LANES:
             rule["lanes"] = "parallel"
+        rule["session_minutes"] = session_minutes(rule.get("session_minutes"))
         rule["origin"] = origin
         out.append(rule)
     return sorted(out, key=lambda r: -len(r["match"]))
+
+
+def session_minutes(value):
+    """Minutes a signed-in form stays alive on this portal, or None when unknown or not a sensible number."""
+    if isinstance(value, bool):
+        return None
+    try:
+        minutes = int(value)
+    except (TypeError, ValueError):
+        return None
+    return minutes if 1 <= minutes <= MAX_SESSION_MINUTES else None
+
+
+def short_session(rule: dict) -> bool:
+    """True when the form must be filled in one pass: every answer is gathered before the tab opens."""
+    return session_minutes(rule.get("session_minutes")) is not None
+
+
+def needs_account(rule: dict) -> bool:
+    """True when this portal holds a job for the desk because applying needs a sign-in or an account."""
+    return rule.get("account") == "required" or rule.get("status") == "desk"
+
+
+def sign_in_free(rule: dict) -> bool:
+    """True for a portal known to take applications without an account and without the user present."""
+    return rule.get("account") == "none" and rule.get("status") in ("ok", "try")
 
 
 LINKEDIN = "linkedin.com"

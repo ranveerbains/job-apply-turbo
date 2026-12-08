@@ -42,6 +42,7 @@ sources:
   discovery: true     # standard and deep sweeps search the web for employer boards (./jk discover)
   alert_emails: false # read job-alert emails through a Gmail connector, read-only
   manual: []          # boards you browse yourself: {name, url}
+  portfolio_pages: [] # public investor-portfolio job pages: {name, url}; their employers' boards join the watchlist
 
 documents:
   resume: tailored             # tailored | fixed (upload your own PDF unchanged)
@@ -73,7 +74,7 @@ run:
   parallel: 3                  # agents at once, 1 to 10
   browser: chrome              # chrome | none (prepare documents only)
 
-inbox: {enabled: false}        # read job emails through a Gmail connector
+inbox: {enabled: false, silent_days: 3, follow_up_days: 14}   # read job emails through a Gmail connector, read-only
 
 guard:
   never_claim: []              # skills or claims that must never appear

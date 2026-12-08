@@ -23,7 +23,7 @@ DEFAULTS = {
     "sources": {"industries": [], "boards": [], "workday": [],
                 "apis": {"mycareersfuture": False, "adzuna": False, "reed": False, "nhsjobs": False}, "rss": [],
                 "linkedin": {"mode": "links", "keywords": [], "geo_ids": {}},
-                "discovery": True, "alert_emails": False, "manual": []},
+                "discovery": True, "alert_emails": False, "manual": [], "portfolio_pages": []},
     "documents": {"resume": "tailored", "fixed_resume": None, "paper": "A4", "spelling": "en-GB",
                   "max_pages": {"resume": 2, "letter": 1, "statement": 3},
                   "cover_letter": "when_accepted", "file_prefix": "", "font_path": None},
@@ -32,7 +32,7 @@ DEFAULTS = {
               "no_ai_requests": "continue"},
     "salary": {"below_band": "ask", "markets": {}},
     "run": {"submit": "auto", "default_count": 5, "parallel": 3, "browser": "chrome"},
-    "inbox": {"enabled": False},
+    "inbox": {"enabled": False, "silent_days": 3, "follow_up_days": 14},
     "guard": {"never_claim": [], "confidential": []},
 }
 
@@ -146,6 +146,14 @@ def validate(data: dict) -> list:
     for loc in cfg.get("targets.locations") or []:
         if not loc.get("country"):
             errors.append("every entry in targets.locations needs a country code")
+    for key in ("inbox.silent_days", "inbox.follow_up_days"):
+        value = cfg.get(key)
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 365:
+            errors.append(f"{key} must be a whole number of days from 1 to 365")
+    pages = cfg.get("sources.portfolio_pages")
+    if not isinstance(pages, list) or any(not isinstance(p, dict) or not str(p.get("url") or "").startswith("https://")
+                                          for p in pages):
+        errors.append("every entry in sources.portfolio_pages needs a url starting https://")
     return errors
 
 

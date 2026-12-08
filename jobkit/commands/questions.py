@@ -4,6 +4,11 @@ Greenhouse: the public job board API with ?questions=true.
 Ashby: the public job posting GraphQL endpoint its own job pages use.
 Lever: the public apply page, parsed as HTML (Lever has no public questions API).
 Anything else exits 4: read the form in the browser.
+
+`--missing` (with a job id) lists the questions that have no saved answer, before any form tab is
+opened. When the form cannot be read without a browser it uses the job's own form_questions.json,
+else the questions seen on earlier forms on the same portal host. Exit 0 nothing to ask, 4 some
+required questions need the user.
 """
 
 import html
@@ -13,8 +18,12 @@ from urllib.parse import parse_qs, urlsplit
 
 from .. import net
 from ..cli import emit
-from ..errors import EXIT_HUMAN, EXIT_OK, SourceError
+from ..errors import EXIT_HUMAN, EXIT_OK, EXIT_USAGE, SourceError
+from ..known_answers import drafted_labels, missing_report, saved_patterns
+from ..portals import host, load_rules, lookup
 from ..safety import JobContext
+from ..text import normalize
+from ..tracker import Tracker
 
 GREENHOUSE_TYPES = {"input_text": "text", "textarea": "textarea", "input_file": "file",
                     "multi_value_single_select": "select", "multi_value_multi_select": "multiselect",
@@ -177,19 +186,80 @@ def fetch(url: str):
     return None
 
 
+def _seen_on_host(ws, site: str, skip_id: str) -> tuple:
+    """(questions, job ids) from earlier jobs whose form is on the same portal host."""
+    from ..jobfolder import folder_for
+    questions, seen, ids = [], set(), []
+    for row in Tracker(ws).rows():
+        if row.get("id") == skip_id or not row.get("folder") or host(str(row.get("apply_url") or "")) != site:
+            continue
+        try:
+            folder = folder_for(ws, row)
+            asked = (folder.read_json(folder.form_questions, default={}) or {}).get("questions") or []
+            filled = (folder.read_json(folder.form_dump, default={}) or {}).get("fields") or []
+        except Exception:
+            continue
+        found = False
+        for q in list(asked) + [{"label": f.get("label"), "type": f.get("type", "text"),
+                                 "required": bool(f.get("required")), "options": f.get("options") or []}
+                                for f in filled]:
+            key = normalize(q.get("label"))
+            if key and key not in seen:
+                seen.add(key)
+                questions.append(q)
+                found = True
+        if found:
+            ids.append(row["id"])
+    return questions, ids
+
+
+def _missing(args, ws, ctx, result) -> int:
+    url = str(ctx.row.get("apply_url") or ctx.meta.get("apply_url") or "")
+    rule = lookup(url, load_rules(ws))
+    if result:
+        questions, source = result["questions"], f"read from the form ({result['ats']})"
+    else:
+        saved = ctx.folder.read_json(ctx.folder.form_questions, default={}) or {}
+        questions, source = saved.get("questions") or [], "form_questions.json"
+        if not questions:
+            questions, ids = _seen_on_host(ws, host(url), ctx.id)
+            source = f"questions seen on earlier forms on {host(url)} ({', '.join(ids)})" if ids else "none"
+    report = missing_report(questions, saved_patterns(ws), drafted_labels(ctx.folder))
+    data = {"id": ctx.id, "url": url, "session_minutes": rule.get("session_minutes"), "source": source, **report}
+    lines = [f"{ctx.id}: questions {source}" + (f"; portal session about {rule['session_minutes']} minutes"
+                                                 if rule.get("session_minutes") else "")]
+    if source == "none":
+        lines.append("no questions known for this form yet. The profile, work-rights and salary answers come from "
+                     "config.yaml; anything else appears only when the form is open.")
+    lines.append(f"known {len(report['known'])}, drafted as free text {len(report['drafted'])}, "
+                 f"need you {len(report['missing'])}, optional without an answer {len(report['optional_unknown'])}")
+    for item in report["missing"]:
+        lines.append(f"  NEEDS-ANSWER: {item['label']} | {'; '.join(item['options'])[:160] or item['type']} | answers.yaml")
+    for item in report["optional_unknown"]:
+        lines.append(f"  optional: {item['label']}")
+    emit(args, data, "\n".join(lines))
+    return EXIT_HUMAN if report["missing"] else EXIT_OK
+
+
 def run(args, ws) -> int:
     target, ctx = args.target, None
     if re.fullmatch(r"J\d+", target):
         ctx = JobContext(ws, target)
         target = str(ctx.row.get("apply_url") or ctx.meta.get("apply_url") or "")
+    elif args.missing:
+        emit(args, {"error": "--missing needs a job id"}, "--missing needs a job id (J0001), not a link")
+        return EXIT_USAGE
     result = fetch(target) if target else None
+    if result and ctx:
+        ctx.folder.write_json(ctx.folder.form_questions,
+                              {"url": result["url"], "ats": result["ats"], "questions": result["questions"]})
+    if args.missing:
+        return _missing(args, ws, ctx, result)
     if not result:
         emit(args, {"url": target, "supported": False},
              "this form's questions cannot be read without a browser: open it in Chrome")
         return EXIT_HUMAN
     record = {"url": result["url"], "ats": result["ats"], "questions": result["questions"]}
-    if ctx:
-        ctx.folder.write_json(ctx.folder.form_questions, record)
     lines = [f"{'REQ' if q['required'] else 'opt'}  {q['label']} | {q['type']}"
              + (f" | {'; '.join(q['options'])[:160]}" if q["options"] else "") for q in record["questions"]]
     emit(args, record, "\n".join(lines))
@@ -199,4 +269,6 @@ def run(args, ws) -> int:
 def register(subparsers, common):
     parser = subparsers.add_parser("questions", parents=[common], help="list a form's questions without a browser")
     parser.add_argument("target", metavar="ID|URL")
+    parser.add_argument("--missing", action="store_true",
+                        help="with a job id: list questions with no saved answer, before the form tab is opened")
     parser.set_defaults(func=run)
