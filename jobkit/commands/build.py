@@ -5,8 +5,6 @@ before any check reads changes.md, so a check can never pass by finding the
 output of an earlier build.
 """
 
-from __future__ import annotations
-
 import re
 import shutil
 from pathlib import Path

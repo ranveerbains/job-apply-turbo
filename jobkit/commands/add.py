@@ -7,8 +7,6 @@
 Exit 1 when the only job given is a duplicate or closed, 4 when a link cannot be read.
 """
 
-from __future__ import annotations
-
 import re
 from pathlib import Path
 

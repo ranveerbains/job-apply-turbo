@@ -5,8 +5,6 @@ file hashes, the precheck re-reads form_dump.json against config and the job,
 and the gate recomputes everything each time it runs.
 """
 
-from __future__ import annotations
-
 import datetime as dt
 import re
 from pathlib import Path

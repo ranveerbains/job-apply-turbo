@@ -1,7 +1,5 @@
 """jk resume-check: flag numbers, employers and dates in resume.yaml not found in uploads or facts.md."""
 
-from __future__ import annotations
-
 from ..cli import emit
 from ..errors import EXIT_FAIL, EXIT_OK
 from ..resume import load_resume, source_check

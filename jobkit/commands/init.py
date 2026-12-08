@@ -1,7 +1,5 @@
 """jk init: create the workspace and an empty tracker. Never overwrites."""
 
-from __future__ import annotations
-
 import shutil
 
 from ..cli import emit

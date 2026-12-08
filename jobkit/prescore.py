@@ -8,8 +8,6 @@
 It is only a sort key until an agent writes a real score with `./jk score`.
 """
 
-from __future__ import annotations
-
 import datetime as dt
 
 from .filters import UNKNOWN_LOCATION_RANK, _has, _stem, _stems

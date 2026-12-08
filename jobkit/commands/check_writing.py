@@ -1,7 +1,5 @@
 """jk check-writing FILE...: writing-pack rules, hidden characters, never-claim and confidential terms."""
 
-from __future__ import annotations
-
 from pathlib import Path
 
 from ..cli import emit

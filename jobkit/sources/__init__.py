@@ -13,8 +13,6 @@ Only public, documented endpoints are used, through jobkit.net. Sites whose term
 bar automated collection are never fetched: read_url raises NeedsHuman for them.
 """
 
-from __future__ import annotations
-
 import csv
 import dataclasses
 import html

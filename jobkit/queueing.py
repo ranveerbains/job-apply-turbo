@@ -5,8 +5,6 @@ state no years, then the rest; inside each group the agent score, the track
 order, the location's place in targets.locations and freshness.
 """
 
-from __future__ import annotations
-
 import datetime as dt
 
 from .dedupe import TrackerIndex

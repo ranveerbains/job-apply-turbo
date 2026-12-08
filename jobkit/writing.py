@@ -5,8 +5,6 @@ When the pack is missing only the built-in checks run: hidden characters and
 the user's `guard.never_claim` and `guard.confidential` terms.
 """
 
-from __future__ import annotations
-
 import re
 import unicodedata
 from pathlib import Path

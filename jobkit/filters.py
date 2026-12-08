@@ -9,8 +9,6 @@ employment type, location). `Filters.check_text(job, decision)` runs the ones
 that need the description (years, work-rights phrases).
 """
 
-from __future__ import annotations
-
 import re
 from dataclasses import dataclass, field
 

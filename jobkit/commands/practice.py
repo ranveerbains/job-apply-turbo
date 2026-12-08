@@ -5,8 +5,6 @@ examples/practice_form/README.md. Seeded jobs are ordinary tracker rows with
 source "practice", so build, review, precheck, gate and record all work on them.
 """
 
-from __future__ import annotations
-
 import datetime as dt
 import hashlib
 import html

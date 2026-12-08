@@ -12,8 +12,9 @@ You need:
 - Google Chrome with the Claude in Chrome extension installed and signed in
   to the same Claude account. This is what fills application forms. Without
   it, Job Apply Turbo still finds jobs and prepares documents, and you submit by hand.
-- Python 3.9 or newer. On macOS and Linux, type `python3 --version` in a
-  terminal to check. On Windows, `python --version`.
+- Python 3.12 or newer. On macOS and Linux, type `python3 --version` in a
+  terminal to check. On Windows, `python --version`. The Python that comes with
+  macOS is too old; get a current one from python.org.
 
 Have these ready, as files if you can:
 

@@ -5,8 +5,6 @@ Every module in jobkit/commands/ is a plugin: it defines
 `run(args, workspace) -> int`. Adding a command never means editing this file.
 """
 
-from __future__ import annotations
-
 import argparse
 import importlib
 import json

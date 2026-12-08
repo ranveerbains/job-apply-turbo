@@ -4,8 +4,6 @@ Only a definite "gone" (check_live returns False) closes a row; "cannot tell"
 leaves it alone and is reported.
 """
 
-from __future__ import annotations
-
 import concurrent.futures as cf
 
 from ..cli import emit

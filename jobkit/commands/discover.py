@@ -9,8 +9,6 @@ normal sweep filters (a sweep run of their own); a board with a matching job joi
 watchlist so later sweeps cover it. Exit 0 ok, 1 when every board checked failed, 2 usage.
 """
 
-from __future__ import annotations
-
 from pathlib import Path
 
 from ..cli import emit

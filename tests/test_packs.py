@@ -1,6 +1,4 @@
 """Shape and behaviour checks for the knowledge packs and docs. No network."""
-from __future__ import annotations
-
 import csv
 import re
 from pathlib import Path

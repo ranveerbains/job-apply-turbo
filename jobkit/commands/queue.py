@@ -1,7 +1,5 @@
 """jk queue: the ranked backlog with portal status and lane keys."""
 
-from __future__ import annotations
-
 from ..cli import emit
 from ..config import load_config
 from ..queueing import GROUP_LABELS, Context, rank

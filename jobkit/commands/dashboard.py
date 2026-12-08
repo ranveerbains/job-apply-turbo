@@ -5,8 +5,6 @@ from a job ad on the internet, so all of it is escaped and only http(s) links
 are kept.
 """
 
-from __future__ import annotations
-
 import datetime as dt
 import html
 import webbrowser

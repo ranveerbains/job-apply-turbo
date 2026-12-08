@@ -1,7 +1,5 @@
 """Keyword search sources: MyCareersFuture (SG), Adzuna, Reed (UK), NHS Jobs (England and Wales) and any RSS or Atom feed."""
 
-from __future__ import annotations
-
 import base64
 import datetime as dt
 import os

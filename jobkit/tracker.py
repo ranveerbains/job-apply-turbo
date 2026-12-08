@@ -1,7 +1,5 @@
 """workspace/tracker.xlsx: one row per job, one sheet, locked and atomic writes."""
 
-from __future__ import annotations
-
 import datetime as dt
 import os
 import shutil

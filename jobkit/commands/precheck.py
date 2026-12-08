@@ -1,7 +1,5 @@
 """jk precheck ID: check form_dump.json against config and the job. 0 pass, 1 fail, 2 config error."""
 
-from __future__ import annotations
-
 from ..cli import emit
 from ..errors import EXIT_FAIL, EXIT_OK
 from ..safety import JobContext, precheck

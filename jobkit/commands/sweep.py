@@ -1,7 +1,5 @@
 """jk sweep: fetch every source, dedupe, filter and prescore. Writes state/sweeps/<run>/."""
 
-from __future__ import annotations
-
 from ..cli import emit
 from ..config import load_config
 from ..errors import EXIT_FAIL, EXIT_OK

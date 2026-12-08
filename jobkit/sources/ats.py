@@ -5,8 +5,6 @@ that returns None when the posting is gone. `parse_url` turns a job or board
 link into (ats, slug, job_id).
 """
 
-from __future__ import annotations
-
 import datetime as dt
 import re
 import xml.etree.ElementTree as ET

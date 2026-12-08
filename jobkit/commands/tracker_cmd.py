@@ -1,7 +1,5 @@
 """jk tracker: read and edit the tracker without opening Excel."""
 
-from __future__ import annotations
-
 from ..cli import emit
 from ..errors import CheckFailed, EXIT_USAGE
 from ..tracker import KEYS, STATUSES, REASON_CODES, Tracker

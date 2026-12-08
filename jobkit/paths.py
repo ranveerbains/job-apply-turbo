@@ -1,7 +1,5 @@
 """Where things live. All user data is inside the workspace folder."""
 
-from __future__ import annotations
-
 import os
 from pathlib import Path
 

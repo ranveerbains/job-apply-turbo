@@ -1,7 +1,5 @@
 """All network access goes through here, so tests can replace `request`."""
 
-from __future__ import annotations
-
 import contextlib
 import ipaddress
 import json

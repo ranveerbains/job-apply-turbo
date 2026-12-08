@@ -1,7 +1,5 @@
 """jk cv-text FILE: print the text of a PDF, DOCX, Markdown or text file. 4 if there is none (scanned)."""
 
-from __future__ import annotations
-
 from pathlib import Path
 
 from ..cli import emit

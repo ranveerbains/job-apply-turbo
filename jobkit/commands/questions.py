@@ -6,8 +6,6 @@ Lever: the public apply page, parsed as HTML (Lever has no public questions API)
 Anything else exits 4: read the form in the browser.
 """
 
-from __future__ import annotations
-
 import html
 import re
 from html.parser import HTMLParser

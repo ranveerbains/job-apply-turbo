@@ -1,7 +1,5 @@
 """Data passed between job sources and the sweep."""
 
-from __future__ import annotations
-
 from dataclasses import asdict, dataclass, field, fields
 
 EMPLOYMENT_TYPES = ("full_time", "part_time", "contract", "internship", "temporary")

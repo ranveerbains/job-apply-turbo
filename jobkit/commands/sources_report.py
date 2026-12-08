@@ -1,7 +1,5 @@
 """jk sources: source health (state/sources.json) and what each source led to (tracker)."""
 
-from __future__ import annotations
-
 from ..cli import emit
 from ..errors import EnvError
 from ..tracker import APPLIED_STATUSES, Tracker

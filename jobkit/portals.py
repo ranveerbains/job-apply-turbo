@@ -5,8 +5,6 @@ user's own workspace rules are checked first, then the pack's; inside each
 file the longest match wins, so `jobs.example.com` beats `example.com`.
 """
 
-from __future__ import annotations
-
 from urllib.parse import urlsplit
 
 from . import paths

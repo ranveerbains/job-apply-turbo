@@ -7,8 +7,6 @@ title is a flag for a human, never a drop. A closed row with the same title is
 also only a flag: employers often re-post.
 """
 
-from __future__ import annotations
-
 from dataclasses import dataclass, field
 
 from .text import canonical_url, company_key, same_company, title_similarity, title_key

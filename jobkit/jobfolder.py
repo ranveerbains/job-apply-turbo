@@ -1,7 +1,5 @@
 """One folder per application: workspace/applications/<ID>_<Company>_<Role>/."""
 
-from __future__ import annotations
-
 import hashlib
 import json
 import os

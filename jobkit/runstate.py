@@ -1,7 +1,5 @@
 """The current apply run: what the user agreed to at its start. The gate reads it."""
 
-from __future__ import annotations
-
 import datetime as dt
 import json
 import os

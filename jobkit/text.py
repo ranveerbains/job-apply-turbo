@@ -1,7 +1,5 @@
 """The one place for matching companies, titles, URLs and years of experience."""
 
-from __future__ import annotations
-
 import re
 import unicodedata
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit

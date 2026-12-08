@@ -1,7 +1,5 @@
 """jk record ID EVENT: lifecycle events. submission.md is only ever appended to."""
 
-from __future__ import annotations
-
 from .. import runstate
 from ..cli import emit
 from ..errors import CheckFailed, EXIT_HUMAN, EXIT_OK, EXIT_USAGE

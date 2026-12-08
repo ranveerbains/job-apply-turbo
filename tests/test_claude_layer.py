@@ -3,8 +3,6 @@
 No network, no workspace. These keep the instructions in step with docs/contracts.md.
 """
 
-from __future__ import annotations
-
 import json
 import re
 from pathlib import Path

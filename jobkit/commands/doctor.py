@@ -1,7 +1,5 @@
 """jk doctor: report Python, dependency, workspace and config problems. 0 ok, 2 config, 3 environment."""
 
-from __future__ import annotations
-
 import importlib
 import sys
 
@@ -18,8 +16,8 @@ CHROME_NOTE = ("Browser steps need Claude in Chrome: start Claude Code with `cla
 
 def run(args, ws) -> int:
     env, config_errors, warns, ok = [], [], [], []
-    if sys.version_info < (3, 9):
-        env.append(f"Python {sys.version.split()[0]} is too old: 3.9 or newer is needed")
+    if sys.version_info < (3, 12):
+        env.append(f"Python {sys.version.split()[0]} is too old: 3.12 or newer is needed")
     else:
         ok.append(f"Python {sys.version.split()[0]}")
     for module, name in PACKAGES:

@@ -1,7 +1,5 @@
 """Job source adapters, against synthetic fixtures shaped like each public API."""
 
-from __future__ import annotations
-
 import base64
 import csv
 import json

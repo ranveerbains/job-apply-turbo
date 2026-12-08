@@ -7,8 +7,6 @@ system's own public API. `ats_host` lists every host that may be called while
 `./jk discover` runs; jobkit.net refuses any other host, also after redirects.
 """
 
-from __future__ import annotations
-
 import html
 import re
 from urllib.parse import urlsplit

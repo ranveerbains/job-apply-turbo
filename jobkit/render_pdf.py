@@ -5,8 +5,6 @@ characters, `documents.font_path` or a common system TrueType font is used; if
 none covers them the build stops with a clear message.
 """
 
-from __future__ import annotations
-
 import io
 from html import escape
 from pathlib import Path

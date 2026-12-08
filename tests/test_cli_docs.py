@@ -6,8 +6,6 @@ examples/**/README.md, and the command table in docs/contracts.md. Placeholders
 an `a|b|c` token is checked on its own.
 """
 
-from __future__ import annotations
-
 import contextlib
 import io
 import re

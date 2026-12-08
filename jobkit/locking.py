@@ -6,8 +6,6 @@ holder removes the lock only while it still holds its own token, so a slow
 command never loses its lock to a waiter and never deletes another's.
 """
 
-from __future__ import annotations
-
 import os
 import time
 import uuid

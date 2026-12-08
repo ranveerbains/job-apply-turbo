@@ -4,8 +4,6 @@ REF is a job id (writes score.json in the job folder and the tracker Score
 column) or a sweep candidate (`c0001` in the latest sweep, or `<run>/c0001`).
 """
 
-from __future__ import annotations
-
 import json
 import sys
 from pathlib import Path

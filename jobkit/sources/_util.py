@@ -1,8 +1,6 @@
 """Helpers shared by the source adapters: HTML to text, dates, countries,
 employment types, salaries, schema.org JobPosting and a polite per-host throttle."""
 
-from __future__ import annotations
-
 import datetime as dt
 import email.utils
 import html

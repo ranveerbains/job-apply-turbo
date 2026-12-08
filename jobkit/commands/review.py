@@ -1,7 +1,5 @@
 """jk review ID --kind docs|answers|form --verdict pass|fail: record a reviewer verdict bound to file hashes."""
 
-from __future__ import annotations
-
 from ..cli import emit
 from ..safety import REVIEW_KINDS, JobContext, add_review
 

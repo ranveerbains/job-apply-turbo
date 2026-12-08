@@ -1,7 +1,5 @@
 """Load and validate workspace/config.yaml. No personal value or filter lives in code."""
 
-from __future__ import annotations
-
 import copy
 from pathlib import Path
 

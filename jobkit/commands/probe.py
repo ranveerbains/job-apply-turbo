@@ -4,8 +4,6 @@
 Exit 0 when every input found a board, 4 when one did not (the user can give a link).
 """
 
-from __future__ import annotations
-
 from ..cli import emit
 from ..errors import ConfigError, EXIT_HUMAN
 from ..pipeline import append_watchlist

@@ -92,7 +92,7 @@ leaves alone. Prefer soft rules; a hard rule fails a document on one hit.
 
 ## Contributing code
 
-- Python 3.9 or newer, with `from __future__ import annotations`.
+- Python 3.12 or newer.
 - Standard library plus `requirements.txt` only.
 - No person, company preference, location, title or salary in code. Those
   belong in the user's workspace or in packs.

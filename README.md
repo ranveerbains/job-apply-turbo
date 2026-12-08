@@ -34,7 +34,7 @@ settings say it may.
 - Google Chrome with the Claude in Chrome extension installed and signed in.
   Start Claude Code with `claude --chrome`, or type `/chrome` in a running
   session, and check that it shows as connected.
-- Python 3.9 or newer. `/setup` installs the Python packages into a local
+- Python 3.12 or newer. `/setup` installs the Python packages into a local
   `.venv` folder for you.
 - Optional: free API keys for Adzuna and Reed, and a Gmail connector in
   Claude Code if you want replies tracked.

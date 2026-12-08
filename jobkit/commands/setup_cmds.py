@@ -21,8 +21,6 @@ as answered only once answers.yaml holds the user's answer to each item. A "none
 answer is an answer: `--skip none` is recorded as answered with the value "none".
 """
 
-from __future__ import annotations
-
 import datetime as _dt
 import re
 from pathlib import Path

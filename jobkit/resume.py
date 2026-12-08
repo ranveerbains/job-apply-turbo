@@ -6,8 +6,6 @@ something. `rewrite` replaces the text of a bullet, list item or text section.
 `skills` replaces the groups of the skills section.
 """
 
-from __future__ import annotations
-
 import copy
 import datetime as dt
 import re

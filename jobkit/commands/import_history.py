@@ -7,8 +7,6 @@ status `applied`, so the same role is never applied to twice. Rows already in
 the tracker are skipped.
 """
 
-from __future__ import annotations
-
 import csv
 import datetime as dt
 from pathlib import Path

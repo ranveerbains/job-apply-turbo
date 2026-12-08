@@ -10,8 +10,6 @@ Claims are made while both state/run.json and the tracker are locked, so two
 agents asking at once never get the same job, company or portal lane.
 """
 
-from __future__ import annotations
-
 import datetime as dt
 
 from .. import runstate

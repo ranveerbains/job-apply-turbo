@@ -1,8 +1,6 @@
 """Discovery from search links and alert leads, the host guard, probe summaries and the screen title check.
 No network: jobkit.net.request is replaced and DNS is never used."""
 
-from __future__ import annotations
-
 import csv
 import datetime as dt
 import json
@@ -16,7 +14,7 @@ import pytest
 from jobkit import net, paths, sources
 from jobkit.cli import main
 from jobkit.errors import SourceError
-from jobkit.sources import _util, ats
+from jobkit.sources import ats
 from jobkit.sources.discover import ats_host, board_from_url, parse_leads, urls_in
 
 ROOT = Path(__file__).resolve().parent.parent

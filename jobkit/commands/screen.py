@@ -3,8 +3,6 @@
 Exit 0 ok, 1 blocked, 4 needs the user.
 """
 
-from __future__ import annotations
-
 from .. import runstate
 from ..cli import emit
 from ..config import load_config

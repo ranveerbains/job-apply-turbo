@@ -1,7 +1,5 @@
 """jk gate ID: may this job be submitted? 0 allow, 1 block, 4 ask the user. Prints every reason."""
 
-from __future__ import annotations
-
 from ..cli import emit
 from ..safety import gate
 

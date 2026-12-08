@@ -1,7 +1,5 @@
 """DOCX versions of the documents, matching the PDF layout (python-docx)."""
 
-from __future__ import annotations
-
 from .errors import EnvError
 from .resume import display_link
 

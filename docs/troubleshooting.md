@@ -9,8 +9,8 @@ job is blocked, 2 a usage or settings problem, 3 an environment problem
 
 ## Install and settings
 
-**"python3 (3.9 or newer) is required"** or `./jk doctor` reports an old
-Python. Install Python 3.9 or newer from python.org or your system's package
+**"Python 3.12 or newer is required"** or `./jk doctor` reports an old
+Python. Install Python 3.12 or newer from python.org or your system's package
 manager, then ask Claude to run `./jk install` again.
 
 **"X is not installed. Run ./jk install"** or **"installed but does not

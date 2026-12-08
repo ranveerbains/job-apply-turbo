@@ -12,7 +12,7 @@ from jobkit.cli import main
 from jobkit.errors import EnvError, SourceError
 from jobkit.safety import JobContext, add_review, classify_box, precheck, same_site
 from jobkit.tracker import Tracker
-from test_safety import add, build_and_review, claim, gate_json, good_dump, ready, rules, save_dump, set_config  # noqa: F401
+from test_safety import add, build_and_review, claim, gate_json, good_dump, ready, save_dump, set_config  # noqa: F401
 
 REAL_REQUEST = net.request          # saved before the autouse fixture blocks the network
 

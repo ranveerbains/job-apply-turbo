@@ -7,8 +7,6 @@ state/sources.json and never stops the sweep. Nothing here writes tracker.xlsx:
 `./jk add --from-sweep` does that.
 """
 
-from __future__ import annotations
-
 import concurrent.futures as cf
 import csv
 import datetime as dt

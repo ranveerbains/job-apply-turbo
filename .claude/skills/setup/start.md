@@ -57,7 +57,7 @@ another, and read the results to the user in plain words:
 `workspace/` and never overwrites anything. `doctor` exits 0 when all is
 well, 2 for a config problem, 3 for an environment problem.
 
-On Windows the launcher is `jk.cmd`. If `install` says Python 3.9 or newer is
+On Windows the launcher is `jk.cmd`. If `install` says Python 3.12 or newer is
 missing, tell them how to install it for their system and stop until it
 works. If `doctor` reports a config problem at this point, it is usually the
 empty skeleton; that is expected and the interview fixes it.
