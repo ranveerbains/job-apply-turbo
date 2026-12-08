@@ -42,6 +42,7 @@ right place, and say where you saved it:
 | What | Where |
 |---|---|
 | A fact about them (job, skill, date, number, licence) | `workspace/facts.md`, dated, with its tag |
+| A letter or answer they rewrote or approved with enthusiasm | `workspace/writing_samples/approved_<name>.md`, their final wording |
 | An answer to a form question | `workspace/answers.yaml` (`questions` or `essays`, with the approval date) |
 | What to search for or skip (titles, places, years, companies) | `workspace/config.yaml` |
 | A portal quirk or blocker | `workspace/portals.yaml` |

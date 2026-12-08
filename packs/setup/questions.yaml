@@ -80,8 +80,10 @@ stages:
         batch: documents.uploads
         follow_up: Run ./jk cv-text on each file. Exit 4 means a scanned PDF; ask for a text version or a DOCX.
       - id: documents.writing_samples
-        ask: Any writing of your own in workspace/writing_samples, so letters sound like you?
-        why: Letters and essays are written in your voice, not a generic one.
+        ask: >-
+          Can you add one to three things you wrote yourself to workspace/writing_samples?
+          A cover letter you were happy with is best; an email or a post also works.
+        why: This is what makes letters and answers sound like you instead of like a machine.
         save: setup
         type: files
         required: false

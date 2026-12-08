@@ -58,6 +58,9 @@ time when...". Drafts go in `answers_draft.md`; approved answers are saved to
 - Some forms ask for answers written without AI assistance, sometimes with
   disqualification as the penalty. Do not draft those answers. Flag the job so
   the user writes them.
+- That employer clearly wants the person's own words, so every other drafted
+  essay and the letter for that job also go to the user to rewrite or approve.
+  `./jk gate` asks before submitting such a job.
 
 ## Limits
 - Fit character limits by cutting whole ideas, not by compressing every

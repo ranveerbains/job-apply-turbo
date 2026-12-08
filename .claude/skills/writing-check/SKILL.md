@@ -17,12 +17,11 @@ both must pass.
 - Files can be PDFs, DOCX, Markdown or text. For text the user pasted, save it
   to a temporary file first.
 - Exit 0 passes. Exit 1 lists the hits:
-  - **hard** hits fail the text at once: dashes used as connectors, curly
-    quotes, hidden characters (zero-width spaces and similar), chatbot
-    leftovers, placeholders, banned phrases, `guard.never_claim` and
-    `guard.confidential` terms.
+  - **hard** hits fail the text at once: em dashes, hidden characters
+    (zero-width spaces and similar), chatbot leftovers, placeholders, set AI
+    phrasings, `guard.never_claim` and `guard.confidential` terms.
   - **soft** hits fail above the limit in `packs/writing_rules.yaml`
-    (`soft_limit`). Fix every soft hit you reasonably can, even when the text
+    (`soft_limit`, lower for short texts). Fix every soft hit you reasonably can, even when the text
     passes.
 - For a resume, the script output matters for the headline, summary and
   skills; bullets are judged in the next step.
@@ -33,6 +32,10 @@ Read `docs/standards/ai-writing-patterns.md` once per session, then go through
 the text line by line with the checklist in `judgement.md` in this folder.
 The core test: every sentence must give the reader something they do not
 already have. The reader of an application already has the resume.
+
+Then compare with how the user writes: `workspace/writing_samples/`
+(`approved_*` files first) and the Writing section of `workspace/rules.md`.
+Where the draft is stiffer or more polished than they are, make it plainer.
 
 ## 3. Rewrite and re-run
 
@@ -56,6 +59,5 @@ or `Writing check: FAIL (<remaining hits>)`.
 ## When the user asks directly
 
 Run both parts on their text, show the hits grouped as "must fix" and "worth
-fixing", and offer a rewrite in their voice. If `workspace/writing_samples/`
-has their own writing, compare against it. Their own words stay theirs: change
-only what the checks flag.
+fixing", and offer a rewrite in their voice. Their own words stay theirs:
+change only what the checks flag.

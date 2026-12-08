@@ -19,8 +19,10 @@ tracker yet, add it first with `./jk add <URL>` (or `--jd-file`).
 - The standards: `docs/standards/resume.md`, `docs/standards/cover-letter.md`,
   `docs/standards/answers.md`. They win over anything here that seems to
   disagree.
-- One file from `workspace/writing_samples/` if there is one, to match the
-  user's voice.
+- `workspace/writing_samples/`: read an `approved_*` letter first if there is
+  one, otherwise one other sample. Match how they open, how long their
+  sentences run and how formal they are. Take the facts from this job and
+  never copy sentences from an earlier letter.
 
 ## The one rule
 

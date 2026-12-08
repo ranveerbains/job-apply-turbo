@@ -19,6 +19,9 @@ settings say it may.
 - **Tailored documents for each job**: a resume, a cover letter, a
   selection-criteria statement when the job asks for one, and drafts of the
   form's free-text answers, all built only from facts you confirmed.
+- **[Writing that sounds like you](#writing-that-sounds-like-you)**: it
+  learns from your own writing samples, and every text is checked for signs of
+  machine writing before it can be sent.
 - **Form filling in your browser** through Claude in Chrome, one tab per job,
   with several jobs worked on at once.
 - **Checks before anything is sent**: an independent document review, an
@@ -107,6 +110,58 @@ to do and when. The **`./jk` command line** in `jobkit/` does everything that
 must be exact: it keeps the tracker, renders documents, checks writing,
 checks filled forms and decides whether a job may be submitted. Skills call
 `./jk`; only `./jk` writes the tracker.
+
+## Writing that sounds like you
+
+Most automated applications are easy to spot: stock openers, inflated words,
+praise for the company, and the same letter with the name swapped. This project
+treats that as a failure and checks for it more than once.
+
+### It learns how you write
+
+- `/setup` asks for **samples of your own writing**: a cover letter you were
+  happy with, an email, a post, anything you wrote yourself. Put them in
+  `workspace/writing_samples/`. This is optional, and the single most useful
+  thing you can give it.
+- It describes your style back to you in three points (sentence length,
+  formality, how you open), asks which words you never use, and saves both to
+  `workspace/rules.md`. With no samples, it goes by how you write in the chat.
+- It collects your real stories, with outcomes and numbers, so letters have
+  something to say beyond adjectives.
+- You edit and approve the first "why this company" and "why you" answers.
+  Only text you approved word for word is saved as a reusable answer.
+- A letter or answer you rewrite is kept as `approved_*` in your samples and
+  becomes the model for later ones. Corrections you give are saved too, so you
+  do not have to repeat them.
+
+### Then every piece of text is checked
+
+| Step | Who | What it does |
+|---|---|---|
+| Write | `doc-writer` agent | Uses only your confirmed facts. Reads your approved letter or a sample first and matches how you open, your sentence length and formality |
+| Scripted check | `./jk check-writing` | 9 patterns fail text outright, including em dashes, "not just X but Y", chatbot leftovers, unfilled placeholders and dramatic closing lines. Hidden characters, your never-claim terms and confidential names also fail. 20 softer tells (overused words, stock openers, promotional language, three adjectives in a row) count against a limit of 3, or 1 for a short answer |
+| Judgement pass | `/writing-check` | What a pattern match cannot catch: company praise, lessons and morals, restating your resume, even rhythm, text more polished than you write. The swap test: could another company's name go in unchanged? |
+| Second reader | `doc-reviewer` agent, fresh context | Audits every claim against your facts, scores the voice against your samples, and reads each form answer as the hiring manager would |
+| Before submit | `./jk gate` | Runs the scripted check again on the files and on the text actually typed into the form. A failure blocks the submit |
+
+The patterns come from [blader/humanizer](https://github.com/blader/humanizer)
+and Wikipedia's "Signs of AI writing", rewritten for job applications. The full
+list is in
+[docs/standards/ai-writing-patterns.md](docs/standards/ai-writing-patterns.md),
+and the scripted rules are in `packs/writing_rules.yaml`, which you can edit.
+
+### When an employer says no AI
+
+If a form or job ad asks applicants not to use AI, no drafted answer is typed
+into it. You write your own, and the gate asks you before anything is sent,
+including about the letter.
+
+### What this cannot promise
+
+No check can guarantee that a reader will never think a text was AI-written,
+and the output has not been tested against AI detectors. The more writing
+samples and real stories you give it, the closer it gets. Set `run.submit: ask`
+for your first run and read what goes out in your name.
 
 ## The skills
 
@@ -225,10 +280,10 @@ the Acme role."
 
 **What it does.** Checks any text that goes out under your name in two
 parts, both required. First the script, `./jk check-writing`, which fails
-text on hard hits (dashes used as connectors, curly quotes, hidden
-characters, chatbot leftovers, placeholders, banned phrases, and any term on
-your never-claim or confidential lists) and on too many soft hits (inflated
-words and other common tells). Then a judgement pass through a checklist:
+text on hard hits (em dashes, hidden characters, chatbot leftovers,
+placeholders, set AI phrasings, and any term on your never-claim or
+confidential lists) and on too many soft hits (inflated words and other
+common tells). Then a judgement pass through a checklist:
 "not X but Y" contrasts, closing one-liners, company praise, lessons and
 morals, restating the resume, forced lists of three, stiff verbs, even
 rhythm. It rewrites at the source and re-checks, at most three rounds.

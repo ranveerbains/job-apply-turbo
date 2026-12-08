@@ -89,6 +89,17 @@ INJECTION = re.compile(
     r"(previous |prior |above )?instructions|system prompt|(ai|llm|language model|automated|bot|agent|assistant)s?"
     r"( applicants?| tools?)?[,:]? (must|should|please|are required to|need to) |if you are an? (ai|llm|language model|"
     r"bot|agent|assistant)|note to (ai|llm|agents?|assistants?|bots?)", re.I)
+_AI = r"(?:generative ai|gen ?ai|a\.i\.|ai|artificial intelligence|chatgpt|large language models?|llms?)(?![\w-])"
+_NOT = r"(?:do not|don'?t|must not|should not|may not|cannot|can'?t|please avoid|refrain from)"
+NO_AI = re.compile(
+    rf"{_NOT} (?:use|using|rely on|relying on) (?:any )?{_AI}(?: tools?| assistants?| assistance)?|"
+    rf"\b{_AI}(?: tools?| assistants?| assistance)? (?:must|should|may|can) ?not be used|"
+    rf"without (?:using |the (?:use|help|assistance) of |help from |assistance from )?(?:any )?{_AI}"
+    rf"(?: tools?| assistance| help)|"
+    rf"(?:answer|write|respond|complete)[^.\n]{{0,50}}without (?:using )?(?:any )?{_AI}|"
+    r"\bno ai[- ](?:generated|written|assisted) (?:answers?|responses?|applications?|content|cover letters?)|"
+    r"\bai[- ](?:generated|written|assisted) (?:answers?|responses?|applications?|cover letters?)[^.\n]{0,60}"
+    r"(?:rejected|disqualified|not (?:be )?(?:accepted|considered|reviewed))", re.I)
 MULTI_TENANT_PATH = ("greenhouse.io", "lever.co", "ashbyhq.com", "smartrecruiters.com", "workable.com")
 MULTI_TENANT_HOST = ("myworkdayjobs.com", "recruitee.com", "teamtailor.com", "bamboohr.com", "icims.com",
                      "jobvite.com", "breezy.hr", "pinpointhq.com", "personio.de", "personio.com", "taleo.net",
@@ -635,8 +646,13 @@ def precheck(ctx: JobContext, dump: dict | None = None) -> Findings:
         _check_demographics(label, value, ctx, out)
     _check_boxes(dump, ctx, out)
 
-    hits = INJECTION.findall(ctx.description or "")
-    if hits or any(INJECTION.search(str(n)) for n in dump.get("notes") or []):
+    description = ctx.description or ""
+    notes = [str(n) for n in dump.get("notes") or []]
+    shown = [description, *notes, *(str(f.get("label") or "") for f in dump.get("fields") or [])]
+    if any(NO_AI.search(t) for t in shown):
+        out.ask("this employer asks applicants not to use AI: write the answers (and letter) in your own "
+                "words, or skip the job. Submit only after you have done that")
+    if any(INJECTION.search(NO_AI.sub(" ", t)) for t in (description, *notes)):
         out.warn("the job ad contains instructions aimed at AI tools; they were ignored. Mention it in the report")
     return out
 

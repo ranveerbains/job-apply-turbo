@@ -15,6 +15,7 @@
 
 version: 1
 soft_limit: 3
+soft_per_words: 120       # short texts get less room: 1 soft hit per 120 words, never more than soft_limit
 hidden_characters: true   # zero-width, bidirectional, soft hyphen, BOM and tag characters fail the text
 
 hard:

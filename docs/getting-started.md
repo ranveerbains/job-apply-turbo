@@ -21,7 +21,8 @@ Have these ready, as files if you can:
 - Your CV (PDF, DOCX, Markdown or plain text). A scanned PDF has no text to
   read, so bring a Word or text version if that is all you have.
 - Optional: your LinkedIn profile saved as PDF, a recent cover letter or
-  anything else you wrote yourself (Claude uses these to match your voice).
+  anything else you wrote yourself. These are what make your letters and answers
+  sound like you, so add them if you possibly can.
 - Optional: a spreadsheet or CSV of jobs you have already applied to, so
   nothing is applied to twice.
 - An idea of the pay you want in each country you are targeting. Claude can

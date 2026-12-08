@@ -31,7 +31,7 @@ workspace/         created by `./jk init`, gitignored, holds every piece of user
 | `setup.yaml` | setup progress | setup |
 | `secrets.env` | optional API keys | user |
 | `discover/` | search-result links and alert leads for `./jk discover` (`urls-<date>.txt`, `leads-<date>.txt`) | find-jobs |
-| `uploads/`, `writing_samples/` | the user's own files | user |
+| `uploads/`, `writing_samples/` | the user's own files; `writing_samples/approved_*.md` are letters and answers they rewrote or approved | user (Claude adds `approved_*`) |
 | `tracker.xlsx` | one row per job (`jobkit/tracker.py`) | `./jk` only |
 | `applications/<ID>_<Company>_<Role>/` | one folder per job | see below |
 | `state/` | `run.json`, `sources.json`, `watchlist.csv`, `sweeps/`, `backups/` | `./jk` |

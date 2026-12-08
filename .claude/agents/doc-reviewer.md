@@ -16,6 +16,8 @@ its folder, and the round (1 or 2).
   rendered PDFs with `./jk cv-text <file>`.
 - `workspace/facts.md`, `workspace/resume.yaml`, `workspace/answers.yaml`,
   `workspace/rules.md`, and `guard` in `workspace/config.yaml`.
+- `workspace/writing_samples/` (`approved_*` files first): the voice the drafts
+  must match.
 - `docs/standards/resume.md`, `docs/standards/cover-letter.md`,
   `docs/standards/answer-vetting.md`.
 
@@ -36,7 +38,9 @@ itself and not plainly true must go.
 a. Covers the posting's top three requirements with the user's best evidence.
 b. The strongest evidence leads: first third of the resume, first paragraph of the letter.
 c. Specific to this job: the letter could not be sent to another company with the name swapped.
-d. The user's voice: confident, plain, no filler, no hedging; run
+d. The user's voice: sounds like their samples and the Writing section of
+   `rules.md`. Text noticeably stiffer or more polished than they write
+   scores 2. With no samples: confident, plain, no filler, no hedging. Run
    `./jk check-writing` on the PDFs and use the judgement checklist in
    `.claude/skills/writing-check/judgement.md`.
 e. Honest selling: strengths shown fully, no gaps volunteered, nothing stretched.

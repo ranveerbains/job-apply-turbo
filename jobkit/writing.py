@@ -5,6 +5,7 @@ When the pack is missing only the built-in checks run: hidden characters and
 the user's `guard.never_claim` and `guard.confidential` terms.
 """
 
+import math
 import re
 import unicodedata
 from pathlib import Path
@@ -77,6 +78,7 @@ def load_rules(path=None) -> dict:
     if not isinstance(data, dict):
         raise ConfigError(f"{path.name}: expected a mapping")
     out = {"version": data.get("version", 1), "soft_limit": int(data.get("soft_limit", 3)),
+           "soft_per_words": int(data.get("soft_per_words") or 0),
            "hidden_characters": data.get("hidden_characters", True) is not False, "missing": False}
     for level in ("hard", "soft"):
         compiled = []
@@ -120,13 +122,16 @@ def check_text(text: str, kind: str, *, rules: dict | None = None, guard: dict |
     """Run every writing check. Returns a dict with `ok` and the hits.
 
     Fails on any hard rule, hidden character or guard term, or when soft hits
-    exceed the pack's soft_limit.
+    exceed the limit: soft_limit, lowered for short texts by soft_per_words.
     """
     rules = rules if rules is not None else load_rules()
     raw = text or ""
     body = flat(raw)
+    limit, per = rules.get("soft_limit", 3), rules.get("soft_per_words") or 0
+    if per:
+        limit = min(limit, max(1, math.ceil(len(body.split()) / per)))
     result = {"kind": kind, "hard": [], "soft": [], "hidden": [], "guard": [],
-              "soft_limit": rules.get("soft_limit", 3), "rules_missing": bool(rules.get("missing"))}
+              "soft_limit": limit, "rules_missing": bool(rules.get("missing"))}
     if rules.get("hidden_characters", True):
         result["hidden"] = hidden_hits(raw)
     for level in ("hard", "soft"):
