@@ -6,6 +6,7 @@ the user's `guard.never_claim` and `guard.confidential` terms.
 """
 
 import math
+from collections import Counter
 import re
 import unicodedata
 from pathlib import Path
@@ -118,11 +119,16 @@ def hidden_hits(text: str) -> list:
     return [f"U+{ord(m.group(0)):04X} {unicodedata.name(m.group(0), 'unnamed')}" for m in HIDDEN.finditer(text or "")]
 
 
-def check_text(text: str, kind: str, *, rules: dict | None = None, guard: dict | None = None) -> dict:
+def check_text(text: str, kind: str, *, rules: dict | None = None, guard: dict | None = None,
+               own_text: str | None = None) -> dict:
     """Run every writing check. Returns a dict with `ok` and the hits.
 
     Fails on any hard rule, hidden character or guard term, or when soft hits
     exceed the limit: soft_limit, lowered for short texts by soft_per_words.
+
+    `own_text` is wording the user wrote themselves (their own resume template).
+    Style hits already in it are theirs and are not counted; only extra ones are.
+    Hidden characters and guard terms always count.
     """
     rules = rules if rules is not None else load_rules()
     raw = text or ""
@@ -140,6 +146,20 @@ def check_text(text: str, kind: str, *, rules: dict | None = None, guard: dict |
                 continue
             for match in rule["regex"].finditer(body):
                 result[level].append({"id": rule["id"], "match": match.group(0), "message": rule["message"]})
+    if own_text:
+        theirs = flat(own_text)
+        for level in ("hard", "soft"):
+            found = [(r["id"], m.group(0)) for r in rules.get(level) or [] if kind in r["kinds"]
+                     for m in r["regex"].finditer(theirs)]
+            allowed = Counter((i, " ".join(m.split()).lower()) for i, m in found)
+            extra = []
+            for hit in result[level]:
+                key = (hit["id"], " ".join(hit["match"].split()).lower())
+                if allowed[key]:
+                    allowed[key] -= 1
+                else:
+                    extra.append(hit)
+            result[level] = extra
     result["guard"] = [{"kind": k, "term": t} for k, t in guard_hits(body, guard)]
     result["ok"] = not (result["hard"] or result["hidden"] or result["guard"]) and \
         len(result["soft"]) <= result["soft_limit"]

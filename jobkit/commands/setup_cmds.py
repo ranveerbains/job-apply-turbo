@@ -343,6 +343,16 @@ def _story_count(path: Path) -> int:
     return sum(1 for line in text.splitlines() if line.startswith("## "))
 
 
+def _own_docx_problems(ws, cfg) -> list:
+    from .. import docx_pdf, own_docx
+    path = cfg.get("documents.own_docx")
+    if not path or not (ws.path / str(path)).is_file():
+        return ["documents.own_docx does not point to a .docx in the workspace"]
+    out = [] if docx_pdf.find() else [docx_pdf.NO_CONVERTER]
+    problem = own_docx.approval_problem(ws, cfg)
+    return out + ([f"own template: {problem}"] if problem else [])
+
+
 def _resume_problems(path: Path) -> list:
     if not path.exists():
         return ["resume.yaml is missing (documents stage)"]
@@ -400,7 +410,9 @@ def file_problems(ctx: Context, stage: str | None = None) -> list:
             fixed = cfg.get("documents.fixed_resume")
             if not fixed or not (ws.path / fixed).is_file():
                 checks.append("documents.fixed_resume does not point to a file in the workspace")
-        elif ws.resume.exists():
+        if cfg.get("documents.resume") == "own_docx":
+            checks += _own_docx_problems(ws, cfg)
+        if cfg.get("documents.resume") != "fixed" and ws.resume.exists():
             data = load_yaml(ws.resume, default={}) or {}
             for track in tracks:
                 if track.get("id") not in (data.get("tracks") or {}):

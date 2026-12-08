@@ -25,7 +25,7 @@ DEFAULTS = {
                 "apis": {"mycareersfuture": False, "adzuna": False, "reed": False, "nhsjobs": False}, "rss": [],
                 "linkedin": {"mode": "links", "keywords": [], "geo_ids": {}},
                 "discovery": True, "alert_emails": False, "manual": [], "portfolio_pages": []},
-    "documents": {"resume": "tailored", "fixed_resume": None, "paper": "A4", "spelling": "en-GB",
+    "documents": {"resume": "tailored", "fixed_resume": None, "own_docx": None, "paper": "A4", "spelling": "en-GB",
                   "max_pages": {"resume": 2, "letter": 1, "statement": 3},
                   "cover_letter": "when_accepted", "file_prefix": "", "font_path": None},
     "forms": {"demographics": "decline", "demographic_answers": {}, "marketing_consent": False,
@@ -40,7 +40,7 @@ DEFAULTS = {
 
 CHOICES = {
     "targets.unstated_years": ("apply", "review", "skip"),
-    "documents.resume": ("tailored", "fixed"),
+    "documents.resume": ("tailored", "own_docx", "fixed"),
     "documents.paper": ("A4", "Letter"),
     "documents.cover_letter": ("always", "when_accepted", "when_required"),
     "forms.demographics": ("decline", "provide"),

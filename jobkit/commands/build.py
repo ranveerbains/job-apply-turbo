@@ -11,8 +11,8 @@ from pathlib import Path
 
 from ..cli import emit
 from ..config import load_config
-from ..errors import ConfigError, EXIT_FAIL, EXIT_OK, EXIT_USAGE
-from .. import render_docx, render_pdf, resume, writing
+from ..errors import CheckFailed, ConfigError, EnvError, EXIT_FAIL, EXIT_OK, EXIT_USAGE
+from .. import docx_pdf, own_docx, render_docx, render_pdf, resume, writing
 from ..safety import JobContext, other_companies_in
 from ..text import same_company
 from ..tracker import now
@@ -39,8 +39,8 @@ def header_model(config) -> dict:
             "sections": []}
 
 
-def _text_check(name: str, body: str, kind: str, config, rules, fails, results):
-    result = writing.check_text(body, kind, rules=rules, guard=config.get("guard") or {})
+def _text_check(name: str, body: str, kind: str, config, rules, fails, results, own_text=None):
+    result = writing.check_text(body, kind, rules=rules, guard=config.get("guard") or {}, own_text=own_text)
     results[name] = result
     if not result["ok"]:
         fails += writing.describe(result, name)
@@ -67,6 +67,31 @@ def _render_resume(data, config, spec, fonts_text, base_dir, trims, max_pages):
         pages = render_pdf.page_count(pdf)
         if pages <= max_pages or not trims:
             return model, pdf, pages, hidden, fonts
+        hidden.append(trims.pop(0))
+
+
+def _own_resume(ws, config, data, spec, docx_out: Path, pdf_out: Path, max_pages: int, trims, approved=True):
+    """The user's own .docx with the spec applied, trimmed to the page limit. (rendered, pages, hidden, template)."""
+    if approved:
+        problem = own_docx.approval_problem(ws, config)
+        if problem:
+            raise ConfigError(problem)
+    template = own_docx.Template.open(own_docx.template_path(ws, config))
+    mp = own_docx.load_map(ws)
+    mismatch = own_docx.compare_resume(template, mp, data)
+    if mismatch:
+        raise ConfigError("resume.yaml no longer matches your Word template (" + "; ".join(mismatch[:3]) +
+                          "). Run ./jk own-template check")
+    if not docx_pdf.find():
+        raise EnvError(docx_pdf.NO_CONVERTER)
+    hidden, trims = [], list(trims or [])
+    while True:
+        rendered = own_docx.render(template, mp, data, spec, hidden)
+        docx_out.write_bytes(rendered.data)
+        docx_pdf.convert(docx_out, pdf_out)
+        pages = render_pdf.page_count(pdf_out.read_bytes())
+        if pages <= max_pages or not trims:
+            return rendered, pages, hidden, template
         hidden.append(trims.pop(0))
 
 
@@ -97,10 +122,16 @@ def build_base(args, ws) -> int:
     out = Path(args.out).expanduser() if args.out else ws.reports / f"base_{track}"
     out.mkdir(parents=True, exist_ok=True)
     max_pages = int((config.get("documents.max_pages") or {}).get("resume") or 2)
-    model, pdf, pages, _, _ = _render_resume(data, config, spec, _all_text(config, data, spec), ws.path, [], max_pages)
     pdf_path = out / f"{config.file_prefix}_Resume.pdf"
-    pdf_path.write_bytes(pdf)
-    render_docx.resume_docx(model, config.get("documents.paper") or "A4", out / f"{config.file_prefix}_Resume.docx")
+    if config.get("documents.resume") == "own_docx":
+        _, pages, _, _ = _own_resume(ws, config, data, spec, out / f"{config.file_prefix}_Resume.docx", pdf_path,
+                                     max_pages, [], approved=False)
+    else:
+        model, pdf, pages, _, _ = _render_resume(data, config, spec, _all_text(config, data, spec), ws.path, [],
+                                                 max_pages)
+        pdf_path.write_bytes(pdf)
+        render_docx.resume_docx(model, config.get("documents.paper") or "A4",
+                                out / f"{config.file_prefix}_Resume.docx")
     fails, warns = [], []
     _pdf_check(pdf_path, config, fails)
     if pages > max_pages:
@@ -117,6 +148,7 @@ def build_job(args, ws) -> int:
     folder, names = ctx.folder, ctx.names
     fails, warns, done = [], [], []
     fixed = config.get("documents.resume") == "fixed"
+    own = config.get("documents.resume") == "own_docx"
     max_pages = {k: int(v) for k, v in (config.get("documents.max_pages") or {}).items() if v}
     spec = folder.read_json(folder.spec)
     data = None if fixed else resume.load_resume(ws)
@@ -132,6 +164,9 @@ def build_job(args, ws) -> int:
         raise ConfigError("spec.json must be a JSON object")
     if not fixed:
         errors = resume.validate_spec(spec, data, config)
+        if own and not errors:
+            mp = own_docx.load_map(ws)
+            errors = own_docx.spec_errors(own_docx.Template.open(own_docx.template_path(ws, config)), mp, spec)
         if errors:
             emit(args, {"ok": False, "spec_errors": errors}, "spec.json is invalid:\n" + "\n".join(f"  {e}" for e in errors))
             return EXIT_USAGE
@@ -158,6 +193,34 @@ def build_job(args, ws) -> int:
         done.append(resume_pdf.name)
         if not writing.flat(writing.read_text(resume_pdf)):
             warns.append(f"{resume_pdf.name}: your fixed resume has no extractable text; many ATS cannot read it")
+    elif own:
+        limit = max_pages.get("resume", 2)
+        docx_path = folder.path / names["resume_docx"]
+        try:
+            rendered, pages["resume"], trimmed, template = _own_resume(
+                ws, config, data, spec, docx_path, resume_pdf, limit, spec.get("trim_order"))
+        except CheckFailed as exc:          # an unsafe edit or a failed integrity check: nothing is kept
+            for path in (docx_path, resume_pdf):
+                path.unlink(missing_ok=True)
+            fails.append(f"resume: {exc}")
+        else:
+            done += [resume_pdf.name, names["resume_docx"]]
+            if pages["resume"] > limit:
+                fails.append(f"resume is {pages['resume']} pages after every trim_order id (limit {limit}): "
+                             "add ids to trim_order or shorten bullets")
+            _pdf_check(resume_pdf, config, fails)
+            # Every word is checked for banned terms; style already in the user's own template is theirs.
+            _text_check("resume", rendered.text, "resume", config, rules, fails, results,
+                        own_text=own_docx.docx_text(template.data))
+            facts = ws.facts.read_text(encoding="utf-8") if ws.facts.exists() else ""
+            notes = doc_writer_notes(folder.changes.read_text(encoding="utf-8") if folder.changes.exists() else "")
+            claim_fails, claim_warns = resume.claim_checks(spec, data, facts, notes)
+            fails += claim_fails
+            warns += claim_warns
+            added = resume.numbers(rendered.text) - resume.numbers(own_docx.docx_text(template.data)) - \
+                resume.numbers(facts)
+            if added:
+                fails.append(f"resume has numbers in neither your template nor facts.md: {', '.join(sorted(added))}")
     else:
         limit = max_pages.get("resume", 2)
         model, pdf, pages["resume"], trimmed, _ = _render_resume(
@@ -219,7 +282,7 @@ def build_job(args, ws) -> int:
         for name in other_companies_in(body, ctx):
             fails.append(f"statement mentions another company you track: '{name}'")
 
-    lines = [f"- At: {now()}", f"- Track: {spec.get('track') or '(fixed resume)'}",
+    lines = [f"- At: {now()}", f"- Track: {spec.get('track') or '(fixed resume)'}{' (your own .docx)' if own else ''}",
              f"- Files: {', '.join(done)}",
              f"- Pages: {', '.join(f'{k} {v}' for k, v in pages.items())}",
              f"- Trimmed to fit: {', '.join(trimmed) or 'nothing'}",

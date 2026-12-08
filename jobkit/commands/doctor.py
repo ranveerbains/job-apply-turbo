@@ -50,6 +50,14 @@ def run(args, ws) -> int:
                     path = config.get("documents.fixed_resume")
                     if not path or not (ws.path / str(path)).is_file():
                         config_errors.append(f"documents.fixed_resume ({path}) is not a file in the workspace")
+                elif config.get("documents.resume") == "own_docx":
+                    from .. import docx_pdf
+                    found = docx_pdf.describe()
+                    (ok if found else env).append(f"PDF converter for your Word resume: {found}" if found
+                                                  else docx_pdf.NO_CONVERTER)
+                    path = config.get("documents.own_docx")
+                    if not path or not (ws.path / str(path)).is_file():
+                        config_errors.append(f"documents.own_docx ({path}) is not a file in the workspace")
                 elif ws.resume.exists():
                     from ..resume import load_resume
                     load_resume(ws)

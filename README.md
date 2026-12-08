@@ -43,6 +43,7 @@ The full list is in [Every feature, start to end](#every-feature-start-to-end).
   `.venv` folder for you.
 - Optional: free API keys for Adzuna and Reed, and a Gmail connector in
   Claude Code if you want replies tracked.
+- Only for tailoring your own Word resume: Microsoft Word or LibreOffice.
 
 Without the browser extension Job Apply Turbo still finds jobs and prepares every
 resume, letter and answer; you submit each application yourself.
@@ -122,7 +123,8 @@ checks filled forms and decides whether a job may be submitted. Skills call
   later.
 - Reads your CV and other uploads: PDF, Word or text.
 - Builds your fact file. Nothing outside it is ever claimed.
-- Asks which resume to use: the built-in template or your own PDF.
+- Asks which resume to use: the built-in template, your own Word design or your
+  own PDF.
 - Resume tracks: separate versions for the different kinds of role you want.
 - Story bank of real achievements, with outcomes and numbers.
 - Never-claim list and confidential topics, enforced by code.
@@ -131,6 +133,7 @@ checks filled forms and decides whether a job may be submitted. Skills call
   demographics (declined by default), consent boxes, no-AI requests.
 - Targets: titles, places, years limit, contract types, dealbreakers, excluded
   employers.
+- Salary per country, which can also vary by role and type of employer.
 - Imports jobs you already applied to, so nothing is applied to twice.
 - Field packs (14) and region packs (12) adjust the questions and the sources
   to your profession and country.
@@ -140,10 +143,12 @@ checks filled forms and decides whether a job may be submitted. Skills call
 ### 2. Finding jobs
 
 - 859 company job boards, searched through Greenhouse, Lever, Ashby,
-  SmartRecruiters, Workable, Recruitee, Teamtailor, Workday and Pinpoint.
+  SmartRecruiters, Workable, Recruitee, Teamtailor, Workday, Pinpoint and
+  Eightfold.
 - Job search sources: MyCareersFuture, Adzuna, Reed, NHS Jobs and RSS feeds
   (some need a free key).
-- Web discovery that turns employer boards it finds into sources for later.
+- Web discovery that turns employer boards it finds into sources for later,
+  including the companies listed on investor portfolio pages you choose.
 - Job-alert emails, if you connect Gmail (read only).
 - LinkedIn: search links you open yourself, or opt-in browser search.
 - Paste any job link to add it.
@@ -157,15 +162,22 @@ checks filled forms and decides whether a job may be submitted. Skills call
   types, work rights, dealbreakers and excluded employers.
 - Scores each job from 0 to 100 against your real experience, with reasons and
   gaps.
-- Limits how many roles you apply to at one employer.
+- Limits how many roles you apply to at one employer, or across brands that
+  share a limit.
+- Jobs closing soon move up the queue.
+- Flags an ad reposted under another employer's name for you to decide.
+- Jobs behind an account wall are checked for a copy that needs no account.
 - Closes postings that have gone.
 - Reports which sources work and which keep failing.
 
 ### 4. Writing the documents
 
-- You choose at setup: the built-in template, tailored for each job (PDF and
-  Word, within your page limit), or your own format, with your PDF sent
-  unchanged. Cover letters and answers are tailored either way.
+- Three resume options, chosen at setup: the built-in template tailored for
+  each job; your own Word design tailored for each job (needs Word or
+  LibreOffice; some layouts are refused); or your own PDF sent unchanged.
+  Cover letters and answers are tailored in all three.
+- Taking a fact back makes earlier document reviews stale, so withdrawn claims
+  are not sent.
 - A cover letter, and a selection-criteria statement when the job asks.
 - Drafts of the form's free-text answers.
 - Checks for AI-sounding writing, and a second agent that audits every claim
@@ -176,7 +188,8 @@ checks filled forms and decides whether a job may be submitted. Skills call
 - Fills forms in your own browser, one tab per job.
 - 15 playbooks for common application systems.
 - Answers from your saved answer bank; a new question is asked once and saved.
-- Follows your salary rules, including posted pay bands.
+- Follows your salary rules, including what to do with posted pay bands, and
+  the gate rechecks the figure.
 - Replaces answers a form pre-filled from another application.
 - Ignores instructions hidden in job ads and pages, and tells you about them.
 
@@ -196,12 +209,15 @@ checks filled forms and decides whether a job may be submitted. Skills call
 - Each run asks how many applications, how many agents (1 to 10), and whether
   you are at your desk or away.
 - A blocked job is flagged with the exact question, and the next one starts.
+- On a usage limit, the run pauses, waits once and resumes.
 
 ### 8. After you apply
 
-- A spreadsheet tracker and a dashboard.
+- A spreadsheet tracker, and a one-page offline dashboard with counts, a to-do
+  list by due date, applications over time and job emails.
 - Records replies, assessments, interviews, offers and rejections.
-- Optional read-only inbox scan that also flags likely scams.
+- Optional read-only inbox scan that also flags likely scams, spots applications
+  that may have failed silently and reminds you to follow up. It never sends.
 - Interview preparation from your stories, and pay research with sources.
 - Saves your corrections so you do not repeat them.
 
@@ -505,7 +521,7 @@ page or in an email.
 
 | Source | How | What you need |
 |---|---|---|
-| Company boards on Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee, Workable, Teamtailor, Pinpoint and Workday | Automated, through their public job APIs and feeds. Workday sites are searched by your titles rather than read in full | Nothing. A starter list in `packs/ats_boards.csv` (about 860 boards, mostly AI, fintech, crypto and software firms, most of them in the US) is picked by industry and country; add any employer with `./jk probe` |
+| Company boards on Greenhouse, Lever, Ashby, SmartRecruiters, Recruitee, Workable, Teamtailor, Pinpoint, Workday and Eightfold | Automated, through their public job APIs and feeds. Workday sites are searched by your titles rather than read in full | Nothing. A starter list in `packs/ats_boards.csv` (about 860 boards, mostly AI, fintech, crypto and software firms, most of them in the US) is picked by industry and country; add any employer with `./jk probe` |
 | Employer boards found by web search | `./jk discover`: Claude searches the web for your titles and places on applicant-tracking sites and careers pages; boards with matching jobs join your sweeps. Only applicant-tracking hosts are ever fetched | Nothing. Runs at `standard` and `deep` depth |
 | MyCareersFuture (Singapore) | Automated API | Turn it on in config |
 | Adzuna (19 countries; not Ireland, the UAE or Hong Kong) | Automated API | A free key in `workspace/secrets.env` |

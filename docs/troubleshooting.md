@@ -128,6 +128,26 @@ and the gate would see changed files.
 **Your name shows wrong characters in the PDF.** Set `documents.font_path`
 to a `.ttf` font that has them.
 
+**"no PDF converter found"** (`documents.resume: own_docx`, exit 3). Your own
+Word design needs Microsoft Word or LibreOffice to become a PDF. Install
+LibreOffice (free) or Word, then run `./jk doctor`; or switch to `tailored`
+or `fixed`. If Word shows a dialog or asks for file access during a build,
+answer it and build again.
+
+**"your Word file cannot be tailored safely".** `./jk own-template map`
+lists each reason: text boxes, newspaper columns, tracked changes, sections
+side by side in table columns, or two entries in one table row. Fix those in
+Word (Review > Accept all changes, move text out of text boxes) and map
+again, or choose `tailored` or `fixed`.
+
+**"changed since it was approved".** You edited your .docx or
+`own_docx_map.yaml`. Run `./jk own-template check`, look at the preview, and
+approve it again.
+
+**`own-template check` fails on text you never changed.** The writing checks
+read every word of your template, so a sentence-dash (" – ") or a never-claim
+term in it would fail every build. Change it in your .docx and map again.
+
 ## Applying
 
 **The gate blocks a job.** Ask Claude to show `./jk gate <ID>`; every reason

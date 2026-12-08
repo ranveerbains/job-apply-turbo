@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from . import caps, provenance, repost, runstate, salary, text, writing
+from . import caps, own_docx, provenance, repost, runstate, salary, text, writing
 from .config import load_config, load_yaml
 from .errors import CheckFailed
 from .jobfolder import folder_for, sha256
@@ -721,11 +721,16 @@ def writing_failures(ctx: JobContext, dump: dict | None = None) -> list:
     guard = ctx.config.get("guard") or {}
     fixed = (ctx.config.get("documents.resume") == "fixed")
     lines = []
+    own_text = None
+    if ctx.config.get("documents.resume") == "own_docx":
+        template = own_docx.template_path(ctx.ws, ctx.config)
+        own_text = own_docx.docx_text(template.read_bytes()) if template.is_file() else None
     for path in ctx.doc_paths():
         if fixed and path.name == ctx.names["resume_pdf"]:
             continue
         kind = "resume" if path.name == ctx.names["resume_pdf"] else "letter"
-        result = writing.check_text(writing.read_text(path), kind, rules=rules, guard=guard)
+        result = writing.check_text(writing.read_text(path), kind, rules=rules, guard=guard,
+                                    own_text=own_text if kind == "resume" else None)
         if not result["ok"]:
             lines += writing.describe(result, path.name)
     if ctx.folder.answers_draft.exists():
