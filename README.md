@@ -1,6 +1,6 @@
-# jobkit
+# Job Apply Turbo
 
-jobkit is a Claude Code project that finds jobs and applies for them for you,
+Job Apply Turbo is a Claude Code project that finds jobs and applies for them for you,
 in any profession and any country. You set it up once with `/setup`: Claude
 reads your CV, asks you about your work, your targets and your limits, and
 saves the answers as plain files on your computer. From then on you type
@@ -39,7 +39,7 @@ settings say it may.
 - Optional: free API keys for Adzuna and Reed, and a Gmail connector in
   Claude Code if you want replies tracked.
 
-Without the browser extension jobkit still finds jobs and prepares every
+Without the browser extension Job Apply Turbo still finds jobs and prepares every
 resume, letter and answer; you submit each application yourself.
 
 **Usage cost.** Everything runs on your Claude plan. Searching, scoring,
@@ -51,8 +51,8 @@ the run pauses; nothing is lost, and it resumes from the tracker.
 ## Quickstart
 
 ```
-git clone <your-repo-url> jobkit
-cd jobkit
+git clone https://github.com/ranveerbains/job-apply-turbo.git
+cd job-apply-turbo
 claude --chrome
 ```
 
@@ -250,7 +250,7 @@ cover letter sound more like me."
 
 **What it does.** Keeps the tracker true after applications go out. It
 records replies, assessments, interviews, offers and rejections; adds jobs
-you applied to outside jobkit; builds `reports/dashboard.html`; and shows
+you applied to outside Job Apply Turbo; builds `reports/dashboard.html`; and shows
 which sources lead to interviews (`./jk sources`). If you turn it on, it
 scans your inbox read-only for job emails and reports anything suspicious
 (requests for money, bank details or ID before an offer, mismatched sender

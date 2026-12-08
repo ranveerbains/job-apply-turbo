@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up jobkit for a new user, or change part of their setup, through an adaptive interview. Reads their CV and documents, proposes answers, asks, follows up, saves every answer to the workspace, scouts job sources with parallel agents, and ends with a test sweep and a practice application. Resumable. Use when the user runs /setup or /setup <stage>, says "set me up", "change my targets", "update my profile", or when ./jk setup-check fails.
+description: Set up Job Apply Turbo for a new user, or change part of their setup, through an adaptive interview. Reads their CV and documents, proposes answers, asks, follows up, saves every answer to the workspace, scouts job sources with parallel agents, and ends with a test sweep and a practice application. Resumable. Use when the user runs /setup or /setup <stage>, says "set me up", "change my targets", "update my profile", or when ./jk setup-check fails.
 ---
 
 # Setup

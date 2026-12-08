@@ -11,7 +11,7 @@ You need:
 - Claude Code installed, and a paid Claude plan.
 - Google Chrome with the Claude in Chrome extension installed and signed in
   to the same Claude account. This is what fills application forms. Without
-  it, jobkit still finds jobs and prepares documents, and you submit by hand.
+  it, Job Apply Turbo still finds jobs and prepares documents, and you submit by hand.
 - Python 3.9 or newer. On macOS and Linux, type `python3 --version` in a
   terminal to check. On Windows, `python --version`.
 
@@ -29,8 +29,8 @@ Have these ready, as files if you can:
 ## 2. Get the project and start Claude Code
 
 ```
-git clone <your-repo-url> jobkit
-cd jobkit
+git clone https://github.com/ranveerbains/job-apply-turbo.git
+cd job-apply-turbo
 claude --chrome
 ```
 

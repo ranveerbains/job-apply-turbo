@@ -1,4 +1,4 @@
-# jobkit
+# Job Apply Turbo
 
 A Claude Code project that finds jobs, tailors a resume and cover letter for
 each one, fills the application form in the user's browser and submits it,

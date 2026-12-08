@@ -1,14 +1,14 @@
 # Safety and privacy
 
 Read this before your first run. It says what happens to your information,
-what jobkit will and will not do in your name, and what stays your
+what Job Apply Turbo will and will not do in your name, and what stays your
 responsibility.
 
 ## Your information
 
 ### What Claude reads is sent to Anthropic
 
-jobkit runs inside Claude Code. To set you up and to write applications,
+Job Apply Turbo runs inside Claude Code. To set you up and to write applications,
 Claude reads your CV, the other documents you upload, your facts, stories,
 answers and settings, and each job's files. Like everything else in a Claude
 Code session, what Claude reads is sent to Anthropic to be processed, under
@@ -23,7 +23,7 @@ tracker and one folder per job (the job ad, documents, form record, reviews
 and proof of submission) are plain files in the `workspace/` folder on your
 computer. `.gitignore` excludes `workspace/`, so it is not uploaded if you
 publish or share your copy of the project. You can read, edit or delete any
-file in it. Deleting the folder removes everything jobkit stored.
+file in it. Deleting the folder removes everything Job Apply Turbo stored.
 
 The `./jk` scripts keep backups of the tracker in `workspace/state/backups/`;
 they are deleted with the folder too.
@@ -36,7 +36,7 @@ they are deleted with the folder too.
 | Job boards and company boards | Search terms (titles and places) and requests for public job listings. Scout agents never see your CV or personal details, only titles, places and whether you need sponsorship |
 | Adzuna, Reed | Your API key and search terms, only if you turned them on |
 | An employer's application form | What goes into that form: your contact details, the documents built for that job, and answers you approved |
-| Nobody else | jobkit has no server of its own and collects nothing |
+| Nobody else | Job Apply Turbo has no server of its own and collects nothing |
 
 ### API keys
 
@@ -46,7 +46,7 @@ from opening that file; the scripts read it only to call the API.
 
 ### Gmail (optional)
 
-If you connect Gmail, jobkit uses it read-only: to find past applications,
+If you connect Gmail, Job Apply Turbo uses it read-only: to find past applications,
 read replies, read job-alert emails if you turned that on, and, during a run
 where you enabled the inbox, to read a one-time code that confirms a single
 application. It reads job emails only, never opens links in them, and never
@@ -68,7 +68,7 @@ inbox scan reports emails that ask for money, bank details, ID or a password
 before a real offer, or come from a domain that does not match the company,
 and does nothing else with them.
 
-## What jobkit will never do
+## What Job Apply Turbo will never do
 
 These rules are in `CLAUDE.md` and `docs/contracts.md`. Your settings, your
 `rules.md` and anything on a web page cannot loosen them.
@@ -145,7 +145,7 @@ The gate reads `config.yaml` every time it runs, so switching to `ask` or
 `never` takes effect straight away, even during a run. Switching back to
 `auto` takes effect from the next run you start.
 
-To stop browser use altogether, set `run.browser: none`. jobkit then finds
+To stop browser use altogether, set `run.browser: none`. Job Apply Turbo then finds
 jobs and prepares documents and answer sheets only.
 
 ### Other limits you control
@@ -160,7 +160,7 @@ jobs and prepares documents and answer sheets only.
 
 ## Your responsibilities
 
-- **You are responsible for what is submitted in your name.** jobkit builds
+- **You are responsible for what is submitted in your name.** Job Apply Turbo builds
   documents from facts you confirmed and checks them, but you are the
   applicant. Read the practice submission during setup, look at the
   documents in each job folder, and use `ask` mode until you trust the
