@@ -25,6 +25,7 @@ answered:
   eligibility.work_pattern: '2026-01-10'
   forms.declarations: '2026-01-10'
   forms.legal_boxes: '2026-01-10'
+  forms.nda_boxes: '2026-01-10'
   forms.demographics: '2026-01-10'
   forms.no_ai_requests: '2026-01-10'
   essays.why_company: '2026-01-10'

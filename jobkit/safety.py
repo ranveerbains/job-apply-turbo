@@ -36,13 +36,17 @@ BOX_PATTERNS = [
                          r"employment history)|hireright|checkr|führungszeugnis|hintergrundprüfung|antecedentes|"
                          r"casier judiciaire|vérification des antécédents"),
     ("signature", r"signature|e-?sign|electronically sign|sign(ing|ed)? (this )?(application )?electronically|"
-                  r"\bsign(ed)? (here|below|this|the)|\bto sign\b|typed name|type (your|my) (full )?name|"
+                  r"\bsign(ed|ing)? (here|below|this|the)|\bto sign\b|typed name|type (your|my) (full )?name|"
                   r"unterschrift|firma (electr|digital)|assinatura"),
     ("fee", r"\bfees?\b|\bpayment\b|\bpay (a|the|an)\b|\bcharged?\b|deposit|deduct|reimburs|gebühr|\bfrais\b|"
             r"tarifa|cuota|\btassa\b|\btaxa\b"),
     ("marketing", r"marketing|newsletter|promotional|job alerts?|talent (community|pool|network)|"
                   r"future (opportunities|roles|vacancies)|keep me (informed|updated|posted)|send me (news|updates)"),
 ]
+# Things sometimes packed into an NDA box that the user's standing NDA answer never covers.
+NDA_EXTRAS = re.compile(r"non-?compet|non-?solicit|restrictive covenant|restraint of trade|intellectual property|"
+                        r"assign\w*.{0,40}\b(inventions?|rights|work product)|"
+                        r"\b(inventions?|work product)\b.{0,40}assign", re.I)
 DECLINE = re.compile(r"decline|prefer not|not (to )?(say|disclose|answer|specify|identify)|don'?t wish|do not wish|"
                      r"choose not|rather not|wish not|not wish|not want to (answer|say)", re.I)
 DEMOGRAPHICS = [
@@ -314,6 +318,13 @@ def classify_box(box: dict) -> str:
     return declared
 
 
+def nda_agreed(label: str, config) -> bool:
+    """True for a plain NDA when the user said at setup to agree to NDAs. Anything bundled with it still asks."""
+    if config.get("forms.nda_boxes") != "agree" or NDA_EXTRAS.search(label):
+        return False
+    return {k for k, p in BOX_PATTERNS if k in RESTRICTED_BOXES and re.search(p, label, re.I)} == {"nda"}
+
+
 def parse_amounts(value: str) -> list:
     out = []
     for match in re.finditer(r"(\d[\d,. ]*\d|\d)\s*([kKmM])?(?![A-Za-z])", _norm(value)):
@@ -531,6 +542,12 @@ def _check_boxes(dump: dict, ctx: JobContext, out: Findings):
             elif required and not checked:
                 out.ask(f"required declaration that AI was not used: only you can make it: '{label}'")
             continue
+        if kind == "nda" and nda_agreed(str(box.get("text") or ""), ctx.config):
+            if checked:
+                out.warn(f"NDA box ticked under forms.nda_boxes, name it in the report: '{label}'")
+            elif required:
+                out.fail(f"required NDA box left unticked but forms.nda_boxes is agree: '{label}'")
+            continue
         if kind in RESTRICTED_BOXES:
             if checked and not approved:
                 out.fail(f"{kind} box ticked without the user's approval: '{label}'")
@@ -562,6 +579,9 @@ def _check_consent_field(field: dict, label: str, value: str, ctx: JobContext, o
     if not kind:
         return
     approved = field.get("approved_by_user") is True
+    standing = kind == "nda" and nda_agreed(label, ctx.config)
+    if kind in RESTRICTED_BOXES and re.search(dict(BOX_PATTERNS)["signature"], label, re.I):
+        kind = "signature"  # "type your name to sign the NDA" is a signature first
     if _empty(value):
         if field.get("required") and kind in RESTRICTED_BOXES:
             out.ask(f"required {kind} question needs the user's decision: '{label[:90]}'")
@@ -570,7 +590,7 @@ def _check_consent_field(field: dict, label: str, value: str, ctx: JobContext, o
     agreed = answer != "no" and (answer == "yes" or bool(CONSENT_VALUE.search(value)))
     if kind == "signature" and not approved:
         out.fail(f"'{label[:90]}' is a signature: only the user signs")
-    elif kind in RESTRICTED_BOXES and agreed and not approved:
+    elif kind in RESTRICTED_BOXES and agreed and not approved and not standing:
         out.fail(f"{kind} accepted in '{label[:90]}' without the user's approval")
     elif kind == "marketing" and agreed and not ctx.config.get("forms.marketing_consent"):
         out.fail(f"marketing accepted in '{label[:90]}' but forms.marketing_consent is false")

@@ -122,7 +122,7 @@ message:
 > - **auto (default):** after documents and answers pass a separate reviewer
 >   and every filled field passes a form check, Claude clicks Submit inside a
 >   run you started. Anything uncertain (a missing fact, a salary field
->   outside your rules, an arbitration or NDA box, a login, a CAPTCHA) stops
+>   outside your rules, an arbitration box, a login, a CAPTCHA) stops
 >   that job and asks you or flags it.
 > - **ask:** Claude fills everything and waits for your yes on each job
 >   before submitting.

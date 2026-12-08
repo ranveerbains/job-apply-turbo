@@ -289,7 +289,7 @@ def test_typical_setups_stay_short(persona, ws):
     for ctx in cases:
         ctx.state = {"answered": {}, "skipped": {}, "values": {}, "stages_done": [], "completed_at": None}
         required = [q for q in s.current_questions(ctx) if q.get("required")]
-        assert len(required) <= 40, [q["id"] for q in required]
+        assert len(required) <= 41, [q["id"] for q in required]
         assert len(s.batches(required)) <= 20, s.batches(required)
 
 

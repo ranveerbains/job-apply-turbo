@@ -60,8 +60,9 @@ different on that system. "Seen once" marks a single observation.
   full text and kind in `form_dump.json`.
 - A box that bundles several things takes the strictest kind. A "terms" box
   that contains an arbitration agreement is an arbitration box.
-- Arbitration, NDAs, background-check consent, e-signatures, typed full name
-  and date as a signature, and fees are the user's decision every time.
+- Arbitration, background-check consent, e-signatures, typed full name and
+  date as a signature, and fees are the user's decision every time. NDAs follow
+  `forms.nda_boxes`.
 - Marketing and talent-pool boxes follow the user's config; leave them unticked
   when the config is silent.
 

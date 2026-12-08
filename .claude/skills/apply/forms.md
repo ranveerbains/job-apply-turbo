@@ -93,7 +93,8 @@ Every checkbox goes into `form_dump.json` with its full label and one `kind`.
 |---|---|
 | `privacy`, `accuracy` | Tick when required and `forms.legal_boxes` is `tick_required_standard`. Otherwise `ASK-BOX`. |
 | `marketing` | As in "Marketing" above. |
-| `arbitration`, `nda`, `background_check`, `signature`, `fee` | Never ticked by an agent. Report `ASK-BOX`. A box that bundles one of these with privacy or accuracy text takes the stricter kind. |
+| `nda` | `forms.nda_boxes` is `agree` and the box is only an NDA or confidentiality term: tick it and report it. `ask`, or anything bundled with it (arbitration, waiver, background check, signature, fee, non-compete, rights to your work): `ASK-BOX`. |
+| `arbitration`, `background_check`, `signature`, `fee` | Never ticked by an agent. Report `ASK-BOX`. A box that bundles one of these with privacy or accuracy text takes the stricter kind. |
 | `other` | Tick only when required and the label is a plain acknowledgement (for example "I have read the job description"). Anything else: `ASK-BOX`. |
 
 ## Values already on the page

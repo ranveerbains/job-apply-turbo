@@ -73,7 +73,7 @@ Agents cannot ask the user. They end their report with lines like:
 
 - `NEEDS-ANSWER: <exact question> | <options or format> | <save to>`: a fact or answer that is not in the workspace.
 - `NEEDS-TEXT: <exact question> | limit <n>`: a free-text question with no draft.
-- `ASK-BOX: <kind> | <exact label>`: an arbitration, waiver, NDA, background-check, signature or fee box.
+- `ASK-BOX: <kind> | <exact label>`: an arbitration, waiver, background-check, signature or fee box, or an NDA box that `forms.nda_boxes` does not cover.
 - `PORTAL: <host> | <status> | <note>`: a portal blocker or quirk.
 - `FLAG <reason_code>` in the status line: the job cannot go on. Record it
   with `./jk record ID flagged --code <reason_code> --reason "<note>"`.

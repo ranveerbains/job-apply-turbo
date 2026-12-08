@@ -164,8 +164,8 @@ your files, the agent leaves the field empty and reports one of:
 - `NEEDS-ANSWER`: a fact or form answer that is missing.
 - `NEEDS-TEXT`: a free-text question with no draft. The doc-writer drafts it,
   a new reviewer vets it, then the form-filler pastes it.
-- `ASK-BOX`: an arbitration, waiver, NDA, background-check, signature or fee
-  box. Never ticked by an agent.
+- `ASK-BOX`: an arbitration, waiver, background-check, signature or fee box,
+  or an NDA your settings do not cover. Never ticked by an agent.
 - `PORTAL`: a sign-in wall, CAPTCHA, account form or other blocker, saved to
   `workspace/portals.yaml` so it is planned for next time.
 

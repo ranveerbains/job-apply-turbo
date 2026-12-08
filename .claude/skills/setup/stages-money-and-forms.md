@@ -23,9 +23,12 @@ One AskUserQuestion call with up to four questions:
 2. **Privacy and accuracy boxes** (`forms.legal_boxes`): recommend
    `tick_required_standard`. Nearly every form has a required privacy box,
    and with `ask` each one holds the application until they answer.
-   Arbitration, waivers, NDAs, background-check consent, e-signatures and
-   fees are never ticked for them, whatever they choose here.
-3. **Diversity questions** (`forms.demographics`): "prefer not to say" to
+   Arbitration, waivers, background-check consent, e-signatures and fees are
+   never ticked for them, whatever they choose here.
+3. **NDAs** (`forms.nda_boxes`): ask once whether to agree to plain NDA and
+   confidentiality boxes from now on or be asked each time. Recommend neither;
+   it is their legal promise.
+4. **Diversity questions** (`forms.demographics`): "prefer not to say" to
    all, or their own answers. Both options neutral, neither recommended.
 
 AI screening consent (default: ask each time) is shown as a default in the

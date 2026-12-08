@@ -531,7 +531,7 @@ stages:
       - id: forms.legal_boxes
         ask: >-
           May Claude tick standard privacy-notice and "my information is accurate"
-          boxes when a form requires them? Arbitration, waivers, NDAs,
+          boxes when a form requires them? Arbitration, waivers,
           background-check consent, signatures and fees always come back to you.
         why: >-
           Almost every form has a required privacy box. With "ask", each one stops the
@@ -541,6 +541,22 @@ stages:
         type: choice
         options: [tick_required_standard, ask]
         default: tick_required_standard
+        required: true
+        batch: forms.declarations
+      - id: forms.nda_boxes
+        ask: >-
+          Some applications ask you to agree to a non-disclosure or
+          confidentiality term. Should Claude agree to these for you from now
+          on, or ask you each time?
+        why: >-
+          An NDA is a legal promise made in your name. With "agree" you are told
+          afterwards which ones were ticked. One that needs a signature, or comes
+          bundled with arbitration, a waiver, a background check, a fee, a
+          non-compete or rights to your work, still comes to you.
+        save: config:forms.nda_boxes
+        type: choice
+        options: [ask, agree]
+        default: ask
         required: true
         batch: forms.declarations
       - id: forms.demographics

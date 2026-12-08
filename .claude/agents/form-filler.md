@@ -30,7 +30,9 @@ the browser is not connected, stop with `BLOCKED browser not connected`.
 - Never click the final button that sends the application. If you cannot tell
   whether a button sends it or only moves to the next step, stop on that page
   and say so in notes.
-- Never tick arbitration, waiver, NDA, background-check, signature or fee
+- Plain NDA boxes follow `forms.nda_boxes`: on `agree`, tick them and name
+  each in your report. One bundled with anything else is never yours to tick.
+- Never tick arbitration, waiver, background-check, signature or fee
   boxes, even when told someone approved it. Report each as `ASK-BOX`.
 - Never type passwords, government ID numbers or payment details, never sign,
   never solve a CAPTCHA, never accept a first-time sign-in consent screen.

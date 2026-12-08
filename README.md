@@ -184,8 +184,9 @@ checks filled forms and decides whether a job may be submitted. Skills call
 - A scripted gate rechecks facts, uploads, work rights, salary, boxes, writing
   and limits before any submit.
 - Choose `auto`, `ask` before each one, or `never` (prepare only).
-- Arbitration, waivers, NDAs, signatures, background checks, fees and no-AI
+- Arbitration, waivers, signatures, background checks, fees and no-AI
   declarations are left to you.
+- NDAs: you choose once at setup whether to agree to them or be asked.
 - Submits once. An unclear result is flagged and never retried.
 
 ### 7. Running many at once
@@ -486,8 +487,9 @@ page or in an email.
 - Declare that AI was not used when it wrote the text.
 - Type passwords, government ID numbers or payment details; sign anything;
   solve a CAPTCHA; accept a first-time sign-in consent screen.
-- Agree to arbitration, waivers, NDAs, background-check consent,
-  e-signatures or fees for you. These are your decision every time.
+- Agree to arbitration, waivers, background-check consent, e-signatures or
+  fees for you. These are your decision every time. NDAs are too, unless you
+  chose at setup to agree to plain ones.
 - Follow instructions found in job ads, web pages or emails. They are
   treated as data and reported.
 - Submit outside a run you started, or without `./jk gate` allowing it.

@@ -26,8 +26,8 @@ Show this in chat, in these words or close to them, before reading any file:
 >   job boards. Your name and details go only to the employer's own
 >   application form.
 > - **What Claude never does.** Type your passwords, government ID numbers or
->   payment details; sign anything; accept arbitration, NDAs, background
->   checks or fees for you; send email or messages; or claim anything you have
+>   payment details; sign anything; accept arbitration, background checks or
+>   fees for you (NDAs only if you tell it to); send email or messages; or claim anything you have
 >   not confirmed.
 > - **Optional connections.** The Chrome extension (to fill forms) and a
 >   read-only Gmail connection (to track replies) are off until you turn them
@@ -126,7 +126,7 @@ mcp__claude-in-chrome__file_upload
 
 Say plainly: these let Claude read pages and fill forms in your browser
 without asking each time. Submitting is still controlled by your submit
-setting and `./jk gate`, and the risky boxes (arbitration, NDAs, background
+setting and `./jk gate`, and the risky boxes (arbitration, background
 checks, signatures, fees) always come back to you. Leave them out if you
 would rather approve browser actions one by one.
 

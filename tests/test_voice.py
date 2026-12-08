@@ -93,3 +93,27 @@ def test_short_texts_get_less_room_for_soft_hits():
 
 
 from test_safety import gate_json, good_dump, ready, save_dump, set_config  # noqa: E402,F401
+
+
+NDA = "I agree to the non-disclosure agreement."
+
+
+@pytest.mark.parametrize("choice, text, ticked, expected", [
+    ("ask", NDA, True, 1),
+    ("ask", NDA, False, 4),
+    ("agree", NDA, True, 0),
+    ("agree", NDA, False, 1),
+    ("agree", "I agree to the NDA and to binding arbitration.", True, 1),
+    ("agree", "I agree to the NDA and consent to a background check.", True, 1),
+    ("agree", "By signing here I accept the non-disclosure agreement.", True, 1),
+    ("agree", "I accept the NDA and a 12 month non-compete.", True, 1),
+    ("agree", "I accept the NDA and assign all inventions to the company.", True, 1),
+])
+def test_nda_boxes_follow_the_setup_answer(ready, capsys, choice, text, ticked, expected):
+    ws, job_id, folder = ready
+    set_config(ws, **{"forms.nda_boxes": choice})
+    dump = good_dump(job_id)
+    dump.setdefault("checkboxes", []).append({"text": text, "kind": "nda", "required": True, "checked": ticked})
+    save_dump(ws, job_id, folder, dump)
+    code, out = gate_json(job_id, capsys)
+    assert code == expected, out

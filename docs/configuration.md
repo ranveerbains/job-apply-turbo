@@ -145,7 +145,8 @@ Employers you add with `./jk probe "<name>" --add` go to
 | `demographics` | `decline` | `decline` picks "prefer not to say" everywhere. `provide` uses `demographic_answers` only. Setup always asks you this, with no option pre-selected, and saves only your own answer |
 | `demographic_answers` | `{}` | Your answers by category, used only with `provide` |
 | `marketing_consent` | `false` | Whether marketing and talent-pool boxes may be ticked |
-| `legal_boxes` | `ask` | `ask`, or `tick_required_standard` to tick required privacy and accuracy boxes without asking. Arbitration, NDA, background-check, signature and fee boxes are never ticked for you either way |
+| `legal_boxes` | `ask` | `ask`, or `tick_required_standard` to tick required privacy and accuracy boxes without asking. Arbitration, background-check, signature and fee boxes are never ticked for you either way |
+| `nda_boxes` | `ask` | `ask`, or `agree` to accept plain NDA and confidentiality boxes without asking (you are told which). One that needs a signature, or is bundled with arbitration, a waiver, a background check, a fee, a non-compete or rights to your work, still asks |
 | `source_answer` | `"Company website"` | Default for "how did you hear about us" when the real source is not an option |
 | `optional_sections` | `fill` | `fill` completes optional education, work history and language sections from your resume; `skip` leaves them |
 | `no_ai_requests` | `continue` | When an employer asks applicants not to use AI. `continue` writes and submits as usual and names the employer in the report; `ask` pauses for you to read and rewrite; `skip` drops the job. A box declaring that you did not use AI is left for you, whatever this says; it is ticked for you only if you wrote that text yourself and confirm it |
