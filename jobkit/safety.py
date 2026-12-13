@@ -424,7 +424,7 @@ def _check_identity(label: str, value: str, ctx: JobContext, out: Findings) -> b
     for key, pattern in IDENTITY:
         if not re.search(pattern, low):
             continue
-        if re.search(r"emergency|referee|referr|reference|manager|supervisor|company|employer|school", low):
+        if re.search(r"emergency|referee|referr|reference|manager|supervisor|company|employer|school|universit|college", low):
             return False
         if _empty(value):
             return True
