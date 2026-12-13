@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
@@ -24,6 +25,10 @@ TIMEOUT = 150
 MAC_WORD = Path("/Applications/Microsoft Word.app")
 # Word on macOS is sandboxed: it opens files in its own container without asking for access.
 MAC_WORD_TMP = Path.home() / "Library" / "Containers" / "com.microsoft.Word" / "Data" / "tmp" / "jobkit_export"
+# Word also unpacks the fonts embedded in a document into its own cache while it lays the page out,
+# and never removes them. Each conversion would leave about 8 MB behind, so the files this
+# conversion made are removed once the PDF is written.
+MAC_WORD_CACHE = Path.home() / "Library" / "Containers" / "com.microsoft.Word" / "Data" / "tmp" / "Content.MSO"
 NO_CONVERTER = ("no PDF converter found. Your own Word design needs Microsoft Word or LibreOffice to become a "
                 "PDF. Install LibreOffice (free, https://www.libreoffice.org/download/) or Microsoft Word, "
                 "then run ./jk doctor. Until then choose documents.resume: tailored (the built-in template) "
@@ -103,6 +108,29 @@ def _libreoffice(soffice: str, src: Path, dst: Path) -> None:
         shutil.move(str(made), dst)
 
 
+def _cache_names(cache: Path) -> set:
+    try:
+        return {entry.name for entry in os.scandir(cache)}
+    except OSError:
+        return set()
+
+
+def _sweep_cache(cache: Path, before: set, started: float) -> None:
+    """Delete what Word added to its cache during this conversion. Never touches older files."""
+    try:
+        entries = list(os.scandir(cache))
+    except OSError:
+        return
+    for entry in entries:
+        try:
+            if entry.name in before or not entry.is_file(follow_symlinks=False):
+                continue
+            if entry.stat(follow_symlinks=False).st_mtime >= started - 2:
+                os.unlink(entry.path)
+        except OSError:
+            continue                              # in use, or already gone: leave it
+
+
 _MAC_SCRIPT = """
 on run argv
   set src to item 1 of argv
@@ -148,6 +176,7 @@ def _word(src: Path, dst: Path) -> None:
             tag = uuid.uuid4().hex[:10]
             work, made = MAC_WORD_TMP / f"{tag}.docx", MAC_WORD_TMP / f"{tag}.pdf"
             shutil.copyfile(src, work)
+            before, started = _cache_names(MAC_WORD_CACHE), time.time()
             try:
                 try:
                     result = subprocess.run(["osascript", "-", str(work), str(made)], input=_MAC_SCRIPT,
@@ -162,6 +191,7 @@ def _word(src: Path, dst: Path) -> None:
             finally:
                 for path in (work, made):
                     path.unlink(missing_ok=True)
+                _sweep_cache(MAC_WORD_CACHE, before, started)
         else:
             with tempfile.TemporaryDirectory(prefix="jobkit_word_") as tmp:
                 script = Path(tmp) / "export.ps1"

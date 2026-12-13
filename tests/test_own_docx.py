@@ -387,6 +387,23 @@ def test_converter_choice_can_be_forced(monkeypatch, tmp_path):
     assert docx_pdf.find()["name"] == "libreoffice"
 
 
+def test_word_cache_files_made_by_a_conversion_are_removed_and_older_ones_left(tmp_path):
+    import os
+    import time
+    cache = tmp_path / "Content.MSO"
+    cache.mkdir()
+    old = cache / "old-user-file"
+    old.write_bytes(b"x")
+    os.utime(old, (time.time() - 3600, time.time() - 3600))
+    before = docx_pdf._cache_names(cache)
+    started = time.time()
+    (cache / "font-unpacked-1").write_bytes(b"x" * 10)
+    (cache / "font-unpacked-2").write_bytes(b"x" * 10)
+    docx_pdf._sweep_cache(cache, before, started)
+    assert sorted(entry.name for entry in cache.iterdir()) == ["old-user-file"]
+    docx_pdf._sweep_cache(tmp_path / "missing", set(), started)     # no cache folder: nothing happens
+
+
 # ---------------------------------------------------------------- commands and the build
 
 def _setup(ws, capsys):
