@@ -286,6 +286,19 @@ def test_precheck_failures(ready, change, expect):
     assert any(expect in f for f in findings.fails), findings.fails
 
 
+def test_workday_phone_parts_and_a_website_row_holding_the_linkedin_link_are_not_mismatches(ready):
+    ws, job_id, folder = ready
+    dump = good_dump(job_id)
+    dump["fields"] += [{"label": "Phone Device Type", "type": "select", "required": True, "value": "Mobile"},
+                       {"label": "Country Phone Code", "type": "select", "required": True, "value": "Canada (+1)"},
+                       {"label": "Phone Extension", "type": "text", "required": False, "value": ""},
+                       {"label": "Websites 1 - URL", "type": "text", "required": False,
+                        "value": "https://linkedin.com/in/sam-rivera-example/"}]
+    assert not precheck(JobContext(ws, job_id), dump).fails
+    dump["fields"][3]["value"] = "416 555 9999"                       # the phone number itself is still compared
+    assert any("person.phone" in f for f in precheck(JobContext(ws, job_id), dump).fails)
+
+
 def test_precheck_salary_and_work_rights_by_country(ready):
     ws, job_id, folder = ready
     dump = good_dump(job_id)

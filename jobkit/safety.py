@@ -426,6 +426,8 @@ def _check_identity(label: str, value: str, ctx: JobContext, out: Findings) -> b
             continue
         if re.search(r"emergency|referee|referr|reference|manager|supervisor|company|employer|school|universit|college", low):
             return False
+        if key == "phone" and re.search(r"device type|phone code|country code|extension|ext\.", low):
+            return False                  # parts of a phone entry (Workday), not the number itself
         if _empty(value):
             return True
         if key in ("first_name", "last_name"):
@@ -446,7 +448,8 @@ def _check_identity(label: str, value: str, ctx: JobContext, out: Findings) -> b
             ok = DECLINE.search(value) is not None or (
                 bool(person.get("pronouns")) and text.normalize(value) == text.normalize(person.get("pronouns")))
         else:
-            configured = [links.get(key)] + ([links.get("portfolio")] if key == "website" else [])
+            configured = [links.get(key)] + ([links.get("portfolio"), links.get("github"), links.get("linkedin")]
+                                           if key == "website" else [])     # a website row may hold his GitHub or LinkedIn link
             ok = any(c and text.urls_match(c, value) for c in configured)
         if not ok:
             out.fail(f"'{label}' is '{value}', which does not match config.yaml person.{key}")
