@@ -1,4 +1,4 @@
-"""One folder per application: workspace/applications/<ID>_<Company>_<Role>/."""
+"""One folder per application: workspace/applications/<bucket>/<Country>/<ID>_<Company>_<Role>/ (jobkit.layout)."""
 
 import hashlib
 import json
@@ -87,6 +87,11 @@ def folder_for(ws, row: dict) -> JobFolder:
     if not row.get("folder"):
         raise CheckFailed(f"{row.get('id')}: no folder recorded")
     path = (ws.path / row["folder"]).resolve()
+    if not path.exists() and ws.applications.is_dir():
+        # moved by hand inside applications/: find it by its name, which never changes
+        found = [p for p in ws.applications.rglob(Path(row["folder"]).name) if p.is_dir()]
+        if len(found) == 1:
+            path = found[0].resolve()
     if ws.path not in path.parents:
         raise CheckFailed(f"{row.get('id')}: folder is outside the workspace")
     return JobFolder(path)
@@ -102,10 +107,11 @@ def add_job(ws, editor, job, **fields) -> dict:
                   apply_url=job.apply_url or job.url, source_id=job.source_id, closes=closes)
     values.update(fields)
     row = editor.add(**values)
-    name = f"{row['id']}_{slug(job.company, 30)}_{slug(job.title)}"
-    folder = JobFolder(ws.applications / name)
+    from .layout import layout_of, target
+    row["folder"] = f"{row['id']}_{slug(job.company, 30)}_{slug(job.title)}"   # the name; target() places it
+    row["folder"] = target(ws, row, layout_of(ws))
+    folder = JobFolder(ws.path / row["folder"])
     folder.path.mkdir(parents=True, exist_ok=True)
-    row["folder"] = str(folder.path.relative_to(ws.path))
     meta = {"id": row["id"], "company": job.company, "role": job.title, "location": job.location,
             "country": job.country, "apply_url": job.apply_url or job.url, "source_url": job.url,
             "source": job.source, "posted": job.posted, "employment_type": job.employment_type,

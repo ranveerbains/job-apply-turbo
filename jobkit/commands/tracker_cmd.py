@@ -27,6 +27,21 @@ def run(args, ws) -> int:
             counts[row["status"]] = counts.get(row["status"], 0) + 1
         emit(args, counts, "\n".join(f"{k:<12} {v}" for k, v in sorted(counts.items())) or "tracker is empty")
         return 0
+    if args.action == "arrange":
+        from .. import layout
+        if args.dry_run:
+            moves = layout.plan(ws, tracker.rows())
+            emit(args, [{"id": r["id"], "from": old, "to": new} for r, old, new in moves],
+                 "\n".join(f"{r['id']}  {old} -> {new}" for r, old, new in moves) or "every folder is in place")
+            return 0
+        with tracker.edit() as editor:
+            moves = layout.plan(ws, editor.rows)
+            editor.dirty = bool(moves)      # saving the tracker moves the folders
+        stuck = [r["id"] for r, old, new in moves if r["folder"] == old]
+        emit(args, {"moved": len(moves) - len(stuck), "not_moved": stuck},
+             f"moved {len(moves) - len(stuck)} folder(s) into applications/<status>/<country>/"
+             + (f"; not moved (a folder of that name is already there): {', '.join(stuck)}" if stuck else ""))
+        return 0
     if not args.id:
         print("a job id is required")
         return EXIT_USAGE
@@ -46,6 +61,13 @@ def run(args, ws) -> int:
                     value = parse(value, country=str(editor.get(args.id).get("country") or "")) or ""
                     if not value:
                         raise CheckFailed(f"closes: cannot read '{pair.partition('=')[2]}' as a date (YYYY-MM-DD)")
+                elif key == "user_approved":
+                    from ..tracker import USER_APPROVABLE
+                    items = [v.strip().lower() for v in value.split(",") if v.strip()]
+                    bad = [v for v in items if v not in USER_APPROVABLE]
+                    if bad:
+                        raise CheckFailed(f"user_approved takes {', '.join(USER_APPROVABLE)}, not {', '.join(bad)}")
+                    value = ",".join(dict.fromkeys(items))
                 elif key == "distinct_from":
                     value = ",".join(dict.fromkeys(v.strip().upper() for v in value.split(",") if v.strip()))
                 changes[key] = value
@@ -65,8 +87,8 @@ def run(args, ws) -> int:
 
 
 def register(subparsers, common):
-    parser = subparsers.add_parser("tracker", parents=[common], help="list, show or edit jobs")
-    parser.add_argument("action", choices=["list", "counts", "show", "set", "status"])
+    parser = subparsers.add_parser("tracker", parents=[common], help="list, show or edit jobs; arrange job folders by status and country")
+    parser.add_argument("action", choices=["list", "counts", "show", "set", "status", "arrange"])
     parser.add_argument("id", nargs="?")
     parser.add_argument("values", nargs="*", help="field=value pairs for set, or the new status")
     parser.add_argument("--status", help="filter for list (comma separated)")
@@ -74,4 +96,5 @@ def register(subparsers, common):
     parser.add_argument("--code", choices=REASON_CODES)
     parser.add_argument("--reason")
     parser.add_argument("--force", action="store_true", help="allow an unusual status change")
+    parser.add_argument("--dry-run", action="store_true", help="with arrange: list the moves, change nothing")
     parser.set_defaults(func=run)

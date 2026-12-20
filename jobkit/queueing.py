@@ -134,6 +134,22 @@ def rank(ctx: Context, rows, *, desk: str | None = None, statuses=QUEUE_STATUSES
 
 # -- screening -----------------------------------------------------------------
 
+def only_track(ctx: "Context", entries: list, track: str | None) -> list:
+    """Entries on one track (by title match or the scorer's track), for a pass over one kind of job."""
+    if not track:
+        return entries
+    ids = [t.get("id") for t in ctx.filters.tracks]
+    if track not in ids:
+        from .errors import ConfigError
+        raise ConfigError(f"unknown track '{track}': one of {', '.join(map(str, ids))}")
+    return [e for e in entries if e["track_index"] == ids.index(track)]
+
+
+def approved(row: dict) -> set:
+    """Screen checks the user waived for this one job (tracker column user_approved)."""
+    return {v.strip().lower() for v in str(row.get("user_approved") or "").split(",") if v.strip()}
+
+
 def title_check(ctx: Context, row: dict, score: dict, add) -> None:
     """A job whose title matches none of the track titles came from a link, an alert or a search,
     not the title filter. Ask, unless a scorer already placed it on one of the user's tracks."""
@@ -147,6 +163,9 @@ def title_check(ctx: Context, row: dict, score: dict, add) -> None:
     ids = [t.get("id") for t in ctx.filters.tracks]
     if score.get("track") and score["track"] in ids and score.get("verdict") in ("apply", "caveats"):
         add("title", "note", f"title matches none of your track titles; the scorer placed it on track {score['track']}")
+        return
+    if "title" in approved(row):
+        add("title", "note", "title matches none of your track titles; the user approved this job anyway")
         return
     hint = ctx.filters.near_miss(role)
     add("title", "ask", "title matches none of your track titles" + (f" ({hint})" if hint else "")
@@ -231,7 +250,11 @@ def screen(ctx: Context, row: dict, rows, run=None, desk: str | None = None) -> 
     if score.get("verdict") == "skip":
         add("score", "block", score.get("notes") or "agent verdict skip", score.get("reason_code") or "score")
     elif entry["score"] is not None and entry["score"] < int(ctx.cfg.get("targets.min_score") or 0):
-        add("score", "block", f"score {entry['score']} under min_score", "score")
+        if "score" in approved(row):
+            add("score", "note", f"score {entry['score']} under min_score; the user approved this job anyway")
+        else:
+            add("score", "block", f"score {entry['score']} under min_score. If the user wants it anyway: "
+                f"./jk tracker set {row.get('id')} user_approved=score", "score")
     elif score.get("dealbreakers"):
         add("score", "ask", "dealbreakers: " + "; ".join(map(str, score["dealbreakers"])), "dealbreaker")
 

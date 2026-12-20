@@ -14,7 +14,7 @@ Prompt:
 
 ```
 Job ID: J0042
-Folder: workspace/applications/J0042_Acme_Analyst
+Folder: workspace/applications/pending/UK/J0042_Acme_Analyst
 Task: live check. Score it too if score.json is missing.
 ```
 
@@ -30,7 +30,7 @@ Prompt:
 
 ```
 Job ID: J0042
-Folder: workspace/applications/J0042_Acme_Analyst
+Folder: workspace/applications/pending/UK/J0042_Acme_Analyst
 Task: full documents. Follow the tailor skill.
 Free-text questions: see form_questions.json (or: none known yet).
 ```
@@ -61,7 +61,7 @@ Always a new agent, never the doc-writer, never a reviewer from an earlier round
 
 ```
 Job ID: J0042
-Folder: workspace/applications/J0042_Acme_Analyst
+Folder: workspace/applications/pending/UK/J0042_Acme_Analyst
 Task: review documents and answers. Round 1 of 2.
 ```
 
@@ -76,7 +76,7 @@ Report: `J0042 | DOCS PASS|FIX (a b c d e) | ANSWERS STRONG|WEAK|none | claims c
 
 ```
 Job ID: J0042
-Folder: workspace/applications/J0042_Acme_Analyst
+Folder: workspace/applications/pending/UK/J0042_Acme_Analyst
 Apply URL: <from jd.md front matter>
 Desk: desk|away
 Playbook: docs/playbooks/<name>.md (from workspace/portals.yaml or packs/portals.yaml; generic if none)
@@ -99,7 +99,7 @@ A new agent every round.
 
 ```
 Job ID: J0042
-Folder: workspace/applications/J0042_Acme_Analyst
+Folder: workspace/applications/pending/UK/J0042_Acme_Analyst
 Tab: <id from the form-filler>
 Task: vet the filled form. Round 1 of 2.
 ```
@@ -143,3 +143,15 @@ resets, start no new work, then:
    in, form values still there. A portal session that ran out means a new
    sign-in (desk) and a fresh fill, or a flag (away).
 5. Carry on from the step each job reached (`./jk run status`).
+
+## Form agents' report lines
+
+- `PRECHECK-DISAGREE: <label> | <why>` (form-filler): precheck rejects an
+  answer the filler believes is right. Check the label on the page. If the
+  answer is right and the checker is wrong, tell the user and treat it as a
+  bug in `./jk precheck` (fix the checker, never the dump). If the answer is
+  wrong, send the fix to the form-filler.
+- `UNREADABLE: <fields>` (form-vetter): fields it could not read back. Read
+  only those yourself on the tab (`find` or a narrow `get_page_text`). If all
+  match the dump, start a fresh vetter; if any still cannot be read, the form
+  is not vetted (desk: ask; away: flag).

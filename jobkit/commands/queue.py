@@ -3,7 +3,7 @@
 from .. import closing
 from ..cli import emit
 from ..config import load_config
-from ..queueing import GROUP_LABELS, Context, rank
+from ..queueing import GROUP_LABELS, Context, rank, only_track
 from ..tracker import Tracker
 
 
@@ -29,6 +29,8 @@ def run(args, ws) -> int:
     rows = Tracker(ws).rows()
     ctx = Context(ws, cfg, rows)
     shown, hidden = rank(ctx, rows, desk=args.desk)
+    if args.track:
+        shown, hidden = only_track(ctx, shown, args.track), []
     if args.closing:
         shown, hidden = [e for e in shown if closing.soon(e["closes"])], []
     if args.top:
@@ -58,5 +60,6 @@ def register(subparsers, common):
     parser = subparsers.add_parser("queue", parents=[common], help="ranked backlog")
     parser.add_argument("--desk", choices=["away", "desk"], help="away hides portals that need you at the desk")
     parser.add_argument("--top", type=int)
+    parser.add_argument("--track", help="only jobs on this track id")
     parser.add_argument("--closing", action="store_true", help=f"only jobs closing within {closing.SOON_DAYS} days")
     parser.set_defaults(func=run)

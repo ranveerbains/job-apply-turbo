@@ -389,6 +389,7 @@ def test_inbox_receipt_clears_unconfirmed_submit(acct, capsys):
     capsys.readouterr()
     row = Tracker(acct).get(job_id)
     assert row["status"] == "applied" and row["applied"] == "2026-01-05"
+    folder = folder_for(acct, row)                          # moved to applications/done/ when it became applied
     assert "Submitted (confirmed by email)" in folder.submission.read_text()
     state = json.loads((acct.state / "inbox.json").read_text())
     assert state["jobs"][job_id]["receipt"] == "2026-01-06"

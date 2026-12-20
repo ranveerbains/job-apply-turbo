@@ -134,3 +134,18 @@ exact label, type, required flag and value. Free text is copied in full. List
 every upload and every checkbox. Notes say anything unusual: a field you could
 not set, a closest-option choice, a converted salary, a step you could not
 reach.
+
+## Boxes the user decides
+
+At the desk, show the exact label of each `ASK-BOX` and ask. Arbitration,
+waiver, NDA, background-check and marketing boxes: if the user says yes for
+this job, the main session ticks the box on the page itself and sets
+`approved_by_user: true` for it in `form_dump.json`. Signature and fee items
+the user completes in the tab themselves. Away: flag with code `legal`.
+Resolve every ask before the vetter runs, so its review covers the final form.
+
+A declaration that AI was not used must be true. Leave it, keep the tab open
+and let the user tick it. Only if the user has typed every text it covers
+themselves (paste it unchanged) and confirms that for this job, tick it and
+set `approved_by_user: true`. Never tick it over text you drafted. Away: flag
+with code `legal`.

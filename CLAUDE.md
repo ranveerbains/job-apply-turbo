@@ -13,7 +13,9 @@ inside limits the user sets. Any profession, any country.
 
 Everything personal lives in `workspace/` (gitignored): `config.yaml`,
 `facts.md`, `resume.yaml`, `stories.md`, `answers.yaml`, `rules.md`,
-`portals.yaml`, `tracker.xlsx` and one folder per job under `applications/`.
+`portals.yaml`, `tracker.xlsx` and one folder per job under
+`applications/<pending|done|closed|skipped>/<Country>/`. A folder moves when
+its job's status changes: take the path from `./jk tracker show ID`, not memory.
 Only `./jk` writes `tracker.xlsx` and `state/`.
 
 ## At the start of every session

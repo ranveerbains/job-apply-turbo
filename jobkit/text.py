@@ -6,11 +6,13 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 LEGAL_SUFFIXES = {"inc", "incorporated", "ltd", "limited", "llc", "llp", "plc", "pty", "pte",
                   "gmbh", "ag", "bv", "nv", "sa", "sas", "srl", "oy", "ab", "corp",
-                  "corporation", "co", "company"}
+                  "corporation", "co", "company", "private"}     # "private limited": Singapore and India
 # Extra words that may follow a company name without making it a different employer.
 NAME_DESCRIPTORS = {"group", "holdings", "global", "international", "technologies", "technology",
                     "labs", "payments", "services", "singapore", "uk", "us", "usa", "europe",
-                    "asia", "apac", "emea", "australia", "canada", "india", "ireland"}
+                    "asia", "apac", "emea", "australia", "canada", "india", "ireland", "pacific", "sg", "hk",
+                    "hong", "kong", "japan", "korea", "china", "middle", "east", "uae", "dubai", "london",
+                    "ip", "operations"}     # e.g. "SHOPEE IP SINGAPORE PRIVATE LIMITED" on MyCareersFuture
 TRACKING_PARAMS = {"ref", "refid", "referrer", "source", "src", "gh_src", "lever-source",
                    "lever-origin", "trk", "trackingid", "tracking_id", "fbclid", "gclid",
                    "mc_cid", "mc_eid", "_hsenc", "_hsmi"}

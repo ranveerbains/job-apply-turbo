@@ -102,6 +102,9 @@ def _fill_stated(job) -> None:
         job.employment_type = employment_type_from_text(job.description)
 
 
+SKIP_LINES = 10
+
+
 def _from_sweep(args, ws, cfg):
     from ..pipeline import grow_watchlist, load_candidates, save_candidates
 
@@ -172,9 +175,18 @@ def run(args, ws) -> int:
         args.url = args.url_flag
     if args.from_sweep is not None:
         run_id, added, skipped = _from_sweep(args, ws, cfg)
-        lines = [f"sweep {run_id}: added {len(added)}, skipped {len(skipped)}"]
+        summary = f"sweep {run_id}: added {len(added)}, skipped {len(skipped)}"
+        reasons = {}
+        for item in skipped:
+            reasons[item["reason"]] = reasons.get(item["reason"], 0) + 1
+        lines = [summary]
         lines += [f"  + {a['id']} {a['company']} | {a['role']} ({a['ref']}, portal {a['portal']})" for a in added]
-        lines += [f"  - {s['ref']}: {s['reason']} {s.get('detail', '')}".rstrip() for s in skipped]
+        lines += [f"  - {s['ref']}: {s['reason']} {s.get('detail', '')}".rstrip() for s in skipped[:SKIP_LINES]]
+        if len(skipped) > SKIP_LINES:
+            lines.append(f"  ... {len(skipped) - SKIP_LINES} more skipped (--json lists them all)")
+        if skipped:
+            lines.append("skipped by reason: " + ", ".join(f"{k} {v}" for k, v in sorted(reasons.items())))
+        lines.append(summary)       # again last, so a cut-off or tailed output still shows the totals
         emit(args, {"run": run_id, "added": added, "skipped": skipped}, "\n".join(lines))
         return 0
 

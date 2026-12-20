@@ -5,6 +5,12 @@ yes/no questions, and free-text questions such as "Why us?" or "Tell us about a
 time when...". Drafts go in `answers_draft.md`; approved answers are saved to
 `workspace/answers.yaml` for reuse.
 
+## Answer only what the form asks
+- Draft and fill answers only for fields the live form has. A detail the job
+  ad asks applicants to "include" (reason for leaving, current salary, notice
+  period, an extra essay) is not answered or drafted unless a form field asks
+  for it. A draft for a guessed question never holds up a job.
+
 ## Short factual fields
 - Give only the value. A notice period is "None" or "4 weeks", with no reason
   attached. A start date is a date.
@@ -38,6 +44,11 @@ time when...". Drafts go in `answers_draft.md`; approved answers are saved to
 - Be specific to this employer and role. Apply the swap test: if the employer's
   name could be swapped for another without other edits, rewrite.
 - First person, plain, confident. No hedging, no apologies for gaps.
+- A short "Why do you want to join us?" or "Why this role?" box is not a cover
+  letter. Two to four direct sentences: why this employer and why this kind
+  of work, fitted to what people in the role actually do day to day (read the
+  duties in the ad). No life story, no recap of the resume, no paragraphs
+  about a different kind of role the person would rather have.
 
 ## "Why us" and motivation questions
 - Build on the person's own values, interests and way of working, tied to one

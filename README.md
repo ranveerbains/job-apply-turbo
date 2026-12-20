@@ -165,6 +165,11 @@ checks filled forms and decides whether a job may be submitted. Skills call
 - Limits how many roles you apply to at one employer, or across brands that
   share a limit.
 - Jobs closing soon move up the queue.
+- Run a pass over one kind of job only (`./jk run next --track trading`), and
+  give one track a longer search window (`lookback_days`) for roles that stay
+  open for months.
+- Approve a single job past the score minimum or title check without changing
+  your settings (`./jk tracker set ID user_approved=score`).
 - Flags an ad reposted under another employer's name for you to decide.
 - Jobs behind an account wall are checked for a copy that needs no account.
 - Closes postings that have gone.
@@ -218,7 +223,11 @@ checks filled forms and decides whether a job may be submitted. Skills call
 
 - A spreadsheet tracker, and a one-page offline dashboard with counts, a to-do
   list by due date, applications over time and job emails.
-- Records replies, assessments, interviews, offers and rejections.
+- Records replies, assessments, interviews, offers and rejections, including
+  for applications imported from an old spreadsheet.
+- Job folders are filed by status and country, like a hand-kept folder tree:
+  `applications/pending/Singapore/`, `applications/done/UK/`, `closed/`,
+  `skipped/`. They move as each job moves on.
 - Optional read-only inbox scan that also flags likely scams, spots applications
   that may have failed silently and reminds you to follow up. It never sends.
 - Interview preparation from your stories, and pay research with sources.
@@ -497,6 +506,15 @@ stops that job, not the run.
    job `submitting`. Submit is clicked once. A job in `submitting` is never
    retried automatically; if the result is unclear, it is flagged for you to
    check.
+
+Why several reviews? Each one catches a different kind of mistake, and the
+agent that made a thing never checks it. The document review reads what was
+written (is every claim true, does it answer the question). The form vet reads
+what actually landed on the page (a dropdown that picked the wrong option, a
+file that did not upload, an answer pasted into the wrong box). The gate is a
+script, so it cannot be talked out of a rule. A second round happens only when
+the first finds something to fix, and a job that fails twice is flagged for you
+rather than retried forever.
 
 ## What it will never do
 

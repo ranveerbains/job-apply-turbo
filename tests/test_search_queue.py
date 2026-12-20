@@ -233,6 +233,22 @@ def test_import_history_csv_and_xlsx(acct, tmp_path, capsys):
     assert main(["screen", new_id]) == 1
 
 
+def test_imported_application_records_outcomes_without_a_folder(acct, tmp_path, capsys):
+    csv_file = tmp_path / "history.csv"
+    csv_file.write_text("Employer,Job Title,Date Applied\nNorthwind,Finance Analyst,2026-03-14\n")
+    assert main(["import-history", str(csv_file)]) == 0
+    job_id = Tracker(acct).rows()[0]["id"]
+    assert not Tracker(acct).get(job_id).get("folder")
+    assert main(["record", job_id, "outcome", "--status", "interviewing", "--stage", "second round",
+                 "--next-action", "reply with times", "--due", "2026-03-20", "--note", "recruiter asked"]) == 0
+    row = Tracker(acct).get(job_id)
+    assert (row["status"], row["stage"], row["action_due"]) == ("interviewing", "second round", "2026-03-20")
+    assert main(["record", job_id, "outcome", "--status", "rejected"]) == 0
+    assert Tracker(acct).get(job_id)["status"] == "rejected"
+    # events that write submission.md still need a folder
+    assert main(["record", job_id, "submit-start"]) != 0
+
+
 def test_sources_report_yield(acct, capsys):
     (acct.state / "sources.json").write_text(json.dumps({
         "greenhouse:acme": {"last_success": DAY(1), "total_found": 30, "consecutive_failures": 0}}))

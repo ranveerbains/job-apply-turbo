@@ -73,7 +73,9 @@ PASS needs every document score at 4 or more and a clean claims audit.
 ./jk review ID --kind answers --verdict pass|fail --notes "<per answer: verdict, scores, the one change>"
 ```
 
-Skip the `answers` review when there is no `answers_draft.md`. Notes must be
+Skip the `answers` review when there is no `answers_draft.md`. When
+`form_questions.json` exists, an answer to a question it does not hold is
+not reviewed: the fix is to delete that answer, never to fail the job on it. Notes must be
 specific enough for the writer to act on without asking: quote the text to
 change. In round 2, list anything still failing; the caller flags the job.
 

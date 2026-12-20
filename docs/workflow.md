@@ -57,7 +57,8 @@ in [contracts.md](contracts.md).
    a posting that wants someone who already runs their own team or caseload
    is senior even if it says 2 years.
 6. **Add.** Jobs at or above `targets.min_score` become tracker rows with a
-   folder each under `workspace/applications/`.
+   folder each under `workspace/applications/pending/<Country>/`. Folders move to
+   `done/`, `closed/` or `skipped/` as the job moves on.
 7. **Discovery** (standard and deep). A researcher searches the web for your
    titles and places on applicant tracking systems (Greenhouse, Lever, Ashby,
    Workable, SmartRecruiters, Recruitee, Teamtailor, Pinpoint, Workday) and on

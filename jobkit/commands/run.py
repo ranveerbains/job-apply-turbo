@@ -20,7 +20,7 @@ from ..config import MAX_PARALLEL, load_config
 from ..errors import CheckFailed, ConfigError, EXIT_FAIL
 from ..jobfolder import folder_for
 from ..portals import load_rules, lookup
-from ..queueing import Context, rank, screen
+from ..queueing import Context, rank, screen, only_track
 from ..safety import unresolved_submit
 from ..tracker import Tracker
 from .inbox import UNCONFIRMED
@@ -129,6 +129,7 @@ def _next(args, ws, cfg):
             # A practice run works only on practice jobs, and a real run never on them.
             pool = [r for r in rows if runstate.is_practice_row(r) == bool(run.get("practice"))]
             shown, hidden = rank(ctx, pool, desk=run.get("desk"), statuses=statuses)
+            shown = only_track(ctx, shown, args.track)      # --track: claim only this kind of job
             # A waiting job frees its login portal but still holds its company.
             busy = {k for i, c in claims.items() for k in c.get("lane_keys") or []
                     if i in active or (i in waiting and k.startswith("company:"))}
@@ -392,6 +393,7 @@ def register(subparsers, common):
     parser.add_argument("--practice", action="store_true",
                         help="with start: a practice run that claims only jobs from ./jk practice seed")
     parser.add_argument("--n", type=int, default=1, help="jobs to claim with next")
+    parser.add_argument("--track", help="with next: claim only jobs on this track id (e.g. a trader-only pass)")
     parser.add_argument("--until", help="with pause: the reset time the limit message gave, HH:MM or YYYY-MM-DDTHH:MM")
     parser.add_argument("--reason", help="with pause: what stopped the run (default: usage limit)")
     parser.set_defaults(func=run)

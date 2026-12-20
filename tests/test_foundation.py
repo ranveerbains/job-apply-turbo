@@ -24,6 +24,10 @@ def test_companies_are_not_matched_on_first_word():
     assert not text.same_company("Bank of America", "Bank of New York")
     assert text.same_company("Acme Pty Ltd", "ACME")
     assert text.same_company("Stripe", "Stripe Payments Europe Ltd")
+    # registered names as MyCareersFuture shows them must still meet company caps and employer groups
+    assert text.same_company("SHOPEE IP SINGAPORE PRIVATE LIMITED", "Shopee")
+    assert text.same_company("GOOGLE ASIA PACIFIC PTE. LTD.", "Google")
+    assert not text.same_company("Shopee", "Shopify")
 
 
 def test_titles():

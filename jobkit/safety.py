@@ -693,7 +693,9 @@ def precheck(ctx: JobContext, dump: dict | None = None) -> Findings:
         out.fail("company_shown is empty: read the company name off the form")
     elif not (text.same_company(shown_company, ctx.company)
               or text.company_key(ctx.company) in text.normalize(shown_company)):
-        out.fail(f"the form shows company '{shown_company}', but this job is at '{ctx.company}'")
+        out.fail(f"the form shows company '{shown_company}', but this job is at '{ctx.company}'. If the tracker"
+                 f" holds a job-board or legal-entity name, run ./jk tracker set {ctx.row.get('id')}"
+                 " company=<employer>; never edit form_dump.json labels or values to pass")
     shown_role = _norm(dump.get("role_shown"))
     if not shown_role:
         out.fail("role_shown is empty: read the job title off the form")

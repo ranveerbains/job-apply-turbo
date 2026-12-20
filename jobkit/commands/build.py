@@ -271,7 +271,9 @@ def build_job(args, ws) -> int:
         letter["company"] = letter.get("company") or ctx.company
         letter["role"] = letter.get("role") or ctx.role
         if not same_company(letter["company"], ctx.company):
-            fails.append(f"the letter is addressed to '{letter['company']}', but this job is at '{ctx.company}'")
+            fails.append(f"the letter is addressed to '{letter['company']}', but this job is at '{ctx.company}'."
+                         f" If the tracker holds a job-board or legal-entity name rather than the employer's, run"
+                         f" ./jk tracker set {ctx.row['id']} company=<employer>; otherwise fix the letter")
         date_text = resume.letter_date(config.get("documents.spelling") or "en-GB")
         path = folder.path / names["letter_pdf"]
         letter_docx = folder.path / names["letter_docx"]

@@ -9,7 +9,7 @@ import pytest
 
 from jobkit import paths
 from jobkit.cli import main
-from jobkit.config import load_config
+from jobkit.config import dump_yaml, load_config, load_yaml
 from jobkit.errors import SourceError
 from jobkit.filters import Filters
 from jobkit.dedupe import TrackerIndex
@@ -332,6 +332,22 @@ def test_sweep_uses_last_success_window(persona, packs, install):
     assert main(["sweep"]) == 0
     since = {slug: s for _, slug, s in mod.calls["board"]}
     assert since == {"acmecloud": DAY(5), "betapay": DAY(180)}
+
+
+def test_track_lookback_days_widens_the_window_for_that_track_only(persona, packs, install, capsys):
+    ws = persona("developer")
+    config = load_yaml(ws.config)
+    config["tracks"][1]["lookback_days"] = 60          # platform roles stay open longer
+    dump_yaml(ws.config, config)
+    mod = install(fake_sources({"greenhouse:acmecloud": [
+        job("Acme Cloud", "Platform Engineer", 1, posted=DAY(40)),
+        job("Acme Cloud", "Backend Developer", 2, posted=DAY(40)),
+        job("Acme Cloud", "Backend Engineer", 3, posted=DAY(2))]}))
+    (ws.state / "sources.json").write_text(json.dumps({"greenhouse:acmecloud": {"last_success": DAY(4) + "T09:00:00"}}))
+    assert main(["sweep", "--only", "greenhouse:acmecloud", "--json"]) == 0
+    assert [s for _, _, s in mod.calls["board"]] == [DAY(60)]
+    titles = {c["job"]["title"] for c in read_json(capsys)["candidates"]}
+    assert titles == {"Platform Engineer", "Backend Engineer"}       # the old backend job keeps the normal window
 
 
 # -- score and add ----------------------------------------------------------------

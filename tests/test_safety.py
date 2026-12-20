@@ -372,6 +372,8 @@ def test_record_appends_and_never_overwrites(ready, capsys):
     assert main(["record", job_id, "submitted", "--confirmation", "ABC-1"]) == 1  # not submit-started yet
     assert main(["record", job_id, "submit-start"]) == 0
     assert main(["record", job_id, "submitted", "--confirmation", "ABC-123"]) == 0
+    folder = folder_for(ws, Tracker(ws).get(job_id))       # an applied job's folder moves to applications/done/
+    assert "/done/" in folder.path.as_posix()
     text = folder.submission.read_text(encoding="utf-8")
     assert text.startswith("# Submission record\n\nEarlier note kept.\n")
     assert "Confirmation: ABC-123" in text and "SamRivera_Resume.pdf" in text

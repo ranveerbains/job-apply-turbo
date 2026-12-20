@@ -6,7 +6,7 @@ description: Tailor application documents for one job - a fit verdict with a req
 # Tailor
 
 Everything here works on one job folder,
-`workspace/applications/<ID>_<Company>_<Role>/`. If the job is not in the
+`workspace/applications/<pending|done|closed|skipped>/<Country>/<ID>_<Company>_<Role>/` (`./jk tracker show ID` gives the path). If the job is not in the
 tracker yet, add it first with `./jk add <URL>` (or `--jd-file`).
 
 ## Read first
@@ -57,7 +57,11 @@ not claim it: list it under "Ask the user" in `changes.md` as a question
    wording, each answered with a specific example from `stories.md`: the
    situation in a sentence, what the user did, and the result.
 5. **Free-text answers** in `answers_draft.md`, for every free-text question in
-   `form_questions.json` or given by the caller, in the contract format:
+   `form_questions.json` or given by the caller, and no others. Never draft
+   for a question you expect the form to ask, or for a detail the job ad
+   asks applicants to include; the form-filler raises `NEEDS-TEXT` if the form
+   really asks. With no known questions, write no `answers_draft.md`. Use the
+   contract format:
 
    ```
    ## Q: <exact question text>

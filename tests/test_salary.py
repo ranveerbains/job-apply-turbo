@@ -322,3 +322,11 @@ def test_track_on_the_job_picks_the_row(ready, capsys):
     spec = json.loads(folder.spec.read_text(encoding="utf-8"))
     folder.spec.write_text(json.dumps(dict(spec, track="platform")), encoding="utf-8")
     assert salary_json(job_id, capsys)[1]["figure"] == 125000
+
+
+def test_perks_and_fees_are_not_read_as_pay():
+    assert salary.band_in_text("We pay a $500 home office stipend") == ""
+    assert salary.band_in_text("Phone allowance of $50 per month") == ""
+    assert salary.band_in_text("Pay: $25 per hour") == "$25 per hour"
+    assert salary.band_in_text("Base salary $90k-$110k plus $1,000 learning budget") == "$90k-$110k"
+    assert salary.band_in_text("Compensation: SGD 6,000 a month") == "SGD 6,000 a month"

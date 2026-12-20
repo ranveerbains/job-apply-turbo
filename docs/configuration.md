@@ -71,6 +71,18 @@ tracks:
 The titles are also the search keywords. One track is fine; more than three
 usually means the search is unfocused.
 
+`lookback_days` (optional, 1 to 365) gives one track a longer search window
+than the sweep's usual one, for roles that stay open for months (graduate
+trader programmes, for example). The sweep fetches back that far, and only
+jobs on that track are kept from the extra days:
+
+```yaml
+  - id: trading
+    name: Trading
+    titles: [Graduate Trader, Junior Trader]
+    lookback_days: 90
+```
+
 ### targets
 
 | Key | Default | Meaning |
@@ -148,6 +160,7 @@ Employers you add with `./jk probe "<name>" --add` go to
 | `cover_letter` | `when_accepted` | `always`, `when_accepted` (when the form has a place for one) or `when_required` |
 | `file_prefix` | `""` | Start of the file names. Blank uses your name |
 | `font_path` | `null` | A `.ttf` font, only if your name has characters the built-in fonts cannot show |
+| `folder_layout` | `by_status_country` | `by_status_country`: job folders sit in `applications/<pending\|done\|closed\|skipped>/<Country>/` and move as their status changes. `flat`: all in `applications/`. After changing it, run `./jk tracker arrange` |
 
 #### Your own Word design (`own_docx`)
 

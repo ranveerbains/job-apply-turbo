@@ -61,8 +61,12 @@ def _release(ws, job_id: str, *, submitted: bool, unconfirmed: bool = False, not
 def run(args, ws) -> int:
     tracker = Tracker(ws)
     row = tracker.get(args.id)
-    folder = folder_for(ws, row)
     event = args.event
+    # Only events that write submission.md need the job folder. Jobs added by import-history have none,
+    # and their outcomes, closes and skips must still be recordable.
+    folder = None
+    if event in ("submit-start", "submitted", "ready") or (event == "submitted-by-user" and row.get("folder")):
+        folder = folder_for(ws, row)
 
     if event == "submit-start":
         # Held from the gate until the row is 'submitting', so parallel lanes cannot both pass the
@@ -95,8 +99,9 @@ def run(args, ws) -> int:
                                                                   "flagged", "parked"):
             raise CheckFailed(f"{args.id} is '{row['status']}'")
         title = "Submitted" if event == "submitted" else "Submitted by the user"
-        append_submission(folder, title, [f"Confirmation: {confirmation or '(none given)'}", *_upload_lines(folder),
-                                          f"Note: {args.note}" if args.note else ""])
+        if folder is not None:
+            append_submission(folder, title, [f"Confirmation: {confirmation or '(none given)'}",
+                                              *_upload_lines(folder), f"Note: {args.note}" if args.note else ""])
         with tracker.edit() as editor:
             row = editor.set_status(args.id, "applied", force=(event == "submitted-by-user"))
         run_id = _release(ws, args.id, submitted=True)

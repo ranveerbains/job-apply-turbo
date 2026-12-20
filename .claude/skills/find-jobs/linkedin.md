@@ -46,6 +46,14 @@ A place with no known geoId: say so in the coverage gaps, and use the
   Easy Apply. Long page reads can be cut off; read in parts.
 - Skip cards already in the tracker (`./jk add` will tell you) and cards
   clearly out of scope by title.
+- Many cards at once: clicking card by card is slow and often misfires.
+  Instead write the kept cards as `Company | Role | Place` lines to
+  `workspace/discover/leads-linkedin-<date>.txt` and run
+  `./jk discover --leads-file <that file> --via linkedin`. It finds each
+  employer's own board and adds matching jobs through the sweep filters. Open
+  only the cards discover could not place (Easy Apply, or no board found).
+- When reading the page with a script, return plain text only. Output that
+  holds URLs with query strings can be blocked by the browser tool.
 - For each kept card, open the job and find its apply route:
   - **Easy Apply**: add with the LinkedIn job URL (`./jk add <url>`; if that
     returns 4, `get_page_text` and `--jd-file`). /apply submits it only in

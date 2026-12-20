@@ -25,7 +25,8 @@ This answer is the user's permission to submit during this run. `run.submit`
 in config still applies: `auto` submits when the gate allows, `ask` asks
 before each submit, `never` stops at `ready`.
 
-Then:
+Then (asked only how many could go while they are away? `./jk queue --desk
+away`, report the count, start nothing):
 
 ```
 ./jk run start --count N --parallel P --desk desk|away
@@ -37,6 +38,7 @@ Then:
 account (a guest-apply board of the same employer, or an ATS link in the
 ad), and moves the apply link only when the employer, title and place
 clearly match. Jobs it cannot move stay as they are and wait for the desk.
+
 
 If `run.browser` is `none`, say that documents will be prepared and nothing
 will be submitted. If the browser is needed, load the Chrome tools (see
@@ -53,7 +55,11 @@ A lane is one job moving through the steps below. Run up to P lanes at once.
 P counts agents running at the same time, never more. Start each agent in the
 background and handle its report when it arrives, then start the next step or
 the next job. Claim jobs with `./jk run next` (add `--n K` to claim K at
-once); it never gives two lanes the same company or login portal.
+once); it never gives two lanes the same company or login portal. For one
+kind of job only ("just trader roles"), add `--track <id>`; never park other
+jobs to steer the queue. The user approves one job past its score or title
+check: `./jk tracker set ID user_approved=score` (or `title`), never a config
+change.
 
 | # | Step | Who | Next |
 |---|---|---|---|
@@ -83,6 +89,7 @@ Agents cannot ask the user. They end their report with lines like:
 - `ASK-BOX: <kind> | <exact label>`: an arbitration, waiver, background-check, signature or fee box, or an NDA box that `forms.nda_boxes` does not cover.
 - `PORTAL: <host> | <status> | <note>`: a portal blocker or quirk.
 - `CAP: <employer> | <the portal's words>`: the portal states an application limit.
+- `PRECHECK-DISAGREE` (form-filler) and `UNREADABLE` (form-vetter): "Form agents' report lines" in `lanes.md`.
 - `FLAG <reason_code>` in the status line: the job cannot go on. Record it
   with `./jk record ID flagged --code <reason_code> --reason "<note>"`.
 
@@ -93,31 +100,22 @@ What to do:
   each answer before using it: facts to `facts.md` (dated, tagged), form
   answers to `answers.yaml` with a `patterns` list so the same question is
   never asked again, preferences to `rules.md`, filters to `config.yaml`.
-  Then send the answer to the waiting agent with SendMessage.
+  Then send the answer to the waiting agent with SendMessage. Batch sign-ins
+  as in "Signing in" in `browser.md`.
 - **Away**: `./jk record ID flagged --code missing_answer --reason "<exact question>"`,
   close the tab, release the claim and start the next job.
 - `NEEDS-TEXT`: the doc-writer drafts it into `answers_draft.md`, a new
   doc-reviewer vets the answers, then SendMessage the same form-filler (it
   still holds the tab) to paste it.
-- `ASK-BOX`: never ticked by an agent. At the desk, show the exact label and
-  ask. Arbitration, waiver, NDA, background-check and marketing boxes: if the user says
-  yes for this job, the main session ticks the box on the page itself and sets
-  `approved_by_user: true` for it in `form_dump.json`. Signature and fee items
-  the user completes in the tab themselves. Away: flag with code `legal`.
-  Resolve every ask before the vetter runs, so its review covers the final form.
-  A declaration that AI was not used must be true. Leave it, keep the tab open
-  and let the user tick it. Only if the user has typed every text it covers
-  themselves (paste it unchanged) and confirms that for this job, tick it and
-  set `approved_by_user: true`. Never tick it over text you drafted. Away: flag
-  with code `legal`.
+- `ASK-BOX`: never ticked by an agent. Desk: ask, as in "Boxes the user decides"
+  in `forms.md`. Away: flag with code `legal`. Resolve asks before the vetter runs.
 - `PORTAL`: add or update the entry in `workspace/portals.yaml` (`match`,
   `status`, `account`, `playbook`, `note`). One entry per host.
 - `CAP`: save it and tell the user: one employer in `targets.company_cap.overrides`
   (`{roles, days}`); a shared or "one at a time" limit in `targets.employer_groups`.
-- Salary: the form-filler enters what `./jk salary ID` gives (`forms.md`).
-  Exit 4 (no market, no row that fits, an unrecorded company type, a band
-  under the floor) is a `NEEDS-ANSWER`. Name any company type an agent
-  recorded in the report.
+- Salary: what `./jk salary ID` gives (`forms.md`). Exit 4 (no market or row,
+  an unrecorded company type, a band under the floor) is a `NEEDS-ANSWER`.
+  Name any company type an agent recorded in the report.
 
 ## 4. Submitting
 
@@ -137,6 +135,8 @@ not happen), run `./jk record ID ready --not-clicked` (the row is `submitting`
 after `submit-start`), leave the tab open and tell the user. If you are not
 sure whether the click happened, `./jk record ID flagged --reason "submit
 unconfirmed"` instead. Never work around a declined click.
+
+The user submitted it themselves: `./jk record ID submitted-by-user` (there is no `applied` event).
 
 Gate results:
 

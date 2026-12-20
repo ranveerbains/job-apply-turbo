@@ -27,7 +27,8 @@ DEFAULTS = {
                 "discovery": True, "alert_emails": False, "manual": [], "portfolio_pages": []},
     "documents": {"resume": "tailored", "fixed_resume": None, "own_docx": None, "paper": "A4", "spelling": "en-GB",
                   "max_pages": {"resume": 2, "letter": 1, "statement": 3},
-                  "cover_letter": "when_accepted", "file_prefix": "", "font_path": None},
+                  "cover_letter": "when_accepted", "file_prefix": "", "font_path": None,
+                  "folder_layout": "by_status_country"},
     "forms": {"demographics": "decline", "demographic_answers": {}, "marketing_consent": False,
               "legal_boxes": "ask", "nda_boxes": "ask", "source_answer": "Company website", "optional_sections": "fill",
               "no_ai_requests": "continue"},
@@ -43,6 +44,7 @@ CHOICES = {
     "documents.resume": ("tailored", "own_docx", "fixed"),
     "documents.paper": ("A4", "Letter"),
     "documents.cover_letter": ("always", "when_accepted", "when_required"),
+    "documents.folder_layout": ("by_status_country", "flat"),
     "forms.demographics": ("decline", "provide"),
     "forms.legal_boxes": ("ask", "tick_required_standard"),
     "forms.nda_boxes": ("ask", "agree"),
@@ -147,6 +149,10 @@ def validate(data: dict) -> list:
     ids = [t.get("id") for t in data.get("tracks") or []]
     if len(ids) != len(set(ids)) or any(not i for i in ids):
         errors.append("every track needs a unique id")
+    for track in data.get("tracks") or []:
+        look = track.get("lookback_days")
+        if look is not None and (isinstance(look, bool) or not isinstance(look, int) or not 1 <= look <= 365):
+            errors.append(f"tracks {track.get('id')}: lookback_days must be a whole number of days from 1 to 365")
     for loc in cfg.get("targets.locations") or []:
         if not loc.get("country"):
             errors.append("every entry in targets.locations needs a country code")

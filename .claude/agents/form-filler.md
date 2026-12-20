@@ -82,7 +82,12 @@ the browser is not connected, stop with `BLOCKED browser not connected`.
     pre-filled and empty optional ones, every checkbox with its `kind`, every
     upload, and notes.
 11. Run `./jk precheck ID`. Fix what it reports on the page and in the dump,
-    and run it again (at most 2 rounds).
+    and run it again (at most 2 rounds). Every label in the dump is the
+    page's own text, copied exactly. Never rename, reword or drop a label or
+    a field to make precheck pass. If precheck flags an answer you believe is
+    right (say, a "University Email" label wanting your school email), leave
+    the dump as the page shows it and report `PRECHECK-DISAGREE: <label> |
+    <why>`; the caller decides whether the checker needs fixing.
 
 ## Follow-ups
 

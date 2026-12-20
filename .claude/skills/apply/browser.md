@@ -50,24 +50,40 @@ files or ticked boxes. Read them with `javascript_tool`, using exactly this
 script (it only reads):
 
 ```js
-(()=>[...document.querySelectorAll('input,select,textarea')].map(e=>{
+(()=>{const cut=v=>{v=String(v);return v.length>300?v.slice(0,300)+' ...(+'+(v.length-300)+' chars)':v};
+const out=[...document.querySelectorAll('input,select,textarea')].map(e=>{
   const k=e.name||e.id||e.type; let v;
   if(e.type==='password') v='(not read)';
+  else if(e.type==='hidden') return v=e.value.length>80?null:k+' (hidden): '+e.value;
   else if(e.type==='checkbox'||e.type==='radio') v=(e.type==='radio'?e.value+' ':'')+(e.checked?'TICKED':'unticked');
   else if(e.type==='file') v=[...e.files].map(f=>f.name).join(', ')||'no file';
   else if(e.tagName==='SELECT') v=[...e.selectedOptions].map(o=>o.text).join(', ');
   else v=e.value;
-  return k+': '+String(v).replace(/@/g,' [at] ').replace(/[=&?]/g,' ');
-}).join('\n'))()
+  return k+': '+cut(v);
+}).filter(Boolean);
+document.querySelectorAll('[role=radio],[role=checkbox],[role=switch],[role=option][aria-selected=true]').forEach(e=>
+  out.push('['+e.getAttribute('role')+'] '+cut((e.getAttribute('aria-label')||e.textContent||'').trim())+': '+
+    (e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true'?'TICKED':'unticked')));
+return out.join('\n').replace(/@/g,' [at] ').replace(/[=&?]/g,' ')})()
 ```
 
 `[at]` stands for `@`, and `=`, `&` and `?` show as spaces (the browser tool
-blocks output that looks like a query string). Earlier steps of a multi-step
-form may appear as hidden fields. Custom dropdowns and upload widgets that are
-not form fields show in `get_page_text`. A value you cannot see by either route
-is unverified, never assumed correct.
+blocks output that looks like a query string). Hidden fields longer than 80
+characters (saved page state) are left out, and any value over 300 characters
+is cut, so one huge field cannot push the answers out of the result. Lines in
+`[brackets]` are custom radio buttons, checkboxes and chosen options that are
+not form fields. Custom dropdowns and upload widgets show in `get_page_text`.
+If the result is still cut off, read the form one step or section at a time
+with `find` and `get_page_text` on that section. A value you cannot see by any
+of these routes is unverified, never assumed correct.
 
 ## Signing in
+
+At the desk, when several claimed jobs need the user to sign in, open each
+one's login page in its own tab together and ask in one message ("Iress, EY,
+MyCareersFuture: please sign in"). Start each form-filler as soon as the user
+says that portal is done. Sessions time out, so open a sign-in tab only when
+its lane is ready for the form.
 
 - The user signs in. Never type a password. "Sign in with Google" (or a
   similar provider) is fine only when it signs into an existing account with

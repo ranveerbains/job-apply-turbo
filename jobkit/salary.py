@@ -63,11 +63,29 @@ def band_in_text(description) -> str:
     """The first pay figure or band an ad states on a line about pay, or ''. Used to catch a band the
     ad gives that jd.md does not record, so the salary rule never runs without it."""
     for line in str(description or "").splitlines():
-        if PAY_WORDS.search(line):
-            match = AD_BAND.search(line)
-            if match:
-                return " ".join(match.group(0).split())
+        if not PAY_WORDS.search(line):
+            continue
+        perk_line = PERK_WORDS.search(line) and not SALARY_WORDS.search(line)
+        for match in AD_BAND.finditer(line):
+            figure = " ".join(match.group(0).split())
+            if perk_line or not _plausible_pay(figure):
+                continue          # a stipend, allowance or fee ("$500 stipend", "$50 per month"), not pay
+            return figure
     return ""
+
+
+PERK_WORDS = re.compile(r"\b(?:stipend|allowance|reimburse\w*|credits?|budget|vouchers?|wellness|gym|"
+                        r"internet|phone|mobile|lunch|meals?|referral|fee|fees|subscription|equipment)\b", re.I)
+SALARY_WORDS = re.compile(r"\b(?:salary|salaries|compensation|remuneration|base pay|pay range|pay band|ote)\b",
+                          re.I)
+MIN_PAY_PER_YEAR = 3000       # below this in a year, a figure is a perk or a fee, not a salary
+
+
+def _plausible_pay(figure: str) -> bool:
+    amounts = parse_amounts(figure)
+    if not amounts:
+        return False
+    return convert(max(amounts), period_named(figure) or "year", "year") >= MIN_PAY_PER_YEAR
 
 
 def period_named(*texts) -> str | None:

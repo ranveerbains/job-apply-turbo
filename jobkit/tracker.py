@@ -20,7 +20,9 @@ COLUMNS = [  # (key, header, width)
     ("notes", "Notes", 40), ("updated", "Updated", 17),
     ("closes", "Closes", 11),            # closing date, YYYY-MM-DD (jobkit.closing)
     ("distinct_from", "Distinct from", 14),   # ids the user said are other postings despite the same text
+    ("user_approved", "User approved", 14),   # screen checks the user waived for this job only: score, title
 ]
+USER_APPROVABLE = ("score", "title")
 KEYS = [c[0] for c in COLUMNS]
 HEADER_TO_KEY = {c[1]: c[0] for c in COLUMNS}
 
@@ -162,8 +164,14 @@ class Tracker:
             editor = Editor(self.rows())
             yield editor
             if editor.dirty:
-                self._backup()
-                self._save(editor.rows)
+                from . import layout
+                moved = layout.move(self.ws, layout.plan(self.ws, editor.rows))   # status or country changed
+                try:
+                    self._backup()
+                    self._save(editor.rows)
+                except Exception:
+                    layout.undo(self.ws, moved)
+                    raise
 
     def _backup(self, keep: int = 20) -> None:
         if not self.path.exists():

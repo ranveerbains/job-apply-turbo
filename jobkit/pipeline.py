@@ -182,6 +182,16 @@ def window_days(depth: str, last_success: str | None, days: int | None, today: d
     return gap
 
 
+def _track_window_keeps(filters, cfg, job, posted: str, today) -> bool:
+    """True when the job's title is on a track whose lookback_days reaches back to its posting date."""
+    hit = filters.match_track(job.title or "")
+    if not hit:
+        return False
+    track = next((t for t in cfg.get("tracks") or [] if t.get("id") == hit[1]), {})
+    look = int(track.get("lookback_days") or 0)
+    return bool(look) and posted >= (today - dt.timedelta(days=look)).isoformat()
+
+
 def plan_sources(ws, cfg, *, depth: str = "standard", days: int | None = None, only=None,
                  health: dict | None = None, today: dt.date | None = None, extra_boards=None):
     """(sources to fetch, [(key, reason) skipped because retired]). `extra_boards` ({company, ats, slug, origin})
@@ -240,6 +250,7 @@ def plan_sources(ws, cfg, *, depth: str = "standard", days: int | None = None, o
                                                    "slug": slug, "company": "", "origin": "only"}
         planned = chosen
     sources = []
+    longest = max([int(t.get("lookback_days") or 0) for t in cfg.get("tracks") or []] or [0])
     for key, src in planned.items():
         entry = health.get(key) or {}
         if entry.get("retired") and not only:
@@ -248,6 +259,11 @@ def plan_sources(ws, cfg, *, depth: str = "standard", days: int | None = None, o
         span = window_days(depth, entry.get("last_success"), days, today)
         src["window_days"] = span
         src["since"] = (today - dt.timedelta(days=span)).isoformat()
+        # A track with its own lookback_days (e.g. trader roles that stay open for months) widens the fetch;
+        # jobs on other tracks are still held to the normal window when they are filtered.
+        if days is None and longest > span:
+            src["default_since"] = src["since"]
+            src["since"] = (today - dt.timedelta(days=longest)).isoformat()
         src["first_run"] = not entry.get("last_success")
         sources.append(src)
     return sources, retired
@@ -490,7 +506,12 @@ def run_sweep(ws, cfg, *, depth: str = "standard", days: int | None = None, work
     items = []
     for src, jobs, _ in fetched:
         for job in jobs:
-            if job.posted and str(job.posted)[:10] < src["since"]:
+            posted = str(job.posted or "")[:10]
+            if posted and posted < src["since"]:
+                drop("too_old", job, f"posted {job.posted}")
+                continue
+            if posted and posted < src.get("default_since", "") and not _track_window_keeps(filters, cfg, job,
+                                                                                            posted, today):
                 drop("too_old", job, f"posted {job.posted}")
                 continue
             items.append({"job": job, "src": src, "flags": []})
@@ -692,7 +713,7 @@ def resolve_candidate(ws, ref: str):
 # -- discovery: boards found by web search or job-alert emails --------------------
 
 DISCOVER_MAX_BOARDS = 60      # boards checked per ./jk discover call
-DISCOVER_VIAS = ("search", "alerts", "manual", "portfolio")
+DISCOVER_VIAS = ("search", "alerts", "manual", "linkedin", "portfolio")
 
 
 def discover_state_path(ws) -> Path:
