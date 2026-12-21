@@ -223,6 +223,8 @@ spec must be in `chips`, a track's `chips`, a skills item, or a `facts.md` line 
 ```
 Everything but `track` is optional. Empty values fall back to the track. `build`
 hides `trim_order` ids one at a time until the page limit is met.
+With `documents.resume: own_docx`, `hide` and `trim_order` may also name
+`summary` and `summary:heading` to drop the template's summary and its heading.
 
 ### form_questions.json
 ```json

@@ -255,6 +255,29 @@ def test_a_table_row_per_entry_is_tailored_row_by_row():
     assert "EXPERIENCE" not in texts(gone.data) and "EDUCATION" in texts(gone.data)
 
 
+def test_a_spec_can_hide_the_summary_and_its_heading():
+    from jobkit import resume
+    t = own_docx.Template(simple_cv())
+    mp = own_docx.propose(t)
+    assert own_docx.validate_map(t, mp) == [] and mp["summary"]["paras"]
+    data = {"sections": own_docx.resume_sections(t, mp)}
+    spec = {"track": None, "hide": list(own_docx.SUMMARY_IDS)}
+    assert own_docx.spec_errors(t, mp, spec) == []
+    out = own_docx.render(t, mp, data, spec)
+    lines = texts(out.data)
+    assert "PROFILE" not in lines and "Accountant who closes the month on time." not in lines
+    assert "EXPERIENCE" in lines and "Management accountant" in lines
+    only_text = own_docx.render(t, mp, data, {"track": None, "hide": ["summary"]})
+    assert "PROFILE" in texts(only_text.data)                       # the heading goes only when named
+    assert "Accountant who closes the month on time." not in texts(only_text.data)
+
+    class Config:
+        data = {"tracks": [{"id": "management"}]}
+    spec = {"track": "management", "hide": ["summary"]}
+    assert resume.validate_spec(spec, data, Config()) == ["hide: unknown id 'summary'"]
+    assert resume.validate_spec(spec, data, Config(), extra_ids=own_docx.SUMMARY_IDS) == []
+
+
 @pytest.mark.parametrize("change, reason", [
     (lambda x: _after_paragraph(x, "Accountant who closes", TEXT_BOX), "text box"),
     (lambda x: x.replace("<w:cols ", '<w:cols w:num="2" ', 1) if "<w:cols " in x else

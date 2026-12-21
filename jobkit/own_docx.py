@@ -1268,6 +1268,9 @@ def apply_fixes(value: str, fixes: list) -> str:
     return value
 
 
+SUMMARY_IDS = ("summary", "summary:heading")   # ids a spec may hide that are not in resume.yaml
+
+
 def plan(t: Template, mp: dict, data: dict | None, spec: dict, extra_hidden=()) -> dict:
     """What a spec asks of this template: edits by paragraph, hidden ids, added lines and orders."""
     from .resume import track_settings
@@ -1372,6 +1375,9 @@ def render(template: Template, mp: dict, data: dict | None, spec: dict, extra_hi
     for i in sorted(pl["drop"] | {ix.bullets[b]["p"] for b in ix.bullets if b in hidden} |
                     {ix.items[k]["p"] for k in ix.items if k in hidden}):
         if not any(k in hidden for k in ix.chain(ix.owner.get(i))[1:]):
+            _remove_para(t.paras[i])
+    for i in [ix.summary_heading, *ix.summary]:   # a hidden summary (or its heading) leaves the page
+        if i is not None and ix.owner.get(i) in hidden:
             _remove_para(t.paras[i])
     for eid, entry in ix.entries.items():
         if any(k in hidden for k in ix.chain(eid)):

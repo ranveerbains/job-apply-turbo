@@ -100,7 +100,8 @@ def index(data: dict) -> dict:
     return out
 
 
-def validate_spec(spec: dict, data: dict, config) -> list:
+def validate_spec(spec: dict, data: dict, config, extra_ids=()) -> list:
+    """extra_ids: ids outside resume.yaml that `hide` and `trim_order` may name (an own_docx template's summary)."""
     errors = []
     if not isinstance(spec, dict):
         return ["spec.json must be an object"]
@@ -123,7 +124,7 @@ def validate_spec(spec: dict, data: dict, config) -> list:
                 errors.append(f"bullet_order: '{bid}' is not a bullet of '{entry_id}'")
     for key in ("hide", "trim_order"):
         for item_id in spec.get(key) or []:
-            if item_id not in ids:
+            if item_id not in ids and item_id not in extra_ids:
                 errors.append(f"{key}: unknown id '{item_id}'")
     for item_id, new in (spec.get("rewrite") or {}).items():
         kind = ids.get(item_id, ("",))[0]

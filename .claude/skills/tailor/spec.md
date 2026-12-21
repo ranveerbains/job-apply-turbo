@@ -16,7 +16,8 @@ the track in `resume.yaml`.
   within the conventions of the region (`packs/regions/<cc>.yaml`
   `cv_conventions`) and field.
 - `bullet_order`: per entry, the bullets that prove the job's must-haves first.
-- `hide`: entries or bullets that add nothing for this job and cost space.
+- `hide`: entries or bullets that add nothing for this job and cost space. With an own_docx template,
+  `summary` and `summary:heading` hide the summary and its heading (name both).
 - `rewrite`: `{bullet_id: "new wording"}`. Same facts, same numbers, same
   strength of verb. Use the job's words only where the bullet already proves
   the thing. Never add a number, tool or outcome that the original bullet and

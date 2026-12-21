@@ -185,7 +185,8 @@ def build_job(args, ws) -> int:
     if not isinstance(spec, dict):
         raise ConfigError("spec.json must be a JSON object")
     if not fixed:
-        errors = resume.validate_spec(spec, data, config)
+        extra = own_docx.SUMMARY_IDS if own else ()
+        errors = resume.validate_spec(spec, data, config, extra_ids=extra)
         if spec.get("chips") and not own:
             errors.append("chips: only your own Word template (documents.resume: own_docx) has a chip grid")
         if own and not errors:
