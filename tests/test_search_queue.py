@@ -47,9 +47,9 @@ def seed(ws, jobs):
     ids = []
     with Tracker(ws).edit() as ed:
         for spec in jobs:
-            j = Job(company=spec["company"], title=spec["role"], url=spec["url"], apply_url=spec["url"],
+            j = Job(company=spec["company"], title=spec["role"], url=spec["url"], apply_url=spec.get("apply_url", spec["url"]),
                     location=spec.get("location", "London"), country="GB", posted=spec.get("posted", DAY(2)),
-                    description=spec.get("desc", "Join our finance team."))
+                    description=spec.get("desc", "Join our finance team."), source_id=spec.get("source_id", ""))
             row = add_job(ws, ed, j)
             if spec.get("status"):
                 ed.set_status(row["id"], spec["status"], force=True)
@@ -194,12 +194,67 @@ def test_recheck_closes_only_definite_gone(acct, monkeypatch, capsys):
                       for c in ("Live", "Gone", "Unknown")])
     mod = types.ModuleType("jobkit.sources")
     mod.check_live = lambda url: {"https://open.example/Gone": False, "https://open.example/Unknown": None}.get(url, True)
+    mod.greenhouse_jid = lambda url: ""
     monkeypatch.setitem(sys.modules, "jobkit.sources", mod)
     assert main(["recheck", "--json"]) == 0
     out = out_json(capsys)
     assert out["closed"] == [ids[1]] and out["unknown"] == [ids[2]]
     statuses = [r["status"] for r in Tracker(acct).rows()]
     assert statuses == ["backlog", "closed", "backlog"]
+
+
+def test_recheck_asks_greenhouse_about_gh_jid_on_employer_pages(acct, packs, monkeypatch, capsys):
+    from jobkit import net, sources
+    from jobkit.errors import SourceError
+    (packs / "ats_boards.csv").write_text("company,ats,slug,industries,countries\n"
+                                          "Contoso Finance,greenhouse,contoso,finance,GB\n"
+                                          "Litware,greenhouse,litware,finance,GB\n")
+    api = "https://boards-api.greenhouse.io/v1/boards/"
+    ids = seed(acct, [
+        {"company": "Fabrikam", "role": "Finance Analyst", "url": "https://www.fabrikam.example/apply/7001?gh_jid=7001",
+         "source_id": "greenhouse:fabrikam:7001"},                    # board from the source id: 200, live
+        {"company": "Contoso Finance", "role": "Finance Analyst",
+         "url": "https://contoso.example/careers/job?gh_jid=7002"},   # pack board, 404, board confirmed: closed
+        {"company": "Litware", "role": "Finance Analyst",
+         "url": "https://www.litware.example/jobs?gh_jid=7004"},      # pack board, 404, links elsewhere: not closed
+        {"company": "Nobody Ltd", "role": "Finance Analyst", "url": "https://nobody.example/jobs?gh_jid=7003"},
+        {"company": "Plain Co", "role": "Finance Analyst", "url": "https://open.example/plain"},
+        {"company": "Contoso Finance", "role": "Credit Analyst", "url": "https://contoso.example/job?gh_jid=7005",
+         "apply_url": "https://open.example/lever-live"},             # another live ATS in apply_url wins
+        {"company": "Contoso Finance", "role": "Tax Analyst", "url": "https://contoso.example/job?gh_jid=7006",
+         "apply_url": "https://open.example/unsure"},                 # apply link cannot tell: source gh_jid used
+    ])
+    asked = []
+
+    def request(url, **kwargs):
+        asked.append(url)
+        allowed = net._HOST_GUARD[0]                                  # only the Greenhouse API inside the guard
+        assert allowed("boards-api.greenhouse.io") and not allowed("contoso.example")
+        if url == api + "fabrikam/jobs/7001":
+            return json.dumps({"id": 7001, "title": "Finance Analyst", "location": {"name": "London"}}).encode()
+        if url == api + "contoso/jobs":
+            return json.dumps({"jobs": [{"absolute_url": "https://contoso.example/careers/job?gh_jid=1"}]}).encode()
+        if url == api + "litware/jobs":
+            return json.dumps({"jobs": [{"absolute_url": "https://job-boards.greenhouse.io/litware/jobs/1"}]}).encode()
+        raise SourceError(f"HTTP 404 for {url}", status=404)
+
+    monkeypatch.setattr(net, "request", request)
+    pages = []
+    monkeypatch.setattr(sources, "check_live", lambda url: pages.append(url) or {
+        "https://open.example/plain": True, "https://open.example/lever-live": True}.get(url))
+    assert main(["recheck", "--json"]) == 0
+    out = out_json(capsys)
+    assert sorted(out["closed"]) == sorted([ids[1], ids[6]]) and sorted(out["unknown"]) == sorted([ids[2], ids[3]])
+    assert "no Greenhouse board is known" in out["why"][ids[3]]
+    assert "not confirmed" in out["why"][ids[2]]
+    assert api + "contoso/jobs/7005" not in asked
+    assert sorted(pages) == ["https://nobody.example/jobs?gh_jid=7003", "https://open.example/lever-live",
+                             "https://open.example/plain", "https://open.example/unsure"]
+    rows = {r["id"]: r for r in Tracker(acct).rows()}
+    assert [rows[i]["status"] for i in ids] == ["backlog", "closed", "backlog", "backlog", "backlog", "backlog",
+                                                "closed"]
+    assert "Greenhouse API: job 7002 is no longer on board contoso" in rows[ids[1]]["reason"]
+    assert net._HOST_GUARD is None
 
 
 def test_import_history_csv_and_xlsx(acct, tmp_path, capsys):

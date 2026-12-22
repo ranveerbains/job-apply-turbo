@@ -269,6 +269,26 @@ def test_check_live(router):
     assert sources.check_live("https://jobs.lever.co/fernhill") is None   # a board, not a posting
 
 
+def test_greenhouse_job_id_on_an_employer_page(router):
+    assert sources.greenhouse_jid("https://www.northwind.example/careers/apply/4001?gh_jid=4001") == "4001"
+    assert sources.greenhouse_jid("https://job-boards.greenhouse.io/northwind/jobs/4001?gh_jid=4001") == ""
+    assert sources.greenhouse_jid("https://northwind.example/careers?gh_jid=abc") == ""
+    assert sources.greenhouse_jid("https://northwind.example/careers/4001") == ""
+    router.add(re.escape(GH) + r"/jobs/4001$", "greenhouse_job.json")
+    router.add(r"boards/northwind-eu/jobs/4999$", status=503)
+    assert sources.greenhouse_live("4001", ["northwind"]) == (True, "open on Greenhouse board northwind")
+    live, why = sources.greenhouse_live("4999", ["northwind"])          # unmatched routes answer 404
+    assert live is False and "4999 is no longer on board northwind" in why
+    assert sources.greenhouse_live("4001", ["northwind-eu", "northwind"])[0] is True   # any board that has it
+    assert sources.greenhouse_live("4999", ["northwind", "northwind-eu"])[0] is None   # 503: cannot tell
+    assert sources.greenhouse_live("4001", [])[0] is None
+    router.add(re.escape(GH) + r"/jobs$", "greenhouse_jobs.json")   # links on job-boards.greenhouse.io
+    assert sources.greenhouse_live("4999", ["northwind"], confirm_host="job-boards.greenhouse.io")[0] is False
+    live, why = sources.greenhouse_live("4999", ["northwind"], confirm_host="northwind.example")
+    assert live is None and "not confirmed" in why           # a wrong or stale board token also 404s
+    assert all(u.startswith("https://boards-api.greenhouse.io/v1/boards/") for u, _ in router.calls)
+
+
 def test_teamtailor_job_page(router):
     router.add(r"copperline\.teamtailor\.com/jobs/5550001", "teamtailor_job.html")
     job = sources.read_url("https://copperline.teamtailor.com/jobs/5550001-junior-designer")

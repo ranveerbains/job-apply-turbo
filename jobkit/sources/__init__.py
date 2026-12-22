@@ -6,6 +6,8 @@ Public interface (see docs/contracts.md, "Python interfaces"):
     fetch_detail(job) -> Job
     read_url(url) -> Job                  raises NeedsHuman; SourceError(status=404) when closed
     check_live(url) -> bool | None
+    greenhouse_jid(url) -> str            the gh_jid on an employer's own page link
+    greenhouse_live(job_id, boards, *, confirm_host='') -> (bool | None, why)
     probe(name_or_url) -> list[BoardCandidate]
     detect_board(url) -> (ats, slug) | None
 
@@ -18,7 +20,7 @@ import dataclasses
 import html
 import re
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 from .. import net
 from ..errors import NeedsHuman, SourceError
@@ -33,7 +35,7 @@ ATS_NAMES = _ats.ATS_NAMES
 SEARCH_NAMES = _search.SEARCH_NAMES
 
 __all__ = ["ATS_NAMES", "SEARCH_NAMES", "fetch_board", "fetch_search", "fetch_detail", "read_url",
-           "check_live", "probe", "probe_name", "detect_board", "blocked_site"]
+           "check_live", "greenhouse_jid", "greenhouse_live", "probe", "probe_name", "detect_board", "blocked_site"]
 
 # ---------------------------------------------------------------- sites that must not be read automatically
 
@@ -223,6 +225,55 @@ def check_live(url: str):
         return None
     except SourceError:
         return None
+
+
+GREENHOUSE_API = "boards-api.greenhouse.io"
+
+
+def _bare_host(url) -> str:
+    host = (urlsplit(str(url or "")).hostname or "").lower()
+    return host[4:] if host.startswith("www.") else host
+
+
+def greenhouse_jid(url: str) -> str:
+    """The Greenhouse job id on an employer's own careers page link (`?gh_jid=123`), or ''.
+    '' for links on Greenhouse itself, which check_live reads directly."""
+    parts = urlsplit((url or "").strip())
+    host = (parts.hostname or "").lower()
+    if not host or host == "greenhouse.io" or host.endswith(".greenhouse.io"):
+        return ""
+    value = (parse_qs(parts.query).get("gh_jid") or [""])[0].strip()
+    return value if value.isdigit() else ""
+
+
+def _gh_board_hosts(board: str) -> set:
+    jobs = net.get_json(f"https://{GREENHOUSE_API}/v1/boards/{quote(board)}/jobs").get("jobs") or []
+    return {_bare_host(j.get("absolute_url")) for j in jobs} - {""}
+
+
+def greenhouse_live(job_id: str, boards, *, confirm_host: str = "") -> tuple:
+    """(live, why) for one Greenhouse job id, asked of the Greenhouse job board API on each board:
+    True once a board has the job, False when every board answers 404 or 410, None otherwise.
+    Greenhouse also answers 404 for a board token that does not exist, so with `confirm_host` (boards
+    found by company name, not by the job's own source id) a 404 counts only when the board lists
+    jobs whose links are on that host. Callers that may meet redirects run it inside
+    net.only_hosts(lambda h: h == GREENHOUSE_API)."""
+    gone, unsure = [], []
+    for board in boards:
+        try:
+            if _ats.greenhouse_one(board, job_id) is not None:
+                return True, f"open on Greenhouse board {board}"
+            if confirm_host and _bare_host("https://" + confirm_host) not in _gh_board_hosts(board):
+                unsure.append(f"board {board} not confirmed as the one behind {confirm_host}")
+            else:
+                gone.append(board)
+        except SourceError as exc:
+            unsure.append(f"{board}: {exc}")
+    if not boards:
+        return None, f"gh_jid={job_id} but no Greenhouse board is known for this company"
+    if unsure:
+        return None, f"Greenhouse API gave no clear answer for job {job_id} ({'; '.join(unsure)})"
+    return False, f"Greenhouse API: job {job_id} is no longer on board {', '.join(gone)}"
 
 
 _FILL = ("apply_url", "location", "country", "posted", "employment_type", "salary", "company")
