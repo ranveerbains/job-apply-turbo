@@ -49,6 +49,17 @@ def _coverage_lines(cover: dict) -> list:
     for feed in cover.get("suggest_rss") or []:
         company = f", company: {feed['company']}" if feed.get("company") else ""
         lines.append(f"suggest: add to sources.rss: {{name: {feed['name']}, url: \"{feed['url']}\"{company}}}")
+    agents = cover.get("for_agents") or []
+    own = [b for b in agents if b.get("own")]
+    if own:
+        lines.append("your boards for researcher agents (/find-jobs step 3, standard and deep): "
+                     + "; ".join(b["name"] + (" (browser)" if b.get("browser") else "") for b in own[:15])
+                     + (f" and {len(own) - 15} more" if len(own) > 15 else ""))
+    if cover.get("manual"):
+        names = [m["name"] for m in cover["manual"]]
+        lines.append(f"not searched, links only (sources.manual, {len(names)}): " + "; ".join(names[:10])
+                     + (f" and {len(names) - 10} more" if len(names) > 10 else "")
+                     + ". To have agents search one, move it to sources.agent_boards")
     if not cover.get("thin"):
         return lines
     if not cover.get("scripted_sources"):
@@ -58,12 +69,10 @@ def _coverage_lines(cover: dict) -> list:
     if cover.get("suggest_apis"):
         lines.append("  free API keys that cover your countries: " + ", ".join(cover["suggest_apis"])
                      + " (setup's sources stage explains how; you paste keys into workspace/secrets.env yourself)")
-    agents = cover.get("for_agents") or []
-    if agents:
+    packs = [b for b in agents if not b.get("own")]
+    if packs:
         lines.append("  boards for researcher agents (/find-jobs step 3): "
-                     + "; ".join(f"{b['name']} ({b['country']})" for b in agents[:10]))
-    if cover.get("manual"):
-        lines.append("  boards you browse yourself: " + "; ".join(m["name"] for m in cover["manual"][:10]))
+                     + "; ".join(f"{b['name']} ({b['country']})" for b in packs[:10]))
     lines.append("  employers: ./jk probe \"<Employer>\" --add puts an employer's own board in every later sweep")
     return lines
 

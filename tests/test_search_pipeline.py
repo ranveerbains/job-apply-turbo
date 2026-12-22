@@ -412,3 +412,33 @@ def test_add_url_and_jd_file(persona, packs, install, tmp_path, capsys):
     added = read_json(capsys)["added"][0]
     assert any("years" in f for f in added["flags"])
     assert [r["company"] for r in Tracker(ws).rows()] == ["Linked Co", "Paper Co"]
+
+
+# -- boards the user names for agents ----------------------------------------------
+
+def test_agent_boards_listed_every_sweep_and_manual_flagged_not_searched(persona, packs, install, capsys):
+    ws = persona("developer")
+    edit_config(ws, lambda d: d["sources"].update(
+        agent_boards=[{"name": "Niche Jobs", "url": "https://niche.example/jobs", "notes": "use /pm-jobs"},
+                      {"name": "Signed In Board", "url": "https://signed.example", "browser": True}],
+        manual=[{"name": "Paper Board", "url": "https://paper.example"}]))
+    install(fake_sources({"greenhouse:acmecloud": [job("Acme Cloud", "Backend Developer", 1)]}))
+    assert main(["sweep"]) == 0
+    out = capsys.readouterr().out
+    # listed even though the scripted sweep found enough (coverage not thin)
+    assert "your boards for researcher agents" in out and "Niche Jobs" in out and "Signed In Board (browser)" in out
+    assert "not searched, links only (sources.manual, 1): Paper Board" in out
+    latest = (ws.sweeps / "latest.txt").read_text().strip()
+    cover = json.loads((ws.sweeps / latest / "candidates.json").read_text())["coverage"]
+    own = [b for b in cover["for_agents"] if b["own"]]
+    assert [b["name"] for b in own] == ["Niche Jobs", "Signed In Board"]
+    assert own[0]["notes"] == "use /pm-jobs" and own[1]["browser"] is True
+    assert cover["for_agents"][:2] == own
+
+
+def test_agent_boards_are_validated(persona):
+    ws = persona("developer")
+    edit_config(ws, lambda d: d["sources"].update(agent_boards=[{"name": "", "url": "http://x.example"}]))
+    from jobkit.config import validate
+    errors = validate(load_config(ws, strict=False).data)
+    assert any("sources.agent_boards" in e for e in errors)

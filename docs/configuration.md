@@ -133,15 +133,16 @@ here is a question for you, never a guess.
 | `rss` | Job feeds: `{name, url, company}`. `company` names the employer for an employer's own feed, whose items carry none. Read in `standard` and `deep` sweeps |
 | `linkedin` | `mode`: `"off"`, `links` (default) or `browser`; `keywords`; `geo_ids` per country |
 | `alert_emails` | `true` to read job-alert emails through a Gmail connector, read-only. Setup turns it on only if you connect Gmail, after showing you ready-made searches (each region pack board's `search_url`) to switch alerts on |
-| `manual` | Boards you browse yourself: `{name, url}` |
+| `agent_boards` | Job sites a researcher agent searches at every `standard` and `deep` sweep: `{name, url, notes, browser}`. `notes` holds search pages or quirks (for example category URLs, or "listed dates are reposts"). `browser: true` for a site that needs a sign-in or builds its pages with scripts; Claude then searches it in your browser when it is connected. Add only sites whose terms do not forbid automated reading |
+| `manual` | Boards you browse yourself: `{name, url}`. Never fetched. Each sweep lists them as links and reminds you they are not searched; move a site to `agent_boards` to have it searched |
 | `portfolio_pages` | Public job pages of investors (venture firms, accelerators) listing jobs at the companies they back: `{name, url}`, `https` only. Standard and deep sweeps read each page once (only if its robots.txt allows it), take the employers' names and look up their own boards; boards with matching jobs join the watchlist. Add only pages whose terms you have read and that do not forbid automated reading |
 
 Large-employer systems: Eightfold career sites on `eightfold.ai` are read from their published
 sitemap (robots.txt is checked on every run). Oracle Recruiting Cloud, SAP SuccessFactors, iCIMS and
 Jibe are not read by a script: Oracle's and iCIMS's terms forbid automated access, SuccessFactors
 career hosts disallow it in robots.txt, the employer-domain sites of all of them fall under each
-employer's own terms, and their listing APIs are internal. Put such boards in `manual` (or let
-`/find-jobs` search them through the browser), and `./jk reroute` looks for a guest-apply copy of
+employer's own terms, and their listing APIs are internal. Put such boards in `manual`, or in `agent_boards` with `browser: true` so
+`/find-jobs` searches them through the browser,, and `./jk reroute` looks for a guest-apply copy of
 each job found there.
 
 Employers you add with `./jk probe "<name>" --add` go to

@@ -24,7 +24,8 @@ DEFAULTS = {
     "sources": {"industries": [], "boards": [], "workday": [],
                 "apis": {"mycareersfuture": False, "adzuna": False, "reed": False, "nhsjobs": False}, "rss": [],
                 "linkedin": {"mode": "links", "keywords": [], "geo_ids": {}},
-                "discovery": True, "alert_emails": False, "manual": [], "portfolio_pages": []},
+                "discovery": True, "alert_emails": False, "agent_boards": [], "manual": [],
+                "portfolio_pages": []},
     "documents": {"resume": "tailored", "fixed_resume": None, "own_docx": None, "paper": "A4", "spelling": "en-GB",
                   "max_pages": {"resume": 2, "letter": 1, "statement": 3},
                   "cover_letter": "when_accepted", "file_prefix": "", "font_path": None,
@@ -168,6 +169,13 @@ def validate(data: dict) -> list:
             values = value if isinstance(value, list) else [value]
             if not values or any(not isinstance(v, str) or not v.strip() for v in values):
                 errors.append(f"forms.demographic_answers.{key} must be a wording or a list of wordings")
+    boards = cfg.get("sources.agent_boards")
+    if not isinstance(boards, list) or any(
+            not isinstance(b, dict) or not str(b.get("name") or "").strip()
+            or not str(b.get("url") or "").startswith("https://")
+            or not isinstance(b.get("browser", False), bool) for b in boards):
+        errors.append("every entry in sources.agent_boards needs a name, a url starting https:// "
+                      "and, if given, browser: true or false")
     pages = cfg.get("sources.portfolio_pages")
     if not isinstance(pages, list) or any(not isinstance(p, dict) or not str(p.get("url") or "").startswith("https://")
                                           for p in pages):

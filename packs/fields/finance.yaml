@@ -30,7 +30,7 @@ documents:
   - "Name systems and the size of what you handled (entities, ledgers, budgets) only with real figures."
   - "Big employers often use long online forms; complete optional sections."
 job_boards:
-  - {name: eFinancialCareers, url: "https://www.efinancialcareers.com", fields: [finance], countries: [GB, US, SG, HK, any], access: manual, notes: "Terms not checked; browse by hand."}
+  - {name: eFinancialCareers, url: "https://www.efinancialcareers.com", fields: [finance], countries: [GB, US, SG, HK, any], access: manual, notes: "Terms forbid robots and spiders (checked 2026-12-23); browse by hand."}
   - {name: ACCA Careers, url: "https://jobs.accaglobal.com", fields: [finance], countries: [any], access: manual, notes: "Terms allow personal use only (checked 2026-12-08); browse by hand."}
   - {name: ICAEW Jobs, url: "https://jobs.icaew.com", fields: [finance], countries: [GB], access: manual, notes: "Aimed at members. Terms (10.11.2) ban copying listings by automated means; browse by hand."}
   - {name: CFA Institute Career Center, url: "https://careers.cfainstitute.org", fields: [finance], countries: [any], access: browser, notes: ""}

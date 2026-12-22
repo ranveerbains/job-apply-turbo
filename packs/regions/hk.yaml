@@ -27,7 +27,7 @@ setup_questions:
 job_boards:
   - {name: Civil Service Bureau vacancies, url: "https://www.csb.gov.hk", fields: [public-sector-nonprofit], access: browser, notes: "Government."}
   - {name: Labour Department iES, url: "https://www2.jobs.gov.hk", fields: [any], access: browser, notes: "Government."}
-  - {name: CTgoodjobs, url: "https://www.ctgoodjobs.hk", fields: [any], access: browser, notes: "Terms not checked."}
+  - {name: CTgoodjobs, url: "https://www.ctgoodjobs.hk", fields: [any], access: manual, notes: "Terms forbid robots and spiders retrieving or indexing the site (checked 2026-12-23); browse by hand."}
   - {name: eFinancialCareers Hong Kong, url: "https://www.efinancialcareers.hk", fields: [finance, software, data], access: browser, notes: "Terms not checked."}
   - {name: Jobsdb, url: "https://hk.jobsdb.com", fields: [any], access: manual, notes: "SEEK-owned; browse by hand."}
   - {name: LinkedIn, url: "https://www.linkedin.com/jobs", search_url: "https://www.linkedin.com/jobs/search/?keywords={title}&location={place}", fields: [any], access: manual, notes: "User agreement bars automation."}

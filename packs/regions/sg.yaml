@@ -33,8 +33,8 @@ job_boards:
   - {name: MyCareersFuture, url: "https://www.mycareersfuture.gov.sg", fields: [any], access: api, adapter: mycareersfuture, notes: "Government. Public search API, no key. Applying needs Singpass."}
   - {name: Careers@Gov, url: "https://www.careers.gov.sg", fields: [public-sector-nonprofit, education, healthcare, any], access: browser, notes: "Government."}
   - {name: Adzuna, url: "https://www.adzuna.sg", fields: [any], access: api, adapter: adzuna, notes: "Singapore is on third-party lists of Adzuna API countries; not confirmed in Adzuna's docs."}
-  - {name: eFinancialCareers Singapore, url: "https://www.efinancialcareers.sg", fields: [finance, software, data], access: browser, notes: "Terms not checked."}
-  - {name: Tech in Asia Jobs, url: "https://www.techinasia.com/jobs", fields: [software, product, data, marketing], access: browser, notes: ""}
+  - {name: eFinancialCareers Singapore, url: "https://www.efinancialcareers.sg", fields: [finance, software, data], access: manual, notes: "Terms forbid robots and spiders retrieving or indexing the site (checked 2026-12-23); browse by hand."}
+  - {name: Tech in Asia Jobs, url: "https://www.techinasia.com/jobs", fields: [software, product, data, marketing], access: manual, notes: "Terms forbid scraping, crawling and spidering (checked 2026-12-23); browse by hand."}
   - {name: NodeFlair, url: "https://nodeflair.com", fields: [software, data, product], access: manual, notes: "Blocks automated requests."}
   - {name: Glints, url: "https://glints.com/sg", fields: [any], access: manual, notes: "Blocks automated requests."}
   - {name: Jobstreet, url: "https://sg.jobstreet.com", fields: [any], access: manual, notes: "SEEK-owned; browse by hand."}

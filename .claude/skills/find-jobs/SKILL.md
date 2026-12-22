@@ -98,6 +98,12 @@ Use `--pick c0003,c0011` instead when the user wants to choose. Without
   `./jk discover --urls-file F --leads-file F` checks the links, runs the
   boards through the filters in a sweep run of its own and watches the
   boards with matching jobs. Score that run's candidates as in step 2.
+- The user's own `sources.agent_boards` (every sweep's output lists them
+  under "your boards for researcher agents"): at every standard and deep
+  sweep, whatever the coverage, one researcher per board with the task below
+  and the board's `notes`. A `browser: true` board is searched by the main
+  session in the browser when it is connected; otherwise it is a search link.
+  A board that fails twice running: tell the user, do not drop it.
 - Job boards from the region and field packs (the sweep's `coverage` block
   lists them for the user's fields and countries) and `sources.manual`:
   - `access: api` boards run inside the sweep once `sources.apis.<adapter>`
@@ -111,7 +117,8 @@ Use `--pick c0003,c0011` instead when the user wants to choose. Without
     browser, at deep depth only and only if the browser is connected;
     otherwise it becomes a search link for the user.
   - `access: manual` boards and `sources.manual` are never fetched: give the
-    user ready-made search links.
+    user ready-made search links. A board the user wants searched belongs in
+    `sources.agent_boards` (after a terms check), not `manual`.
 - Investor portfolio pages, when `sources.portfolio_pages` is not empty:
   `./jk discover --portfolio-pages` reads each public page once (only if its
   robots.txt allows), probes up to 30 new employer names on the ATS APIs and

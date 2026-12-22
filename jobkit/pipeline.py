@@ -323,9 +323,15 @@ def coverage(cfg, sources: list, secrets: dict, candidates: int | None = None) -
     suggest_keyless = sorted({b["adapter"] for b in boards if b["access"] == "api" and b["adapter"] in KEYLESS_APIS
                               and not apis.get(b["adapter"])})
     suggest_rss = [b for b in boards if b["access"] == "rss" and b["url"] not in configured_rss and b["specific"]]
-    for_agents = [b for b in boards if b["access"] == "browser"
+    # the user's own boards for agents come first and are searched at every standard and deep sweep
+    own = [{"name": str(b.get("name") or ""), "url": str(b.get("url") or ""), "country": str(b.get("country") or ""),
+            "notes": str(b.get("notes") or ""), "browser": bool(b.get("browser")), "own": True}
+           for b in cfg.get("sources.agent_boards") or [] if isinstance(b, dict) and b.get("url")]
+    own_keys = {b["name"].lower() for b in own} | {b["url"] for b in own}
+    for_agents = [b for b in boards if (b["access"] == "browser"
                   or (b["access"] == "rss" and b["url"] not in configured_rss)
-                  or (b["access"] == "api" and not apis.get(b["adapter"]))]
+                  or (b["access"] == "api" and not apis.get(b["adapter"])))
+                  and b["name"].lower() not in own_keys and b["url"] not in own_keys]
     manual = [{"name": m.get("name", ""), "url": m.get("url", "")} for m in cfg.get("sources.manual") or []
               if isinstance(m, dict)]
     manual += [{"name": b["name"], "url": b["url"]} for b in boards if b["access"] == "manual"
@@ -335,8 +341,8 @@ def coverage(cfg, sources: list, secrets: dict, candidates: int | None = None) -
     return {"scripted_sources": scripted, "thin": thin, "keys_missing": keys_missing,
             "suggest_apis": suggest_apis, "suggest_keyless_apis": suggest_keyless,
             "suggest_rss": [{"name": b["name"], "url": b["url"], "company": b["company"]} for b in suggest_rss],
-            "for_agents": [{"name": b["name"], "url": b["url"], "country": b["country"], "notes": b["notes"]}
-                           for b in for_agents],
+            "for_agents": own + [{"name": b["name"], "url": b["url"], "country": b["country"], "notes": b["notes"],
+                                  "browser": False, "own": False} for b in for_agents],
             "manual": manual}
 
 

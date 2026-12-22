@@ -54,7 +54,7 @@ Merge the reports into one table, best first:
 1  greenhouse:example-co      4             ATS      boards: {company: Example Co, ats: greenhouse, slug: example-co}
 2  Adzuna GB                  37            API      apis.adzuna: true                          needs a free key
 3  jobs.ac.uk finance feed    6             RSS      rss: {name: jobs.ac.uk finance, url: ...}
-4  Civil Service Jobs         11            browser  manual: {name: ..., url: ...}              no feed; you browse it
+4  Civil Service Jobs         11            browser  agent_boards: {name: ..., url: ...}        no feed; an agent searches it
 ```
 
 Then ask which to keep (AskUserQuestion with multiSelect for up to 4 groups,
@@ -69,7 +69,11 @@ such boards go under `sources.manual` only.
   nhsjobs need no key); keys go in
   `workspace/secrets.env` by the user's own hand (`sources.keys`).
 - RSS: `rss: [{name, url, company}]` (`company` only for one employer's own feed).
-- Boards the user browses: `manual: [{name, url}]`.
+- Boards an agent searches each standard or deep sweep: `agent_boards:
+  [{name, url, notes, browser}]` (`browser: true` when it needs a sign-in).
+- Boards whose terms forbid automated reading, and boards the user only
+  wants as links: `manual: [{name, url}]`. Never put a board the user wants
+  searched in `manual`: nothing searches it there.
 - Search-result files from scouts (`workspace/discover/urls-scout-*.txt`):
   `./jk discover --urls-file <file>` checks every ATS link in them against the
   user's filters and watches the boards with matching jobs.

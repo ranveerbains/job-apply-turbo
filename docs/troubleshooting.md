@@ -92,8 +92,10 @@ to probe the employer again (`./jk probe "<name>"`) and update the entry.
 `./jk sweep --explain`, which lists dropped jobs with the reason; a title
 missing from your tracks, a years limit that is too tight or a missing place
 are the usual causes. Run `/setup sources` for a second round of scouts aimed
-at the gap. Some fields have few postings online; add the boards you browse
-yourself to `sources.manual`.
+at the gap. Some fields have few postings online; add the job sites you use to
+`sources.agent_boards` so an agent searches them each sweep (or to
+`sources.manual` if their terms forbid automated reading). The sweep output
+lists every board that is not searched.
 
 **Too many jobs that do not fit.** Add words to `targets.exclude_titles` or
 `targets.seniority_exclude`, add dealbreakers, or raise `targets.min_score`.
