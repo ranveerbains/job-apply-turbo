@@ -549,6 +549,7 @@ page or in an email.
 | Reed (UK) | Automated API | A free key in `workspace/secrets.env` |
 | RSS or Atom job feeds (for example jobs.ac.uk) | Automated, in `standard` and `deep` sweeps | Add the feed in config |
 | Other public boards in the region and field packs | Researcher agents search them at `standard` and `deep` depth | Nothing |
+| Suggested sites (`packs/suggested_sources.yaml`) | Setup offers the ones that fit your industries and places, such as bank and exchange Workday sites, crypto boards and investor job pages; you pick which to use | Nothing. `./jk sources --suggested` lists them |
 | Job sites you name | Researcher agents search each one at every `standard` and `deep` sweep; sites that need your sign-in are searched in your browser. Every sweep lists the boards that are not searched, so none drops out unnoticed | Add them to `sources.agent_boards` |
 | LinkedIn | `links` mode (default): Claude builds search links, you open them and paste back jobs you like. `browser` mode is opt-in, see Limitations | Your own LinkedIn account |
 | Indeed, SEEK, Glassdoor, Jobstreet and similar | Manual. Their terms bar automated collection, so the scripts never fetch them. When you paste a job link, Claude opens that one page in your browser and reads it, or you paste the job text | Your browser |

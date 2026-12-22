@@ -1,0 +1,43 @@
+# Job sites other users found useful. Suggestions only: no sweep reads this file.
+# /setup (sources stage) lists the ones that match the user's industries and target
+# countries (`./jk sources --suggested`), scouts check them, and the user picks which
+# to keep. Only the picked ones are written to the user's config.
+#
+# kind: workday        -> sources.workday       {company, url}
+#       rss            -> sources.rss           {name, url}
+#       agent_board    -> sources.agent_boards  {name, url, notes}
+#       portfolio_page -> sources.portfolio_pages {name, url}
+#       manual         -> sources.manual        {name, url}   (links only)
+# industries: tags as in ats_boards.csv, or [any]. countries: ISO codes, or [any].
+# terms: what was found about automated reading, with the date checked.
+
+sources:
+  # Banks, exchanges, payments and market data on Workday (searched by the user's titles)
+  - {name: Visa, kind: workday, url: "https://visa.wd5.myworkdayjobs.com/Visa", industries: [payments, fintech, finance], countries: [US, GB, SG, IE, AE, any], terms: "Workday public jobs API.", why: "Product, program and analyst roles worldwide."}
+  - {name: Visa early careers, kind: workday, url: "https://visa.wd5.myworkdayjobs.com/Visa_Early_Careers", industries: [payments, fintech, finance], countries: [US, GB, SG, IE, AE, any], terms: "Workday public jobs API.", why: "Graduate and early-career programmes."}
+  - {name: Mastercard, kind: workday, url: "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers", industries: [payments, fintech, finance], countries: [US, GB, SG, IE, AE, any], terms: "Workday public jobs API.", why: "Product and technical program roles worldwide."}
+  - {name: S&P Global, kind: workday, url: "https://spgi.wd5.myworkdayjobs.com/SPGI_Careers", industries: [finance, data], countries: [US, GB, SG, HK, any], terms: "Workday public jobs API.", why: "Market data, ratings and analytics roles."}
+  - {name: Nasdaq, kind: workday, url: "https://nasdaq.wd1.myworkdayjobs.com/Global_External_Site", industries: [finance, trading, fintech], countries: [US, GB, SG, any], terms: "Workday public jobs API. Often rate-limited (HTTP 429).", why: "Exchange technology and product roles."}
+  - {name: CME Group, kind: workday, url: "https://cmegroup.wd1.myworkdayjobs.com/cme_careers", industries: [finance, trading], countries: [US, GB, SG], terms: "Workday public jobs API.", why: "Derivatives exchange roles."}
+  - {name: LSEG, kind: workday, url: "https://lseg.wd3.myworkdayjobs.com/Careers", industries: [finance, data, trading], countries: [GB, US, SG, HK, any], terms: "Workday public jobs API.", why: "Exchange, data and AI product roles."}
+  - {name: Citi, kind: workday, url: "https://citi.wd5.myworkdayjobs.com/2", industries: [finance], countries: [US, GB, SG, HK, IE, AE], terms: "Workday public jobs API.", why: "Banking, markets and graduate programmes."}
+  - {name: Morgan Stanley, kind: workday, url: "https://ms.wd5.myworkdayjobs.com/External", industries: [finance, trading], countries: [US, GB, HK, SG], terms: "Workday public jobs API.", why: "Banking, markets and technology roles."}
+  - {name: Barclays, kind: workday, url: "https://barclays.wd3.myworkdayjobs.com/External_Career_Site_Barclays", industries: [finance, trading], countries: [GB, US, SG], terms: "Workday public jobs API.", why: "Banking, markets and graduate programmes."}
+  - {name: MUFG, kind: workday, url: "https://mufgub.wd3.myworkdayjobs.com/MUFG-Careers", industries: [finance], countries: [US, GB, SG, HK], terms: "Workday public jobs API.", why: "Banking roles across Asia, Europe and the Americas."}
+  - {name: DBS, kind: workday, url: "https://dbs.wd3.myworkdayjobs.com/DBS_Careers", industries: [finance, fintech], countries: [SG, HK], terms: "Workday public jobs API.", why: "Singapore's largest bank; product and analyst roles."}
+  - {name: UOB, kind: workday, url: "https://uobgroup.wd3.myworkdayjobs.com/UOBExternal", industries: [finance], countries: [SG], terms: "Workday public jobs API.", why: "Singapore bank; graduate and product roles."}
+  - {name: Tencent, kind: workday, url: "https://tencent.wd1.myworkdayjobs.com/Tencent_Careers", industries: [ai, consumer, gaming], countries: [SG, HK, US], terms: "Workday public jobs API.", why: "International roles outside mainland China."}
+  - {name: Singapore Public Service, kind: workday, url: "https://sggovterp.wd102.myworkdayjobs.com/PublicServiceCareers", industries: [any], countries: [SG], terms: "Workday public jobs API.", why: "Careers@Gov: ministries and agencies such as IMDA, MAS, EDB and LTA."}
+
+  # Crypto and web3
+  - {name: web3.career, kind: agent_board, url: "https://web3.career", industries: [crypto], countries: [any], notes: "Category pages such as /product-manager-jobs, /trader-jobs, /web3-jobs-singapore. Read the table rows; listed dates are often refreshed reposts, so check each posting's age.", terms: "robots.txt allows job pages; the terms page refuses scripts and was not read (checked 2026-12-23).", why: "Large crypto board with product, trading and analyst roles."}
+  - {name: cryptocurrencyjobs.co, kind: rss, url: "https://cryptocurrencyjobs.co/index.xml", industries: [crypto], countries: [any], terms: "Public RSS feed (checked 2026-12-23).", why: "Curated crypto roles, about 40 at a time."}
+  - {name: cryptojobslist.com, kind: manual, url: "https://cryptojobslist.com", industries: [crypto], countries: [any], terms: "Blocks automated requests; terms not readable (checked 2026-12-23).", why: "Crypto roles; browse by hand."}
+
+  # Investor portfolio job pages
+  - {name: Paradigm portfolio jobs, kind: portfolio_page, url: "https://www.paradigm.xyz/careers", industries: [crypto], countries: [any], terms: "robots.txt allows; terms have no ban on automated reading (checked 2026-12-23).", why: "Jobs at crypto companies Paradigm backs."}
+  - {name: a16z portfolio jobs, kind: portfolio_page, url: "https://jobs.a16z.com/jobs", industries: [crypto, ai, saas, fintech, consumer], countries: [US, any], terms: "robots.txt allows; terms have no ban on automated reading (checked 2026-12-23).", why: "Jobs at companies a16z backs, mostly in the US."}
+  - {name: Sequoia portfolio jobs, kind: manual, url: "https://jobs.sequoiacap.com/jobs", industries: [ai, saas, fintech, consumer], countries: [US, any], terms: "Terms not found (checked 2026-12-23).", why: "Jobs at companies Sequoia backs; browse by hand."}
+  - {name: Multicoin portfolio jobs, kind: manual, url: "https://jobs.multicoin.capital/jobs", industries: [crypto], countries: [any], terms: "Runs on Getro, whose terms forbid crawling and scraping (checked 2026-12-23).", why: "Crypto start-ups; browse by hand."}
+  - {name: Dragonfly portfolio jobs, kind: manual, url: "https://jobs.dragonfly.xyz/jobs", industries: [crypto], countries: [any], terms: "Runs on Getro, whose terms forbid crawling and scraping (checked 2026-12-23).", why: "Crypto start-ups; browse by hand."}
+  - {name: Solana ecosystem jobs, kind: manual, url: "https://jobs.solana.com/jobs", industries: [crypto], countries: [any], terms: "Runs on Getro, whose terms forbid crawling and scraping (checked 2026-12-23).", why: "Solana ecosystem roles; browse by hand."}

@@ -35,8 +35,25 @@ def yields(rows, keys) -> dict:
     return out
 
 
+def _suggested(args, ws) -> int:
+    from ..config import load_config
+    from ..suggested import for_config
+
+    found = for_config(load_config(ws, strict=False))
+    lines = ["Suggested job sites for your industries and places (nothing is used until you add it):"]
+    for s in found:
+        entry = ", ".join(f'{k}: "{v}"' for k, v in s["entry"].items())
+        lines += [f"  {s['name']} ({s['kind']}): {s['why']}", f"    terms: {s['terms']}",
+                  f"    add to {s['config_key']}: {{{entry}}}"]
+    emit(args, found, "\n".join(lines) if found else "no suggested sites match your industries and places")
+    return 0
+
+
 def run(args, ws) -> int:
     from ..pipeline import load_health
+
+    if args.suggested:
+        return _suggested(args, ws)
 
     health = load_health(ws)
     try:
@@ -73,4 +90,6 @@ def run(args, ws) -> int:
 def register(subparsers, common):
     parser = subparsers.add_parser("sources", parents=[common], help="source health and yield")
     parser.add_argument("--failing", action="store_true", help="only sources that fail or were retired")
+    parser.add_argument("--suggested", action="store_true",
+                        help="job sites from packs/suggested_sources.yaml that fit your industries and places")
     parser.set_defaults(func=run)

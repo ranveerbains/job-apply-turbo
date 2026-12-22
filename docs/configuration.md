@@ -137,6 +137,11 @@ here is a question for you, never a guess.
 | `manual` | Boards you browse yourself: `{name, url}`. Never fetched. Each sweep lists them as links and reminds you they are not searched; move a site to `agent_boards` to have it searched |
 | `portfolio_pages` | Public job pages of investors (venture firms, accelerators) listing jobs at the companies they back: `{name, url}`, `https` only. Standard and deep sweeps read each page once (only if its robots.txt allows it), take the employers' names and look up their own boards; boards with matching jobs join the watchlist. Add only pages whose terms you have read and that do not forbid automated reading |
 
+Suggested sites: `packs/suggested_sources.yaml` lists job sites other users found useful
+(bank and exchange Workday sites, crypto boards and feeds, investor job pages), each tagged by industry and country with a note on its terms. Setup shows the ones
+that fit you and adds only those you pick; `./jk sources --suggested` lists them at any time.
+Nothing in that file is searched until it is in your config.
+
 Large-employer systems: Eightfold career sites on `eightfold.ai` are read from their published
 sitemap (robots.txt is checked on every run). Oracle Recruiting Cloud, SAP SuccessFactors, iCIMS and
 Jibe are not read by a script: Oracle's and iCIMS's terms forbid automated access, SuccessFactors

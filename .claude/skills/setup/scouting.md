@@ -13,6 +13,12 @@ Build one brief per scout from what is saved. Typical team:
 | Employers | The watchlist employers and similar employers (same industry, size and city), found through `./jk probe` and web-search discovery (`./jk discover`, see `.claude/skills/find-jobs/discovery.md`) |
 | Niche and public | Government, professional-body, union, university and community boards for the fields and places |
 
+Also run `./jk sources --suggested`: job sites other users found useful
+(`packs/suggested_sources.yaml`) that fit the user's industries and target
+countries, each with its terms note and the exact config entry. They are
+suggestions only. Give each to the scout for its lane to verify, like pack
+boards.
+
 Merge small pairs (two fields in one country can share a scout). Never more
 than `run.parallel` scouts and never more than 10. Show the list:
 
@@ -57,8 +63,10 @@ Merge the reports into one table, best first:
 4  Civil Service Jobs         11            browser  agent_boards: {name: ..., url: ...}        no feed; an agent searches it
 ```
 
-Then ask which to keep (AskUserQuestion with multiSelect for up to 4 groups,
-or chat for a longer list). Point out any terms restriction a scout reported;
+Add the suggested sites the scouts verified, marked `suggested`. Then ask
+which to keep (AskUserQuestion with multiSelect for up to 4 groups, or chat
+for a longer list). Write only the ones the user picks; a suggestion nobody
+picked stays out of the config. Point out any terms restriction a scout reported;
 such boards go under `sources.manual` only.
 
 ## 4. Save and test
