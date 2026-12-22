@@ -63,7 +63,6 @@ def distinct_ids(row: dict, rows) -> set:
     job_id = str(row.get("id") or "").upper()
     return distinct_from(row) | {str(r.get("id")).upper() for r in rows if job_id and job_id in distinct_from(r)}
 
-STATUS_WEIGHT = {s: 0 for s in APPLIED_STATUSES}
 REPOST_STATUSES = ("closed",)
 
 

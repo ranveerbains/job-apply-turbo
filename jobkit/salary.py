@@ -23,8 +23,6 @@ CURRENCIES = {"USD": r"\busd\b|(?<![a-z])us\$", "EUR": r"\beur\b|€", "GBP": r"
               "CAD": r"\bcad\b|(?<![a-z])c\$", "NZD": r"\bnzd\b|(?<![a-z])nz\$",
               "INR": r"\binr\b|₹|\brs\.?\s?\d", "AED": r"\baed\b", "CHF": r"\bchf\b", "JPY": r"\bjpy\b|¥",
               "CNY": r"\bcny\b|\brmb\b", "MYR": r"\bmyr\b|\brm\s?\d", "IDR": r"\bidr\b"}
-BAND_RULES = ("midpoint", "figure", "top")
-NO_ROW = ("use_expected", "ask")
 ROW_KEYS = ("track", "company_type", "expected", "floor", "note")
 MARKET_KEYS = ("currency", "period", "expected", "floor", "current", "round_to", "rows")
 # A form field asking for one of these, not for the figure you want.

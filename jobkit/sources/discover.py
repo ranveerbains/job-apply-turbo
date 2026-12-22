@@ -29,10 +29,6 @@ _WILDCARD_HOSTS = re.compile(
     r"|(?:[a-z0-9][a-z0-9-]{0,62}\.){1,3}myworkdaysite\.com)$")
 _NOT_TENANTS = {"www", "app", "api", "apply", "jobs"}
 
-# Hosts a search may point at; used to build the search queries in the find-jobs skill.
-SEARCH_DOMAINS = ("greenhouse.io", "lever.co", "ashbyhq.com", "workable.com", "smartrecruiters.com",
-                  "recruitee.com", "teamtailor.com", "myworkdayjobs.com", "myworkdaysite.com", "pinpointhq.com")
-
 _SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,80}")
 _LABEL = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
 _WORKABLE_CODE = re.compile(r"[A-Za-z0-9]{4,20}")

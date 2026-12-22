@@ -13,7 +13,6 @@ from .text import company_key
 
 STATUSES = ("ok", "try", "desk", "never")
 LANES = ("parallel", "serial_by_host", "serial")
-ACCOUNTS = ("none", "optional", "required")
 DEFAULT = {"match": "", "status": "try", "lanes": "parallel", "account": "", "playbook": "", "note": "unknown portal",
            "session_minutes": None}
 MAX_SESSION_MINUTES = 240
@@ -49,11 +48,6 @@ def session_minutes(value):
     except (TypeError, ValueError):
         return None
     return minutes if 1 <= minutes <= MAX_SESSION_MINUTES else None
-
-
-def short_session(rule: dict) -> bool:
-    """True when the form must be filled in one pass: every answer is gathered before the tab opens."""
-    return session_minutes(rule.get("session_minutes")) is not None
 
 
 def needs_account(rule: dict) -> bool:

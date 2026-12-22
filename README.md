@@ -104,7 +104,6 @@ flowchart TD
     track -->|"outcomes and corrections"| find
 ```
 
-The same diagram is in [docs/diagrams/system-flow.mmd](docs/diagrams/system-flow.mmd).
 A step-by-step diagram of one application lane is in
 [docs/workflow.md](docs/workflow.md).
 

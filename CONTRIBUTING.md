@@ -20,7 +20,7 @@ those.
 | `jobkit/` | The Python package behind `./jk`. One module per command in `jobkit/commands/` |
 | `.claude/skills/`, `.claude/agents/` | Instructions for Claude: the six skills and the six agents |
 | `packs/` | Data: setup questions, field and region packs, company boards, portals, writing rules |
-| `docs/` | Guides, `playbooks/` per portal, `standards/` for documents and answers, `diagrams/` |
+| `docs/` | Guides, `playbooks/` per portal, `standards/` for documents and answers |
 | `examples/` | Invented personas and local practice forms |
 | `tests/` | pytest tests, no network, no real data |
 

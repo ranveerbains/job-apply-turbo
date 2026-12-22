@@ -155,8 +155,7 @@ sequenceDiagram
 ```
 
 Writer is the doc-writer agent, Reviewer the doc-reviewer, Filler the
-form-filler and Vetter the form-vetter. The same diagram is in
-[diagrams/apply-lane.mmd](diagrams/apply-lane.mmd).
+form-filler and Vetter the form-vetter.
 
 ### Rounds and limits
 

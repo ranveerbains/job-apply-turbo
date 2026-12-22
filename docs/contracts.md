@@ -11,7 +11,7 @@ jk  jk.cmd  requirements.txt  requirements-dev.txt
 jobkit/            Python package. jobkit/commands/ holds one plugin module per command
 .claude/           skills/, agents/, settings.json
 packs/             data: setup questions, fields, regions, company boards, portals, writing rules
-docs/              guides, playbooks/, standards/, diagrams/
+docs/              guides, playbooks/, standards/
 examples/          personas/ (fictional users), practice_form/
 tests/
 workspace/         created by `./jk init`, gitignored, holds every piece of user data

@@ -492,12 +492,6 @@ class Index:
             key = self.parent.get(key)
         return out
 
-    def section_of_key(self, key):
-        for item in self.chain(key):
-            if self.kind.get(item) == "section":
-                return item
-        return None
-
     def unit_paras(self, key) -> list:
         return [i for i, owner in self.owner.items() if key in self.chain(owner)]
 
