@@ -277,9 +277,25 @@ def _tenant(url: str) -> str:
     segments = [s for s in parts.path.split("/") if s]
     if segments and segments[0] in ("embed", "v1", "boards"):
         segments = segments[1:]
-    if base_domain(parts.hostname or "") == "workable.com" and segments[:1] == ["j"]:
+    domain = base_domain(parts.hostname or "")
+    if domain == "workable.com" and segments[:1] == ["j"]:
         return ""                 # a Workable short link (/j/<code>) names the job, not the company
+    if domain == "smartrecruiters.com":
+        return _smartrecruiters_company(segments)
     return segments[0].lower() if segments else ""
+
+
+def _smartrecruiters_company(segments: list) -> str:
+    """The company in a SmartRecruiters path: /<Company>/<id>-slug, /ni/<Company>/<id>-slug (or another
+    two-letter prefix), and the form at /oneclick-ui/company/<Company>/publication/<id>."""
+    lowered = [s.lower() for s in segments]
+    if lowered[:1] == ["oneclick-ui"]:
+        if "company" in lowered and lowered.index("company") + 1 < len(lowered):
+            return lowered[lowered.index("company") + 1]
+        return ""
+    if len(lowered) >= 3 and re.fullmatch(r"[a-z]{2}", lowered[0]):
+        return lowered[1]
+    return lowered[0] if lowered else ""
 
 
 def _workable_code(url: str) -> str:
@@ -738,12 +754,12 @@ def precheck(ctx: JobContext, dump: dict | None = None) -> Findings:
             out.fail(f"'{label}' contains hidden characters")
         identity = _check_identity(label, value, ctx, out)
         _check_links(label, value, ctx, out)
-        if not identity:
+        if not identity and ftype not in CHOICE_TYPES:    # an option picked from the page's own list is not free text
             for name in other_companies_in(value, ctx):
                 out.fail(f"'{label}' mentions another company you track ('{name}'): a pre-filled or reused answer?")
         _check_work_rights(label, value, ctx, out)
         _check_salary(label, value, ctx, out, approved=field.get("approved_by_user") is True,
-                      choice=str(field.get("type") or "").lower() in CHOICE_TYPES)
+                      choice=ftype in CHOICE_TYPES)
         _check_demographics(label, value, ctx, out)
     _check_boxes(dump, ctx, out)
 

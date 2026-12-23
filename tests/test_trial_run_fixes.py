@@ -93,3 +93,47 @@ def test_stated_type_and_posted_wording():
     assert closing.posted_from_text("Posted 3 days ago", today=today) == "2027-01-02"
     assert closing.posted_from_text("Posted on 2027-03-01", today=today) == ""          # never in the future
     assert closing.posted_from_text("We posted record results in 2026.", today=today) == ""
+
+
+# ---------------------------------------------------------------- SmartRecruiters link shapes
+
+def test_a_smartrecruiters_form_matches_its_job_link_in_every_shape():
+    form = "https://jobs.smartrecruiters.com/oneclick-ui/company/ExampleWidgets/publication/815f51c0-aaaa-bbbb"
+    for job in ("https://jobs.smartrecruiters.com/ni/ExampleWidgets/5049641f-cccc-graduate-analyst",
+                "https://jobs.smartrecruiters.com/ExampleWidgets/744000012345678-graduate-analyst",
+                "https://jobs.smartrecruiters.com/en/examplewidgets/744000012345678-graduate-analyst",
+                "https://careers.smartrecruiters.com/ExampleWidgets"):
+        assert same_site(form, [job]), job
+    assert same_site("https://jobs.smartrecruiters.com/ExampleWidgets/744000012345678-graduate-analyst",
+                     ["https://jobs.smartrecruiters.com/ni/examplewidgets/744000012345678-graduate-analyst"])
+    other = "https://jobs.smartrecruiters.com/oneclick-ui/company/OtherFirm/publication/815f51c0-aaaa-bbbb"
+    assert not same_site(other, ["https://jobs.smartrecruiters.com/ni/ExampleWidgets/5049641f-cccc-analyst"])
+    assert not same_site(other, ["https://jobs.smartrecruiters.com/ExampleWidgets/744000012345678-analyst"])
+    assert not same_site("https://jobs.smartrecruiters.com/oneclick-ui/publication/815f51c0",
+                         ["https://jobs.smartrecruiters.com/ExampleWidgets/744000012345678-analyst"])
+
+
+def test_other_path_tenant_sites_still_compare_the_first_segment():
+    assert same_site("https://job-boards.greenhouse.io/examplewidgets/jobs/123",
+                     ["https://boards.greenhouse.io/examplewidgets/jobs/123"])
+    assert not same_site("https://jobs.lever.co/otherfirm/abc/apply", ["https://jobs.lever.co/examplewidgets/abc"])
+    assert not same_site("https://jobs.ashbyhq.com/ni/abc", ["https://jobs.ashbyhq.com/examplewidgets/abc"])
+
+
+# ---------------------------------------------------------------- page options are not free text
+
+def test_an_option_picked_from_the_page_is_not_scanned_for_other_companies(ready):
+    ws, job_id, folder = ready
+    add(ws, company="Searchwell", title="Analyst", url="https://example.org/searchwell")
+    dump = good_dump(job_id)
+    dump["fields"].append({"label": "How did you hear about us?", "type": "select", "required": True,
+                           "value": "Search Engine (e.g. Searchwell, Findly)"})
+    fails = precheck(JobContext(ws, job_id), dump).fails
+    assert not any("another company" in f for f in fails), fails
+    for ftype in ("radio", "dropdown", "combobox", "multiselect"):
+        dump["fields"][-1]["type"] = ftype
+        assert not any("another company" in f for f in precheck(JobContext(ws, job_id), dump).fails), ftype
+    for ftype in ("text", "textarea"):
+        dump["fields"][-1]["type"] = ftype
+        fails = precheck(JobContext(ws, job_id), dump).fails
+        assert any("another company you track ('Searchwell')" in f for f in fails), (ftype, fails)
