@@ -20,6 +20,7 @@ from .tracker import APPLIED_STATUSES, Editor, Tracker, now
 
 RESTRICTED_BOXES = ("arbitration", "nda", "background_check", "signature", "fee")
 CHOICE_TYPES = ("select", "multiselect", "radio", "dropdown", "combobox")   # the form offers fixed options
+FIXED_OPTION_TYPES = ("select", "multiselect", "radio", "dropdown")    # no typing: a combobox can take free text
 STANDARD_BOXES = ("privacy", "accuracy")
 BOX_KINDS = RESTRICTED_BOXES + STANDARD_BOXES + ("marketing", "other")
 REVIEW_KINDS = ("docs", "answers", "form")
@@ -285,15 +286,19 @@ def _tenant(url: str) -> str:
     return segments[0].lower() if segments else ""
 
 
+SR_POSTING_ID = re.compile(r"[0-9a-f]{8}|\d{6,}")
+
+
 def _smartrecruiters_company(segments: list) -> str:
     """The company in a SmartRecruiters path: /<Company>/<id>-slug, /ni/<Company>/<id>-slug (or another
-    two-letter prefix), and the form at /oneclick-ui/company/<Company>/publication/<id>."""
+    two-letter prefix), and the form at /oneclick-ui/company/<Company>/publication/<id>. A two-letter first
+    segment is a prefix only when a posting id follows the company: /EY/<id>-slug/apply names the company EY."""
     lowered = [s.lower() for s in segments]
     if lowered[:1] == ["oneclick-ui"]:
         if "company" in lowered and lowered.index("company") + 1 < len(lowered):
             return lowered[lowered.index("company") + 1]
         return ""
-    if len(lowered) >= 3 and re.fullmatch(r"[a-z]{2}", lowered[0]):
+    if len(lowered) >= 3 and re.fullmatch(r"[a-z]{2}", lowered[0]) and SR_POSTING_ID.match(lowered[2]):
         return lowered[1]
     return lowered[0] if lowered else ""
 
@@ -312,6 +317,8 @@ def _same_tenant(form_url: str, job_url: str, domain: str) -> bool:
     if domain == "workable.com" and not (mine and theirs):
         code = _workable_code(job_url)        # a short link has no company: the job code must match instead
         return bool(code) and code == _workable_code(form_url)
+    if domain == "smartrecruiters.com":
+        return bool(mine) and mine == theirs  # a link with no company proves nothing
     return mine == theirs
 
 
@@ -754,7 +761,7 @@ def precheck(ctx: JobContext, dump: dict | None = None) -> Findings:
             out.fail(f"'{label}' contains hidden characters")
         identity = _check_identity(label, value, ctx, out)
         _check_links(label, value, ctx, out)
-        if not identity and ftype not in CHOICE_TYPES:    # an option picked from the page's own list is not free text
+        if not identity and ftype not in FIXED_OPTION_TYPES:    # an option picked from the page's list is not free text
             for name in other_companies_in(value, ctx):
                 out.fail(f"'{label}' mentions another company you track ('{name}'): a pre-filled or reused answer?")
         _check_work_rights(label, value, ctx, out)

@@ -130,10 +130,37 @@ def test_an_option_picked_from_the_page_is_not_scanned_for_other_companies(ready
                            "value": "Search Engine (e.g. Searchwell, Findly)"})
     fails = precheck(JobContext(ws, job_id), dump).fails
     assert not any("another company" in f for f in fails), fails
-    for ftype in ("radio", "dropdown", "combobox", "multiselect"):
+    for ftype in ("radio", "dropdown", "multiselect"):
         dump["fields"][-1]["type"] = ftype
         assert not any("another company" in f for f in precheck(JobContext(ws, job_id), dump).fails), ftype
-    for ftype in ("text", "textarea"):
+    for ftype in ("text", "textarea", "combobox"):     # a type-ahead box can hold typed text
         dump["fields"][-1]["type"] = ftype
         fails = precheck(JobContext(ws, job_id), dump).fails
         assert any("another company you track ('Searchwell')" in f for f in fails), (ftype, fails)
+
+
+def test_a_smartrecruiters_link_without_a_company_matches_nothing():
+    s = "https://jobs.smartrecruiters.com"
+    assert not same_site(s + "/oneclick-ui/publication/815f", [s])
+    assert not same_site(s + "/oneclick-ui/publication/815f", [s + "/"])
+    assert not same_site(s + "/oneclick-ui/publication/815f", ["https://www.smartrecruiters.com/"])
+    assert not same_site(s + "/oneclick-ui/publication/1", [s + "/oneclick-ui/publication/2"])
+    assert not same_site(s + "/oneclick-ui/company/", [s])
+    assert not same_site(s + "/oneclick-ui/company/", [s + "/oneclick-ui/company/"])
+
+
+def test_a_two_letter_smartrecruiters_company_is_not_taken_for_a_prefix():
+    s = "https://jobs.smartrecruiters.com"
+    form = s + "/oneclick-ui/company/EY/publication/815f51c0-aaaa-bbbb"
+    assert same_site(form, [s + "/EY/744000012345678-graduate-analyst/apply"])
+    assert same_site(form, [s + "/ni/EY/5049641f-cccc-dddd-graduate-analyst"])
+    assert not same_site(form, [s + "/ni/ExampleWidgets/5049641f-cccc-dddd-graduate-analyst"])
+
+
+def test_smartrecruiters_links_with_trailing_slashes_and_queries():
+    s = "https://jobs.smartrecruiters.com"
+    form = s + "/oneclick-ui/company/ExampleWidgets/publication/815f51c0-aaaa-bbbb/?dcr_ci=ExampleWidgets"
+    assert same_site(form, [s + "/ni/ExampleWidgets/5049641f-cccc-graduate-analyst/"])
+    assert same_site(form, [s + "/ExampleWidgets/744000012345678-graduate-analyst?trid=abc&utm_source=board"])
+    assert same_site(form + "&sid=1", [s + "/examplewidgets/"])
+    assert not same_site(form, [s + "/OtherFirm/744000012345678-analyst/?trid=abc"])
